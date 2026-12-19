@@ -125,6 +125,7 @@ export function FilmsPage({
             <TierStackBar
               data={[{ name: "Score", ...f.byTier }]}
               height={110}
+              tiers={catalog.tiers}
             />
           </Card>
           <Card>

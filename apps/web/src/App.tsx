@@ -206,7 +206,7 @@ function Dashboard({
           compact
         >
           <SectionCard>
-            <TierStackBar data={top} height={340} />
+            <TierStackBar data={top} height={340} tiers={TIERS} />
             <p className="muted small">
               Each result counts as body weight × result value (win 1, runner-up
               0.5, list mention 0.4, nomination {settings.nomValue}). Segments

@@ -1,4 +1,4 @@
-import { CatalogService, type Tier } from "@grouch/core";
+import type { Tier } from "@grouch/core";
 import React from "react";
 import {
   Bar,
@@ -13,7 +13,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useService } from "../../di/ServicesProvider";
 
 export const C = {
   surface: "#18212c",
@@ -48,12 +47,13 @@ const axisTick = { fill: C.text2, fontSize: 11 };
 export function TierStackBar({
   data,
   height = 320,
+  tiers,
 }: {
   data: { name: string; [k: string]: number | string }[];
   height?: number;
+  tiers: Readonly<Record<Tier, string>>;
 }) {
-  const { tiers: tierLabels } = useService(CatalogService);
-  const tiers = Object.keys(tierLabels) as Tier[];
+  const tierKeys = Object.keys(tiers) as Tier[];
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart
@@ -79,16 +79,13 @@ export function TierStackBar({
         <Tooltip
           contentStyle={tipStyle}
           cursor={{ fill: "rgba(255,255,255,0.05)" }}
-          formatter={(v: any, n: any) => [
-            v.toFixed(1),
-            tierLabels[n as Tier] ?? n,
-          ]}
+          formatter={(v: any, n: any) => [v.toFixed(1), tiers[n as Tier] ?? n]}
         />
         <Legend
           wrapperStyle={{ fontSize: 11, color: C.text2 }}
-          formatter={(v) => tierLabels[v as Tier]}
+          formatter={(v) => tiers[v as Tier]}
         />
-        {tiers.map((t, i) => (
+        {tierKeys.map((t, i) => (
           <Bar
             key={t}
             dataKey={t}
@@ -96,7 +93,7 @@ export function TierStackBar({
             fill={TIER_COLOR[t]}
             stroke={C.bg}
             strokeWidth={2}
-            radius={i === tiers.length - 1 ? [0, 4, 4, 0] : 0}
+            radius={i === tierKeys.length - 1 ? [0, 4, 4, 0] : 0}
             isAnimationActive={false}
           />
         ))}
