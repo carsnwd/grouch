@@ -195,6 +195,9 @@ footer {
   min-width: 120px;
 }
 @media (max-width: 860px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
   .kpis {
     grid-template-columns: 1fr 1fr;
   }
