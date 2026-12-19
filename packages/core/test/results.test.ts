@@ -24,13 +24,13 @@ describe("ResultsService", () => {
   it("filters by body, category and their intersection", () => {
     const aBody = bodyIdSchema.parse("a_body");
     const bBody = bodyIdSchema.parse("b_body");
-    expect(svc.byBody(aBody)).toHaveLength(2);
-    expect(svc.byBody(bBody)).toHaveLength(1);
+    expect(svc.byBody(aBody, rows)).toHaveLength(2);
+    expect(svc.byBody(bBody, rows)).toHaveLength(1);
     const pic = categoryIdSchema.parse("pic");
-    expect(svc.byCategory(pic)).toHaveLength(2);
-    expect(svc.byBodyCategory(aBody, pic)).toHaveLength(1);
-    expect(svc.byBodyCategory(aBody, pic)[0].film).toBe("odyssey");
-    expect(svc.byBodyCategory(bBody, pic)[0].film).toBe("ycse");
+    expect(svc.byCategory(pic, rows)).toHaveLength(2);
+    expect(svc.byBodyCategory(aBody, pic, rows)).toHaveLength(1);
+    expect(svc.byBodyCategory(aBody, pic, rows)[0].film).toBe("odyssey");
+    expect(svc.byBodyCategory(bBody, pic, rows)[0].film).toBe("ycse");
   });
 
   it("keeps base rows intact when effective rows are passed", () => {
@@ -111,7 +111,7 @@ describe("ResultsService", () => {
   });
 
   it("nominationsFor maps winner events to their nomination bodies", () => {
-    const cca = prototype.byBody(bodyIdSchema.parse("cca"));
+    const cca = prototype.byBody(bodyIdSchema.parse("cca"), prototype.all);
     expect(cca.length).toBeGreaterThan(0);
     expect(prototype.nominationsFor(bodyIdSchema.parse("cca_w"))).toEqual(cca);
     expect(

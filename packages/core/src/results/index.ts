@@ -36,24 +36,21 @@ export class ResultsService {
     this.shortlists = lists;
   }
 
-  byBody(
-    body: BodyId,
-    effective: readonly Result[] = this.all,
-  ): readonly Result[] {
+  /** Filter `effective` — the caller's result set (base, or base + scenario).
+   *  Required on purpose: defaulting to `this.all` would silently drop
+   *  scenario rows at call sites that forgot to pass them. */
+  byBody(body: BodyId, effective: readonly Result[]): readonly Result[] {
     return effective.filter((r) => r.body === body);
   }
 
-  byCategory(
-    cat: CategoryId,
-    effective: readonly Result[] = this.all,
-  ): readonly Result[] {
+  byCategory(cat: CategoryId, effective: readonly Result[]): readonly Result[] {
     return effective.filter((r) => r.cat === cat);
   }
 
   byBodyCategory(
     body: BodyId,
     cat: CategoryId,
-    effective: readonly Result[] = this.all,
+    effective: readonly Result[],
   ): readonly Result[] {
     return effective.filter((r) => r.body === body && r.cat === cat);
   }
@@ -91,6 +88,6 @@ export class ResultsService {
    *  pre-populate What-If picks. Base rows only; [] when unmapped. */
   nominationsFor(body: BodyId): readonly Result[] {
     const source = NOM_SOURCES.get(body);
-    return source ? this.byBody(source) : [];
+    return source ? this.byBody(source, this.all) : [];
   }
 }
