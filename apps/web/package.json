@@ -10,19 +10,19 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@grouch/core": "workspace:*",
     "@blueprintjs/core": "^6.25.1",
     "@blueprintjs/icons": "^6.17.0",
     "@blueprintjs/select": "^6.4.8",
+    "@grouch/core": "workspace:*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "recharts": "^3.11.3"
   },
   "devDependencies": {
-    "typescript": "^7.1.2",
     "@types/react": "^18.3.33",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.1.2",
     "vite": "^8.4.4"
   }
 }

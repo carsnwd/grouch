@@ -1,4 +1,3 @@
-import React, { useEffect, useMemo, useState } from "react";
 import {
   Button,
   Callout,
@@ -9,7 +8,6 @@ import {
   H5,
   HTMLSelect,
   HTMLTable,
-  Icon,
   Intent,
   Navbar,
   NonIdealState,
@@ -22,16 +20,16 @@ import {
   Tabs,
   Tag,
 } from "@blueprintjs/core";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BODIES,
   Body,
   bodyById,
-  catLabel,
   CATS,
-  FESTIVALS,
+  catLabel,
   filmById,
-  Result,
   RESULTS,
+  Result,
   TIERS,
   Tier,
   UPCOMING_EXTRA,
@@ -41,28 +39,26 @@ import {
   defaultSettings,
   filmTotals,
   keyOf,
-  predict,
   Prediction,
+  predict,
   Settings,
-  targetById,
-  TargetId,
   TARGETS,
   TargetCat,
-  TYPE_VALUE,
+  TargetId,
+  targetById,
 } from "./engine";
-import { ProbBar, ScoreLine, TierStackBar, TIER_COLOR } from "./charts";
-import { GrouchWordmark } from "./Logo";
+import { FestivalsPage } from "./features/festivals/FestivalsPage";
+import { FilmsPage } from "./features/films/FilmsPage";
+import { GrouchWordmark } from "./shared/brand";
+import { ProbBar, TierStackBar } from "./shared/charts";
+import { fmtDate, pct } from "./shared/format";
+import { ContenderTitle } from "./shared/ui/ContenderTitle";
+import { MiniBar } from "./shared/ui/MiniBar";
+import { StatusTag } from "./shared/ui/StatusTag";
+import { Swatch } from "./shared/ui/Swatch";
 
 const TODAY = "2026-12-19";
 const LS_KEY = "awards-tracker-v1";
-const pct = (x: number) =>
-  `${(x * 100).toFixed(x > 0.995 || x < 0.005 ? 0 : x < 0.1 ? 1 : 0)}%`;
-const fmtDate = (d: string) =>
-  new Date(d + "T12:00:00").toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: d.startsWith("2027") ? "numeric" : undefined,
-  });
 const tierIntent: Record<Tier, Intent> = {
   S: Intent.PRIMARY,
   A: Intent.WARNING,
@@ -70,18 +66,6 @@ const tierIntent: Record<Tier, Intent> = {
   C: Intent.NONE,
   D: Intent.NONE,
 };
-const statusTag = (b: Body) =>
-  b.status === "announced" ? (
-    <Tag minimal intent={Intent.SUCCESS}>
-      Winners in
-    </Tag>
-  ) : b.status === "noms" ? (
-    <Tag minimal intent={Intent.WARNING}>
-      Nominations in
-    </Tag>
-  ) : (
-    <Tag minimal>Upcoming</Tag>
-  );
 
 interface Persist {
   weights?: Record<string, number>;
@@ -102,36 +86,6 @@ function save(p: Persist) {
   } catch {
     /* storage unavailable */
   }
-}
-
-function Swatch({ tier }: { tier: Tier }) {
-  return <span className="swatch" style={{ background: TIER_COLOR[tier] }} />;
-}
-
-function contenderTitle(p: { film: string; person?: string }) {
-  const t = filmById[p.film]?.title ?? p.film;
-  return p.person ? (
-    <>
-      <div className="c-name">{p.person}</div>
-      <div className="c-sub">{t}</div>
-    </>
-  ) : (
-    <div className="c-name">{t}</div>
-  );
-}
-
-function MiniBar({ v, intent = "win" }: { v: number; intent?: "win" | "nom" }) {
-  return (
-    <div className="minibar-wrap" title={pct(v)}>
-      <div className="minibar">
-        <div
-          className={`minibar-fill ${intent}`}
-          style={{ width: `${Math.max(0, Math.min(1, v)) * 100}%` }}
-        />
-      </div>
-      <span className="minibar-label">{pct(v)}</span>
-    </div>
-  );
 }
 
 /* ---------------- Dashboard ---------------- */
@@ -217,10 +171,20 @@ function Dashboard({
                 const p = predict("oscars", tc, results, settings).sort(
                   (a, b) => b.winP - a.winP,
                 );
+                const leader = p[0];
                 return (
                   <tr key={tc.id}>
                     <td className="muted">{tc.label}</td>
-                    <td>{p[0] ? contenderTitle(p[0]) : "—"}</td>
+                    <td>
+                      {leader ? (
+                        <ContenderTitle
+                          person={leader.person}
+                          title={filmById[leader.film]?.title ?? leader.film}
+                        />
+                      ) : (
+                        "—"
+                      )}
+                    </td>
                     <td style={{ minWidth: 90 }}>
                       <MiniBar v={p[0]?.winP ?? 0} />
                     </td>
@@ -354,7 +318,9 @@ function Bodies({
                     <div className="c-sub">{b.name}</div>
                   </td>
                   <td className="nowrap small">{fmtDate(b.date)}</td>
-                  <td>{statusTag(b)}</td>
+                  <td>
+                    <StatusTag status={b.status} />
+                  </td>
                   <td className="hide-sm small muted">
                     {c.n ? `${c.w} wins · ${c.n} total` : "—"}
                   </td>
@@ -392,7 +358,7 @@ function Bodies({
                 <Tag intent={tierIntent[open.tier]} minimal>
                   Tier {open.tier} — {TIERS[open.tier]}
                 </Tag>{" "}
-                {statusTag(open)}{" "}
+                {<StatusTag status={open.status} />}{" "}
                 <span className="muted small">{fmtDate(open.date)}</span>
               </p>
               {open.note && <p className="muted">{open.note}</p>}
@@ -448,156 +414,6 @@ function Bodies({
           </div>
         )}
       </Drawer>
-    </div>
-  );
-}
-
-/* ---------------- Films ---------------- */
-function Films({
-  results,
-  settings,
-}: {
-  results: Result[];
-  settings: Settings;
-}) {
-  const totals = useMemo(
-    () => filmTotals(results, settings),
-    [results, settings],
-  );
-  const [sel, setSel] = useState<string>(totals[0]?.film);
-  const [sort, setSort] = useState<"score" | "wins" | "noms">("score");
-  const f = totals.find((t) => t.film === sel) ?? totals[0];
-  const rs = results.filter(
-    (r) => r.film === f?.film && r.body !== "oscars_sl",
-  );
-  const sorted = [...totals].sort((a, b) => b[sort] - a[sort]).slice(0, 40);
-  const sl = results.filter(
-    (r) => r.film === f?.film && r.body === "oscars_sl",
-  );
-
-  return (
-    <div className="page grid2 films">
-      <Card className="nopad scroll-y">
-        <div className="filters pad">
-          <SegmentedControl
-            small
-            value={sort}
-            onValueChange={(v) => setSort(v as any)}
-            options={[
-              { value: "score", label: "Weighted" },
-              { value: "wins", label: "Wins" },
-              { value: "noms", label: "Noms" },
-            ]}
-          />
-        </div>
-        <HTMLTable compact interactive striped className="full">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Film</th>
-              <th>W</th>
-              <th>N</th>
-              <th>Score</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((t, i) => (
-              <tr
-                key={t.film}
-                onClick={() => setSel(t.film)}
-                className={t.film === f?.film ? "selrow" : ""}
-              >
-                <td className="muted">{i + 1}</td>
-                <td>{t.title}</td>
-                <td>{t.wins}</td>
-                <td>{t.noms}</td>
-                <td>{t.score.toFixed(1)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </HTMLTable>
-      </Card>
-      {f && (
-        <div>
-          <Card className="mb">
-            <H4>{f.title}</H4>
-            <p className="muted small">
-              {[
-                filmById[f.film]?.dist,
-                filmById[f.film]?.country,
-                filmById[f.film]?.fest && `Festival: ${filmById[f.film]?.fest}`,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              {sl.length ? (
-                <>
-                  {" "}
-                  ·{" "}
-                  <Tag minimal intent={Intent.PRIMARY}>
-                    Oscar shortlist: {sl.map((r) => catLabel(r.cat)).join(", ")}
-                  </Tag>
-                </>
-              ) : null}
-            </p>
-            <div className="kpis small-kpis">
-              <div>
-                <div className="kpi-v">{f.wins}</div>
-                <div className="kpi-l">wins</div>
-              </div>
-              <div>
-                <div className="kpi-v">{f.noms}</div>
-                <div className="kpi-l">noms / mentions</div>
-              </div>
-              <div>
-                <div className="kpi-v">{f.score.toFixed(1)}</div>
-                <div className="kpi-l">weighted score</div>
-              </div>
-            </div>
-            <H5>Score through the season</H5>
-            <ScoreLine data={f.timeline} />
-            <H5>Where the score comes from</H5>
-            <TierStackBar
-              data={[{ name: "Score", ...f.byTier }]}
-              height={110}
-            />
-          </Card>
-          <Card>
-            <H5>All recognition ({rs.length})</H5>
-            <div className="scroll-y" style={{ maxHeight: 360 }}>
-              {rs
-                .sort((a, b) =>
-                  (bodyById[a.body]?.date ?? "").localeCompare(
-                    bodyById[b.body]?.date ?? "",
-                  ),
-                )
-                .map((r, i) => (
-                  <div key={i} className="res-row">
-                    <Tag
-                      minimal
-                      intent={
-                        r.type === "win"
-                          ? Intent.SUCCESS
-                          : r.type === "runner"
-                            ? Intent.WARNING
-                            : Intent.NONE
-                      }
-                    >
-                      {r.type}
-                    </Tag>
-                    <span>
-                      <b>{bodyById[r.body]?.short}</b> ·{" "}
-                      {catLabel(baseCat(r) ?? r.cat)}
-                      {r.person ? ` — ${r.person}` : ""}
-                      {r.note ? (
-                        <span className="muted small"> · {r.note}</span>
-                      ) : null}
-                    </span>
-                  </div>
-                ))}
-            </div>
-          </Card>
-        </div>
-      )}
     </div>
   );
 }
@@ -705,7 +521,10 @@ function Predictions({
                 return (
                   <tr key={p.key}>
                     <td>
-                      {contenderTitle(p)}
+                      <ContenderTitle
+                        person={p.person}
+                        title={filmById[p.film]?.title ?? p.film}
+                      />
                       {p.locked && (
                         <Tag minimal intent={Intent.SUCCESS} className="ml">
                           locked {p.locked}
@@ -769,104 +588,6 @@ function Predictions({
           )}
         </Card>
       </div>
-    </div>
-  );
-}
-
-/* ---------------- Festivals ---------------- */
-function Festivals({ results }: { results: Result[] }) {
-  return (
-    <div className="page fest-grid">
-      {FESTIVALS.map((f) => {
-        const fr = results.filter((r) => r.body === f.id);
-        const pathFilms = [
-          ...new Set(
-            fr
-              .filter((r) => r.type === "win" || r.type === "runner")
-              .map((r) => r.film),
-          ),
-        ];
-        return (
-          <Card key={f.id}>
-            <div className="fest-head">
-              <H4>{f.name}</H4>
-              <Tag minimal>{f.when}</Tag>
-            </div>
-            <div className="fest-top">
-              <Icon icon="trophy" intent={Intent.WARNING} /> <b>{f.top}</b>
-            </div>
-            <p className="small">{f.blurb}</p>
-            {fr.length > 0 && (
-              <>
-                <H5 className="mt">Prizes</H5>
-                {fr.map((r, i) => (
-                  <div key={i} className="res-row small">
-                    <Tag
-                      minimal
-                      intent={
-                        r.type === "win" ? Intent.SUCCESS : Intent.WARNING
-                      }
-                    >
-                      {r.type === "win" ? "win" : "prize"}
-                    </Tag>
-                    <span>
-                      {r.note ?? catLabel(r.cat)} —{" "}
-                      {r.person ? `${r.person}, ` : ""}
-                      <i>{filmById[r.film]?.title}</i>
-                    </span>
-                  </div>
-                ))}
-                <H5 className="mt">Path since</H5>
-                <HTMLTable compact className="full small">
-                  <thead>
-                    <tr>
-                      <th>Film</th>
-                      <th>Later wins</th>
-                      <th>Later noms</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pathFilms.map((fid) => {
-                      const date = bodyById[f.id].date;
-                      const later = results.filter(
-                        (r) =>
-                          r.film === fid &&
-                          (bodyById[r.body]?.date ?? "") > date &&
-                          r.body !== "oscars_sl",
-                      );
-                      const sl = results.some(
-                        (r) => r.film === fid && r.body === "oscars_sl",
-                      );
-                      return (
-                        <tr key={fid}>
-                          <td>
-                            {filmById[fid]?.title}
-                            {sl && (
-                              <Tag
-                                minimal
-                                intent={Intent.PRIMARY}
-                                className="ml"
-                              >
-                                shortlist
-                              </Tag>
-                            )}
-                          </td>
-                          <td>
-                            {later.filter((r) => r.type === "win").length}
-                          </td>
-                          <td>
-                            {later.filter((r) => r.type !== "win").length}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </HTMLTable>
-              </>
-            )}
-          </Card>
-        );
-      })}
     </div>
   );
 }
@@ -1338,8 +1059,8 @@ export default function App() {
           }
         />
       )}
-      {tab === "films" && <Films results={results} settings={settings} />}
-      {tab === "fest" && <Festivals results={results} />}
+      {tab === "films" && <FilmsPage results={results} settings={settings} />}
+      {tab === "fest" && <FestivalsPage results={results} />}
       {tab === "method" && (
         <Method
           settings={settings}

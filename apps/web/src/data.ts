@@ -1,6 +1,7 @@
 // Awards season 2026–27 dataset. Results researched as of Dec 19, 2026.
 import type { Cat } from "@grouch/core";
 import { services } from "./di/services";
+
 export type { Body, Cat, Film, Status, Tier } from "@grouch/core";
 
 // Compatibility exports for tabs and scoring code that have not migrated to DI.
@@ -9,7 +10,6 @@ export const CATS = catalog.categories;
 export const FILMS = catalog.films;
 export const BODIES = catalog.bodies;
 export const TIERS = catalog.tiers;
-export const FESTIVALS = catalog.festivals;
 export const catLabel = (id: string) => catalog.categoryLabel(id);
 export const filmById = Object.fromEntries(
   FILMS.map((film) => [film.id, film]),

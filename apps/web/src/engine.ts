@@ -2,13 +2,13 @@ import type { CatalogService } from "@grouch/core";
 import {
   BODIES,
   Body,
+  CATS,
   Cat,
   filmById,
-  Result,
-  RESULTS,
-  RType,
   OSCAR_SHORTLIST,
-  CATS,
+  RESULTS,
+  Result,
+  RType,
 } from "./data";
 import { services } from "./di/services";
 
@@ -43,7 +43,7 @@ const oscarCats: TargetCat[] = CATS.map((c) => ({
   base: c.id,
   slots: c.id === "pic" ? 10 : 5,
 }));
-const baftaSlots: Partial<Record<Cat, number>> = {
+const baftaSlots: Partial<Record<string, number>> = {
   pic: 5,
   dir: 6,
   act: 6,
@@ -165,7 +165,7 @@ export const TARGETS: Target[] = [
       id: c.id,
       label: c.id === "intl" ? "Film Not in the English Language" : c.label,
       base: c.id,
-      slots: baftaSlots[c.id as Cat] ?? 5,
+      slots: baftaSlots[c.id] ?? 5,
     })),
   },
   {

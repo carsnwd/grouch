@@ -1,18 +1,19 @@
+import { CatalogService, type Tier } from "@grouch/core";
 import React from "react";
 import {
-  ResponsiveContainer,
-  BarChart,
   Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
-  CartesianGrid,
-  LineChart,
-  Line,
-  Legend,
-  Cell,
 } from "recharts";
-import { TIERS, Tier } from "./data";
+import { useService } from "../../di/ServicesProvider";
 
 export const C = {
   surface: "#18212c",
@@ -51,7 +52,8 @@ export function TierStackBar({
   data: { name: string; [k: string]: number | string }[];
   height?: number;
 }) {
-  const tiers = Object.keys(TIERS) as Tier[];
+  const { tiers: tierLabels } = useService(CatalogService);
+  const tiers = Object.keys(tierLabels) as Tier[];
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart
@@ -77,11 +79,14 @@ export function TierStackBar({
         <Tooltip
           contentStyle={tipStyle}
           cursor={{ fill: "rgba(255,255,255,0.05)" }}
-          formatter={(v: any, n: any) => [v.toFixed(1), TIERS[n as Tier] ?? n]}
+          formatter={(v: any, n: any) => [
+            v.toFixed(1),
+            tierLabels[n as Tier] ?? n,
+          ]}
         />
         <Legend
           wrapperStyle={{ fontSize: 11, color: C.text2 }}
-          formatter={(v) => TIERS[v as Tier]}
+          formatter={(v) => tierLabels[v as Tier]}
         />
         {tiers.map((t, i) => (
           <Bar
