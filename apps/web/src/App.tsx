@@ -908,7 +908,7 @@ function WhatIf({
   clearScenario: () => void;
 }) {
   const events = BODIES.filter((b) => b.status === "upcoming");
-  const [ev, setEv] = useState(events[0].id);
+  const [ev, setEv] = useState<string>(events[0].id);
   const body = bodyById[ev];
   const catOpts =
     ev === "gg_w"
