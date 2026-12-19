@@ -6,7 +6,6 @@ import {
   type Settings,
 } from "@grouch/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DATA_THROUGH } from "./data";
 import { useService } from "./di/ServicesProvider";
 import { BodiesPage } from "./pages/bodies/BodiesPage";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
@@ -18,8 +17,10 @@ import { WhatIfPage } from "./pages/what-if/WhatIfPage";
 import { GrouchWordmark } from "./shared/brand";
 import { fmtDate } from "./shared/format";
 import { type AppState, AppStateProvider } from "./state/app-state";
+import { TabNavigationProvider } from "./state/tab-navigation";
 
 const LS_KEY = "awards-tracker-v1";
+const DATA_THROUGH = "2026-12-19";
 
 interface Persist {
   weights?: Readonly<Partial<Record<string, number>>>;
@@ -86,7 +87,6 @@ export default function App() {
       results,
       settings,
       scenario,
-      go: setTab,
       addScenario,
       removeScenario: (i) => setScenario((s) => s.filter((_, j) => j !== i)),
       clearScenario: () => setScenario([]),
@@ -148,13 +148,15 @@ export default function App() {
             <Tab id="method" title="Method" icon="function" />
           </Tabs>
         </div>
-        {tab === "dash" && <DashboardPage />}
-        {tab === "pred" && <PredictionsPage />}
-        {tab === "whatif" && <WhatIfPage />}
-        {tab === "bodies" && <BodiesPage />}
-        {tab === "films" && <FilmsPage />}
-        {tab === "fest" && <FestivalsPage />}
-        {tab === "method" && <MethodPage />}
+        <TabNavigationProvider value={setTab}>
+          {tab === "dash" && <DashboardPage />}
+          {tab === "pred" && <PredictionsPage />}
+          {tab === "whatif" && <WhatIfPage />}
+          {tab === "bodies" && <BodiesPage />}
+          {tab === "films" && <FilmsPage />}
+          {tab === "fest" && <FestivalsPage />}
+          {tab === "method" && <MethodPage />}
+        </TabNavigationProvider>
         <footer className="muted small">
           Sources: Gotham, NYFCC, NBR, LAFCA, AFI, Critics Choice, Golden
           Globes, Spirit Awards, Chicago, WAFCA, BIFA and London Critics' Circle

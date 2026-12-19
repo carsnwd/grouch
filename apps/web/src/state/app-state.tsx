@@ -5,7 +5,6 @@ export interface AppState {
   results: readonly Result[];
   settings: Settings;
   scenario: readonly Result[];
-  go: (tab: string) => void;
   addScenario: (r: Result) => void;
   removeScenario: (i: number) => void;
   clearScenario: () => void;

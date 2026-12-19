@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import {
+  createServices,
+  prototypeCalendarExtras,
+  prototypeCatalogData,
+} from "../src";
+
+const { calendar } = createServices({
+  data: prototypeCatalogData,
+  calendarExtras: prototypeCalendarExtras,
+  clock: { today: () => "2026-12-19" },
+});
+
+describe("CalendarService", () => {
+  it("lists upcoming dates including extras in chronological order", () => {
+    expect(calendar.upcoming().slice(0, 8)).toEqual([
+      {
+        date: "2026-12-21",
+        label: "Make-Up Artists & Hair Stylists nominations",
+      },
+      { date: "2027-01-03", label: "Critics Choice Awards — winners" },
+      { date: "2027-01-06", label: "Actor Awards (SAG) — nominations" },
+      { date: "2027-01-07", label: "Directors Guild — nominations" },
+      { date: "2027-01-07", label: "BAFTA longlists" },
+      { date: "2027-01-08", label: "Producers Guild — nominations" },
+      { date: "2027-01-10", label: "Golden Globes — winners" },
+      { date: "2027-01-11", label: "Oscar nomination voting opens" },
+    ]);
+    expect(calendar.daysUntil("2027-01-21")).toBe(33);
+  });
+
+  it("follows a mutable clock without stale caching", () => {
+    let today = "2027-01-07";
+    const { calendar } = createServices({
+      data: prototypeCatalogData,
+      calendarExtras: prototypeCalendarExtras,
+      clock: { today: () => today },
+    });
+    expect(calendar.upcoming().slice(0, 2)).toEqual([
+      { date: "2027-01-07", label: "Directors Guild — nominations" },
+      { date: "2027-01-07", label: "BAFTA longlists" },
+    ]);
+    expect(calendar.daysUntil("2027-01-07")).toBe(0);
+    expect(calendar.daysUntil("2027-01-06")).toBe(-1);
+
+    today = "2027-01-15";
+    expect(calendar.upcoming()[0]).toEqual({
+      date: "2027-01-15",
+      label: "Writers Guild — nominations (Date TBA)",
+    });
+  });
+});

@@ -18,6 +18,7 @@ const rows = [
 const { results: svc } = createServices({
   data: prototypeCatalogData,
   results: rows,
+  clock: { today: () => "2026-12-19" },
 });
 
 describe("ResultsService", () => {
@@ -77,6 +78,7 @@ describe("ResultsService", () => {
         ...prototype.all,
         parse({ body: "oscars_sl", cat: "intl", type: "list", film: "ycse" }),
       ],
+      clock: { today: () => "2026-12-19" },
     });
     expect(scoped.isOnOscarShortlist(intl, filmIdSchema.parse("ycse"))).toBe(
       true,

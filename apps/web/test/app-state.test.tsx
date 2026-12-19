@@ -9,13 +9,13 @@ import {
 
 const { results: resultsService } = createServices({
   data: prototypeCatalogData,
+  clock: { today: () => "2026-12-19" },
 });
 
 const fakeState = (overrides: Partial<AppState> = {}): AppState => ({
   results: [],
   settings: { weights: {}, nomValue: 0.7, crossBlend: true },
   scenario: [],
-  go: () => {},
   addScenario: () => {},
   removeScenario: () => {},
   clearScenario: () => {},

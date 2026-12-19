@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { createServices, prototypeCatalogData } from "../src";
 import { categoryIdSchema, filmIdSchema } from "../src/data";
 
-const { catalog } = createServices({ data: prototypeCatalogData });
+const { catalog } = createServices({
+  data: prototypeCatalogData,
+  clock: { today: () => "2026-12-19" },
+});
 
 describe("CatalogService", () => {
   it.each([

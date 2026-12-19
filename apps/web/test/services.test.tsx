@@ -1,4 +1,5 @@
 import {
+  CalendarService,
   CatalogService,
   createServices,
   PredictionService,
@@ -15,9 +16,12 @@ const odyssey = prototypeCatalogData.films.find(
 if (!odyssey) throw new Error("prototype fixture missing The Odyssey");
 const odysseyId = odyssey.id;
 
+const clock = { today: () => "2026-12-19" };
+
 let resolvedCatalog: CatalogService | undefined;
 let resolvedResults: ResultsService | undefined;
 let resolvedPrediction: PredictionService | undefined;
+let resolvedCalendar: CalendarService | undefined;
 
 function FilmConsumer() {
   const catalog = useService(CatalogService);
@@ -25,6 +29,7 @@ function FilmConsumer() {
   resolvedCatalog = catalog;
   resolvedResults = useService(ResultsService);
   resolvedPrediction = useService(PredictionService);
+  resolvedCalendar = useService(CalendarService);
   return <span>{catalog.getFilm(odysseyId)?.title}</span>;
 }
 
@@ -41,7 +46,7 @@ function MissingProviderConsumer() {
 
 describe("ServicesProvider/useService", () => {
   it("resolves the supplied service and infers its type from the class", () => {
-    const services = createServices({ data: prototypeCatalogData });
+    const services = createServices({ data: prototypeCatalogData, clock });
     expect(
       renderToStaticMarkup(
         <ServicesProvider services={services}>
@@ -52,13 +57,14 @@ describe("ServicesProvider/useService", () => {
     expect(resolvedCatalog).toBe(services.catalog);
     expect(resolvedResults).toBe(services.results);
     expect(resolvedPrediction).toBe(services.prediction);
+    expect(resolvedCalendar).toBe(services.calendar);
   });
 
   it("rejects an unregistered class even when its name matches a registered class", () => {
     expect(() =>
       renderToStaticMarkup(
         <ServicesProvider
-          services={createServices({ data: prototypeCatalogData })}
+          services={createServices({ data: prototypeCatalogData, clock })}
         >
           <UnregisteredConsumer />
         </ServicesProvider>,
