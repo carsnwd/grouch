@@ -1,5 +1,9 @@
 export { prototypeCatalogData } from "./prototype";
-import { baseCategoryIdSchema, categoryIdSchema } from "../data";
+import {
+  baseCategoryIdSchema,
+  categoryIdSchema,
+  splitCategorySuffix,
+} from "../data";
 import type { BodyId, CategoryId, FilmId } from "../data";
 import type { Body, CatalogData, Film } from "./types";
 export type {
@@ -62,6 +66,19 @@ export class CatalogService {
       this.categories.find((category) => category.id === id)?.label ??
       (id === "cast" ? "Cast / Ensemble" : id === "scr" ? "Screenplay" : id)
     );
+  }
+
+  /** Label a grouped result category such as a Globes `pic_d`/`pic_mc` row:
+   *  `pic_d` → "Picture — Drama", `act_mc` → "Actor — Musical/Comedy",
+   *  anything else → categoryLabel(base). */
+  categoryGroupLabel(id: CategoryId): string {
+    const { base, suffix } = splitCategorySuffix(id);
+    const label = this.categoryLabel(base);
+    return suffix === "d"
+      ? `${label} — Drama`
+      : suffix === "mc"
+        ? `${label} — Musical/Comedy`
+        : label;
   }
 
   /** Map a result's category to a base Oscar-style category. When no film is

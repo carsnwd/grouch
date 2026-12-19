@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { createServices, prototypeCatalogData } from "../src";
 import {
   bodyIdSchema,
   categoryIdSchema,
-  createServices,
   filmIdSchema,
-  prototypeCatalogData,
   resultSchema,
-} from "../src";
+} from "../src/data";
 import { results as prototype } from "./golden-harness";
 
 const parse = resultSchema.parse.bind(resultSchema);
@@ -85,5 +84,38 @@ describe("ResultsService", () => {
     expect(prototype.isOnOscarShortlist(intl, filmIdSchema.parse("ycse"))).toBe(
       false,
     );
+  });
+
+  it("parses one untrusted row into a Result and throws on invalid data", () => {
+    const parsed = svc.parse({
+      body: "a_body",
+      cat: "pic",
+      type: "win",
+      film: "odyssey",
+    });
+    expect(parsed).toEqual(rows[0]);
+    expect(() => svc.parse({ body: "x" })).toThrow();
+  });
+
+  it("parseStored keeps the valid subset in order and rejects non-arrays", () => {
+    const bad = { body: "not-a-result" };
+    expect(
+      svc.parseStored([
+        { body: "a_body", cat: "pic", type: "win", film: "odyssey" },
+        bad,
+        { body: "b_body", cat: "pic", type: "nom", film: "ycse" },
+      ]),
+    ).toEqual([rows[0], rows[2]]);
+    expect(svc.parseStored("not-an-array")).toEqual([]);
+    expect(svc.parseStored([bad, { cat: 7 }])).toEqual([]);
+  });
+
+  it("nominationsFor maps winner events to their nomination bodies", () => {
+    const cca = prototype.byBody(bodyIdSchema.parse("cca"));
+    expect(cca.length).toBeGreaterThan(0);
+    expect(prototype.nominationsFor(bodyIdSchema.parse("cca_w"))).toEqual(cca);
+    expect(
+      prototype.nominationsFor(bodyIdSchema.parse("unmapped_body")),
+    ).toEqual([]);
   });
 });

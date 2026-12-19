@@ -1,9 +1,5 @@
-import {
-  createServices,
-  prototypeCatalogData,
-  prototypeResults,
-  resultSchema,
-} from "../src";
+import { createServices, prototypeCatalogData, prototypeResults } from "../src";
+import { resultSchema } from "../src/data";
 import type { FilmTotal, Prediction, Result, Settings, TargetId } from "../src";
 
 export function round9(n: number): number {

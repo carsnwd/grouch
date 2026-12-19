@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  categoryIdSchema,
-  createServices,
-  filmIdSchema,
-  prototypeCatalogData,
-} from "../src";
+import { createServices, prototypeCatalogData } from "../src";
+import { categoryIdSchema, filmIdSchema } from "../src/data";
 
 const { catalog } = createServices({ data: prototypeCatalogData });
 
@@ -53,5 +49,16 @@ describe("CatalogService", () => {
     ["festival-special", "festival-special"],
   ])("labels %s as %s", (cat, expected) => {
     expect(catalog.categoryLabel(categoryIdSchema.parse(cat))).toBe(expected);
+  });
+
+  it.each([
+    ["pic_d", "Picture — Drama"],
+    ["act_mc", "Actor — Musical/Comedy"],
+    ["pic", "Picture"],
+    ["scr", "Screenplay"],
+  ])("labels group %s as %s", (cat, expected) => {
+    expect(catalog.categoryGroupLabel(categoryIdSchema.parse(cat))).toBe(
+      expected,
+    );
   });
 });

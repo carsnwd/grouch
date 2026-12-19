@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { nominationCurve } from "../src/prediction/model";
-import {
-  createServices,
-  filmIdSchema,
-  prototypeCatalogData,
-  resultSchema,
-} from "../src";
+import { createServices, prototypeCatalogData } from "../src";
+import { filmIdSchema, resultSchema } from "../src/data";
 import type { Result, TargetCat } from "../src";
 import {
   catalog,

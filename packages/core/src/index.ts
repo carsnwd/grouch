@@ -8,12 +8,6 @@ export type {
   Status,
   Tier,
 } from "./catalog";
-export {
-  bodyIdSchema,
-  categoryIdSchema,
-  filmIdSchema,
-  resultSchema,
-} from "./data";
 export type { BodyId, Cat, CategoryId, EventId, FilmId } from "./data";
 export { PredictionService } from "./prediction";
 export type {

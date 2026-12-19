@@ -11,8 +11,6 @@ import {
   Tag,
 } from "@blueprintjs/core";
 import {
-  type BodyId,
-  bodyIdSchema,
   CatalogService,
   type CategoryId,
   type FilmId,
@@ -23,13 +21,6 @@ import { useEffect, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
 import { fmtDate, pct } from "../../shared/format";
 import { useAppState } from "../../state/app-state";
-
-const NOMSRC: Record<string, BodyId> = {
-  cca_w: bodyIdSchema.parse("cca"),
-  gg_w: bodyIdSchema.parse("gg"),
-  spirit_w: bodyIdSchema.parse("spirit"),
-  london_w: bodyIdSchema.parse("london"),
-};
 
 export function WhatIfPage() {
   const {
@@ -78,22 +69,17 @@ export function WhatIfPage() {
   const isPerson = catalog.categories.find((c) => c.id === tcat?.base)?.person;
   let options: { key: string; film: FilmId; person?: string; label: string }[] =
     [];
-  const nomSrc = NOMSRC[ev];
-  if (nomSrc) {
-    options = resultsService
-      .byBody(nomSrc)
-      .filter(
-        (r) => r.cat === cat || catalog.baseCategory(r.cat, r.film) === cat,
-      )
-      .map((r) => ({
-        key: resultsService.keyOf(r.film, r.person),
-        film: r.film,
-        person: r.person,
-        label: r.person
-          ? `${r.person} — ${catalog.getFilm(r.film)?.title}`
-          : (catalog.getFilm(r.film)?.title ?? r.film),
-      }));
-  }
+  options = resultsService
+    .nominationsFor(body.id)
+    .filter((r) => r.cat === cat || catalog.baseCategory(r.cat, r.film) === cat)
+    .map((r) => ({
+      key: resultsService.keyOf(r.film, r.person),
+      film: r.film,
+      person: r.person,
+      label: r.person
+        ? `${r.person} — ${catalog.getFilm(r.film)?.title}`
+        : (catalog.getFilm(r.film)?.title ?? r.film),
+    }));
   if (!options.length && tcat) {
     options = [...prediction.predict(target.id, tcat, results, settings)]
       .sort((a, b) => b.nomP - a.nomP)

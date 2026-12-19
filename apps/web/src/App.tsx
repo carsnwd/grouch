@@ -2,7 +2,6 @@ import { Classes, Intent, Navbar, Tab, Tabs, Tag } from "@blueprintjs/core";
 import {
   PredictionService,
   type Result,
-  resultSchema,
   ResultsService,
   type Settings,
 } from "@grouch/core";
@@ -55,15 +54,9 @@ export default function App() {
       crossBlend: persisted.crossBlend ?? d.crossBlend,
     };
   });
-  const [scenario, setScenario] = useState<Result[]>(() => {
-    if (!Array.isArray(persisted.scenario)) return [];
-    const rows: Result[] = [];
-    for (const row of persisted.scenario) {
-      const parsed = resultSchema.safeParse(row);
-      if (parsed.success) rows.push(parsed.data);
-    }
-    return rows;
-  });
+  const [scenario, setScenario] = useState<readonly Result[]>(() =>
+    resultsService.parseStored(persisted.scenario),
+  );
   const [tab, setTab] = useState("dash");
   useEffect(() => save({ ...settings, scenario }), [settings, scenario]);
   const results = useMemo(

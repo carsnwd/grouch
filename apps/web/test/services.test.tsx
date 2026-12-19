@@ -1,7 +1,6 @@
 import {
   CatalogService,
   createServices,
-  filmIdSchema,
   PredictionService,
   prototypeCatalogData,
   ResultsService,
@@ -9,6 +8,12 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { ServicesProvider, useService } from "../src/di/ServicesProvider";
+
+const odyssey = prototypeCatalogData.films.find(
+  (f) => f.title === "The Odyssey",
+);
+if (!odyssey) throw new Error("prototype fixture missing The Odyssey");
+const odysseyId = odyssey.id;
 
 let resolvedCatalog: CatalogService | undefined;
 let resolvedResults: ResultsService | undefined;
@@ -20,7 +25,7 @@ function FilmConsumer() {
   resolvedCatalog = catalog;
   resolvedResults = useService(ResultsService);
   resolvedPrediction = useService(PredictionService);
-  return <span>{catalog.getFilm(filmIdSchema.parse("odyssey"))?.title}</span>;
+  return <span>{catalog.getFilm(odysseyId)?.title}</span>;
 }
 
 const UnregisteredCatalog = class CatalogService {};

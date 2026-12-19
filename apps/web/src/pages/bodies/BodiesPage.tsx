@@ -12,17 +12,17 @@ import {
   Slider,
   Tag,
 } from "@blueprintjs/core";
-import { categoryIdSchema } from "@grouch/core";
+import { CatalogService } from "@grouch/core";
 import { useState } from "react";
 import {
   BODIES,
   type Body,
-  catLabel,
   filmById,
   type Result,
   TIERS,
   type Tier,
 } from "../../data";
+import { useService } from "../../di/ServicesProvider";
 import { fmtDate } from "../../shared/format";
 import { StatusTag } from "../../shared/ui/StatusTag";
 import { Swatch } from "../../shared/ui/Swatch";
@@ -38,6 +38,7 @@ const tierIntent: Record<Tier, Intent> = {
 
 export function BodiesPage() {
   const { results, settings, setWeight, resetWeights } = useAppState();
+  const catalog = useService(CatalogService);
   const [tier, setTier] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
   const [open, setOpen] = useState<Body | null>(null);
@@ -161,16 +162,7 @@ export function BodiesPage() {
               )}
               {Object.entries(grouped).map(([cat, rs]) => (
                 <div key={cat} className="mb">
-                  <H5>
-                    {catLabel(
-                      categoryIdSchema.parse(cat.replace(/_d$|_mc$/, "")),
-                    ) +
-                      (cat.endsWith("_d")
-                        ? " — Drama"
-                        : cat.endsWith("_mc")
-                          ? " — Musical/Comedy"
-                          : "")}
-                  </H5>
+                  <H5>{catalog.categoryGroupLabel(rs[0].cat)}</H5>
                   {rs
                     .sort(
                       (a, b) =>

@@ -1,13 +1,20 @@
 export { prototypeResults } from "./prototype";
 import type { z } from "zod";
 import type { CatalogService } from "../catalog";
-import { bodyIdSchema, type resultSchema } from "../data";
+import { bodyIdSchema, resultSchema } from "../data";
 import type { BodyId, CategoryId, FilmId } from "../data";
 
 export type Result = Readonly<z.infer<typeof resultSchema>>;
 export type RType = Result["type"];
 
 const OSCARS_SL = bodyIdSchema.parse("oscars_sl");
+
+const NOM_SOURCES = new Map<BodyId, BodyId>([
+  [bodyIdSchema.parse("cca_w"), bodyIdSchema.parse("cca")],
+  [bodyIdSchema.parse("gg_w"), bodyIdSchema.parse("gg")],
+  [bodyIdSchema.parse("spirit_w"), bodyIdSchema.parse("spirit")],
+  [bodyIdSchema.parse("london_w"), bodyIdSchema.parse("london")],
+]);
 
 export class ResultsService {
   private readonly shortlists: ReadonlyMap<CategoryId, ReadonlySet<FilmId>>;
@@ -61,5 +68,29 @@ export class ResultsService {
 
   isOnOscarShortlist(cat: CategoryId, film: FilmId): boolean {
     return this.shortlists.get(cat)?.has(film) ?? false;
+  }
+
+  /** Parse one untrusted row into a Result; throws ZodError on invalid data. */
+  parse(value: unknown): Result {
+    return resultSchema.parse(value);
+  }
+
+  /** Validate persisted rows (e.g. a stored scenario): returns the valid
+   *  subset in order, [] for anything that isn't an array. */
+  parseStored(value: unknown): readonly Result[] {
+    if (!Array.isArray(value)) return [];
+    const rows: Result[] = [];
+    for (const row of value) {
+      const parsed = resultSchema.safeParse(row);
+      if (parsed.success) rows.push(parsed.data);
+    }
+    return rows;
+  }
+
+  /** Nomination results preceding a winner event (cca_w → cca, etc.), used to
+   *  pre-populate What-If picks. Base rows only; [] when unmapped. */
+  nominationsFor(body: BodyId): readonly Result[] {
+    const source = NOM_SOURCES.get(body);
+    return source ? this.byBody(source) : [];
   }
 }
