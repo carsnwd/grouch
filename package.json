@@ -1,0 +1,25 @@
+{
+  "name": "grouch",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @grouch/web dev",
+    "build": "pnpm --filter @grouch/web build",
+    "preview": "pnpm --filter @grouch/web preview",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "test": "vitest run",
+    "validate": "echo \"validate: no-op until data pipeline lands\""
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
