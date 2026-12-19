@@ -1,3 +1,5 @@
+export { CalendarService, prototypeCalendarExtras } from "./calendar";
+export type { Clock } from "./calendar";
 export { CatalogService } from "./catalog";
 export type {
   Body,

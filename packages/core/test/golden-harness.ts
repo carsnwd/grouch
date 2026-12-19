@@ -10,6 +10,7 @@ export function round9(n: number): number {
 const services = createServices({
   data: prototypeCatalogData,
   results: prototypeResults,
+  clock: { today: () => "2026-12-19" },
 });
 export const { catalog, results, prediction } = services;
 

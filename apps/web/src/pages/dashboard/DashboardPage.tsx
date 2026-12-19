@@ -6,25 +6,26 @@ import {
   SectionCard,
   Tag,
 } from "@blueprintjs/core";
-import { PredictionService } from "@grouch/core";
-import { useMemo } from "react";
 import {
-  BODIES,
-  DATA_THROUGH,
-  filmById,
-  TIERS,
-  UPCOMING_EXTRA,
-} from "../../data";
+  CalendarService,
+  CatalogService,
+  PredictionService,
+} from "@grouch/core";
+import { useMemo } from "react";
 import { useService } from "../../di/ServicesProvider";
 import { TierStackBar } from "../../shared/charts";
 import { fmtDate, pct } from "../../shared/format";
 import { ContenderTitle } from "../../shared/ui/ContenderTitle";
 import { MiniBar } from "../../shared/ui/MiniBar";
 import { useAppState } from "../../state/app-state";
+import { useTabNavigation } from "../../state/tab-navigation";
 
 export function DashboardPage() {
-  const { results, settings, go } = useAppState();
+  const { results, settings } = useAppState();
+  const go = useTabNavigation();
+  const catalog = useService(CatalogService);
   const prediction = useService(PredictionService);
+  const calendar = useService(CalendarService);
   const totals = useMemo(
     () => prediction.filmTotals(results, settings),
     [prediction, results, settings],
@@ -33,22 +34,12 @@ export function DashboardPage() {
     name: f.title.length > 20 ? f.title.slice(0, 19) + "…" : f.title,
     ...f.byTier,
   }));
-  const announced = BODIES.filter((b) => b.status !== "upcoming").length;
-  const upcoming = [
-    ...BODIES.filter((b) => b.status === "upcoming").map((b) => ({
-      date: b.date,
-      label: b.name + (b.note ? ` (${b.note})` : ""),
-    })),
-    ...UPCOMING_EXTRA,
-  ]
-    .filter((e) => e.date >= DATA_THROUGH)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 8);
-  const daysTo = (d: string) =>
-    Math.round(
-      (new Date(d).getTime() - new Date(DATA_THROUGH).getTime()) / 864e5,
-    );
+  const announced = catalog.bodies.filter(
+    (body) => body.status !== "upcoming",
+  ).length;
+  const upcoming = calendar.upcoming().slice(0, 8);
   const oscar = prediction.getTarget("oscars");
+  const nominationDate = oscar.nomBody && catalog.getBody(oscar.nomBody)?.date;
 
   return (
     <div className="page">
@@ -62,7 +53,9 @@ export function DashboardPage() {
           <div className="kpi-l">results tracked</div>
         </Card>
         <Card className="kpi">
-          <div className="kpi-v">{daysTo("2027-01-21")}</div>
+          <div className="kpi-v">
+            {nominationDate ? calendar.daysUntil(nominationDate) : null}
+          </div>
           <div className="kpi-l">days to Oscar noms</div>
         </Card>
         <Card className="kpi">
@@ -108,7 +101,9 @@ export function DashboardPage() {
                       {leader ? (
                         <ContenderTitle
                           person={leader.person}
-                          title={filmById[leader.film]?.title ?? leader.film}
+                          title={
+                            catalog.getFilm(leader.film)?.title ?? leader.film
+                          }
                         />
                       ) : (
                         "—"
@@ -135,7 +130,7 @@ export function DashboardPage() {
           compact
         >
           <SectionCard>
-            <TierStackBar data={top} height={340} tiers={TIERS} />
+            <TierStackBar data={top} height={340} tiers={catalog.tiers} />
             <p className="muted small">
               Each result counts as body weight × result value (win 1, runner-up
               0.5, list mention 0.4, nomination {settings.nomValue}). Segments
@@ -153,7 +148,9 @@ export function DashboardPage() {
                       <Tag minimal>{fmtDate(u.date)}</Tag>
                     </td>
                     <td>{u.label}</td>
-                    <td className="muted small nowrap">{daysTo(u.date)}d</td>
+                    <td className="muted small nowrap">
+                      {calendar.daysUntil(u.date)}d
+                    </td>
                   </tr>
                 ))}
               </tbody>

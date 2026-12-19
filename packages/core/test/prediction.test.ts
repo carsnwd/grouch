@@ -188,6 +188,7 @@ describe("filmTotals film-id safety", () => {
     const body = prototypeCatalogData.bodies[0];
     const svc = createServices({
       data: { ...prototypeCatalogData, films: [film] },
+      clock: { today: () => "2026-12-19" },
     }).prediction;
     const totals = svc.filmTotals(
       [
