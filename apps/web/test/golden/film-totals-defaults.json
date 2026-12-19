@@ -1,0 +1,2078 @@
+[
+  {
+    "film": "odyssey",
+    "title": "The Odyssey",
+    "wins": 31,
+    "noms": 25,
+    "score": 62.225,
+    "byTier": {
+      "A": 23.45,
+      "B": 8.725,
+      "D": 30.05
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 4.4
+      },
+      {
+        "date": "2026-12-03",
+        "score": 5.6
+      },
+      {
+        "date": "2026-12-04",
+        "score": 19.6
+      },
+      {
+        "date": "2026-12-06",
+        "score": 27.4
+      },
+      {
+        "date": "2026-12-07",
+        "score": 38.35
+      },
+      {
+        "date": "2026-12-13",
+        "score": 40.85
+      },
+      {
+        "date": "2026-12-14",
+        "score": 44.85
+      },
+      {
+        "date": "2026-12-15",
+        "score": 51.35
+      },
+      {
+        "date": "2026-12-16",
+        "score": 55.725
+      },
+      {
+        "date": "2026-12-17",
+        "score": 57.725
+      },
+      {
+        "date": "2026-12-18",
+        "score": 59.975
+      },
+      {
+        "date": "2026-12-19",
+        "score": 62.225
+      }
+    ]
+  },
+  {
+    "film": "whn",
+    "title": "Wild Horse Nine",
+    "wins": 24,
+    "noms": 18,
+    "score": 56.4,
+    "byTier": {
+      "A": 16.625,
+      "B": 18.225,
+      "C": 2.5,
+      "D": 19.05
+    },
+    "timeline": [
+      {
+        "date": "2026-09-12",
+        "score": 2.5
+      },
+      {
+        "date": "2026-11-30",
+        "score": 5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 18.9
+      },
+      {
+        "date": "2026-12-03",
+        "score": 20.1
+      },
+      {
+        "date": "2026-12-04",
+        "score": 28.85
+      },
+      {
+        "date": "2026-12-06",
+        "score": 30.9
+      },
+      {
+        "date": "2026-12-07",
+        "score": 39.525
+      },
+      {
+        "date": "2026-12-10",
+        "score": 41.025
+      },
+      {
+        "date": "2026-12-13",
+        "score": 42.025
+      },
+      {
+        "date": "2026-12-14",
+        "score": 44.025
+      },
+      {
+        "date": "2026-12-15",
+        "score": 48.775
+      },
+      {
+        "date": "2026-12-16",
+        "score": 51.4
+      },
+      {
+        "date": "2026-12-17",
+        "score": 53.4
+      },
+      {
+        "date": "2026-12-18",
+        "score": 54.9
+      },
+      {
+        "date": "2026-12-19",
+        "score": 56.4
+      }
+    ]
+  },
+  {
+    "film": "ycse",
+    "title": "You Can See Everything",
+    "wins": 34,
+    "noms": 14,
+    "score": 56.25,
+    "byTier": {
+      "A": 5.25,
+      "B": 17.3,
+      "D": 33.7
+    },
+    "timeline": [
+      {
+        "date": "2026-12-01",
+        "score": 3.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 7.6
+      },
+      {
+        "date": "2026-12-03",
+        "score": 8.8
+      },
+      {
+        "date": "2026-12-04",
+        "score": 14.05
+      },
+      {
+        "date": "2026-12-06",
+        "score": 25.75
+      },
+      {
+        "date": "2026-12-07",
+        "score": 26.5
+      },
+      {
+        "date": "2026-12-10",
+        "score": 31
+      },
+      {
+        "date": "2026-12-13",
+        "score": 39
+      },
+      {
+        "date": "2026-12-14",
+        "score": 43
+      },
+      {
+        "date": "2026-12-15",
+        "score": 47.5
+      },
+      {
+        "date": "2026-12-16",
+        "score": 51
+      },
+      {
+        "date": "2026-12-17",
+        "score": 54
+      },
+      {
+        "date": "2026-12-18",
+        "score": 54.75
+      },
+      {
+        "date": "2026-12-19",
+        "score": 56.25
+      }
+    ]
+  },
+  {
+    "film": "possible",
+    "title": "Possible Love",
+    "wins": 15,
+    "noms": 16,
+    "score": 52.35,
+    "byTier": {
+      "A": 11.55,
+      "B": 30.025,
+      "C": 1.775,
+      "D": 9
+    },
+    "timeline": [
+      {
+        "date": "2026-09-12",
+        "score": 1.25
+      },
+      {
+        "date": "2026-11-30",
+        "score": 6.25
+      },
+      {
+        "date": "2026-12-01",
+        "score": 13.25
+      },
+      {
+        "date": "2026-12-02",
+        "score": 15.65
+      },
+      {
+        "date": "2026-12-04",
+        "score": 20.9
+      },
+      {
+        "date": "2026-12-06",
+        "score": 33.675
+      },
+      {
+        "date": "2026-12-07",
+        "score": 39.975
+      },
+      {
+        "date": "2026-12-09",
+        "score": 40.975
+      },
+      {
+        "date": "2026-12-10",
+        "score": 42.475
+      },
+      {
+        "date": "2026-12-13",
+        "score": 43.975
+      },
+      {
+        "date": "2026-12-14",
+        "score": 46.975
+      },
+      {
+        "date": "2026-12-16",
+        "score": 51.35
+      },
+      {
+        "date": "2026-12-17",
+        "score": 52.35
+      }
+    ]
+  },
+  {
+    "film": "sudden",
+    "title": "All of a Sudden",
+    "wins": 13,
+    "noms": 18,
+    "score": 47.975,
+    "byTier": {
+      "A": 13.125,
+      "B": 20.825,
+      "C": 5.525,
+      "D": 8.5
+    },
+    "timeline": [
+      {
+        "date": "2026-05-23",
+        "score": 5
+      },
+      {
+        "date": "2026-12-01",
+        "score": 8.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 9.2
+      },
+      {
+        "date": "2026-12-04",
+        "score": 14.45
+      },
+      {
+        "date": "2026-12-06",
+        "score": 28.225
+      },
+      {
+        "date": "2026-12-07",
+        "score": 36.1
+      },
+      {
+        "date": "2026-12-13",
+        "score": 38.6
+      },
+      {
+        "date": "2026-12-14",
+        "score": 39.6
+      },
+      {
+        "date": "2026-12-15",
+        "score": 40.6
+      },
+      {
+        "date": "2026-12-16",
+        "score": 44.975
+      },
+      {
+        "date": "2026-12-17",
+        "score": 47.975
+      }
+    ]
+  },
+  {
+    "film": "debut",
+    "title": "The Debut",
+    "wins": 19,
+    "noms": 15,
+    "score": 39.225,
+    "byTier": {
+      "A": 13.125,
+      "B": 7.4,
+      "D": 18.7
+    },
+    "timeline": [
+      {
+        "date": "2026-11-30",
+        "score": 2.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 4.9
+      },
+      {
+        "date": "2026-12-04",
+        "score": 10.15
+      },
+      {
+        "date": "2026-12-06",
+        "score": 14.6
+      },
+      {
+        "date": "2026-12-07",
+        "score": 23.975
+      },
+      {
+        "date": "2026-12-10",
+        "score": 26.975
+      },
+      {
+        "date": "2026-12-13",
+        "score": 29.975
+      },
+      {
+        "date": "2026-12-14",
+        "score": 30.975
+      },
+      {
+        "date": "2026-12-15",
+        "score": 34.975
+      },
+      {
+        "date": "2026-12-16",
+        "score": 36.725
+      },
+      {
+        "date": "2026-12-17",
+        "score": 37.725
+      },
+      {
+        "date": "2026-12-18",
+        "score": 38.475
+      },
+      {
+        "date": "2026-12-19",
+        "score": 39.225
+      }
+    ]
+  },
+  {
+    "film": "invite",
+    "title": "The Invite",
+    "wins": 5,
+    "noms": 25,
+    "score": 36.225,
+    "byTier": {
+      "A": 18.025,
+      "B": 13.55,
+      "D": 4.65
+    },
+    "timeline": [
+      {
+        "date": "2026-11-30",
+        "score": 5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 7.1
+      },
+      {
+        "date": "2026-12-03",
+        "score": 8.3
+      },
+      {
+        "date": "2026-12-04",
+        "score": 15.3
+      },
+      {
+        "date": "2026-12-06",
+        "score": 16.7
+      },
+      {
+        "date": "2026-12-07",
+        "score": 27.725
+      },
+      {
+        "date": "2026-12-10",
+        "score": 29.225
+      },
+      {
+        "date": "2026-12-13",
+        "score": 30.225
+      },
+      {
+        "date": "2026-12-16",
+        "score": 35.475
+      },
+      {
+        "date": "2026-12-18",
+        "score": 36.225
+      }
+    ]
+  },
+  {
+    "film": "bola",
+    "title": "La Bola Negra",
+    "wins": 6,
+    "noms": 14,
+    "score": 29.725,
+    "byTier": {
+      "A": 16.625,
+      "B": 3.325,
+      "C": 6.525,
+      "D": 3.25
+    },
+    "timeline": [
+      {
+        "date": "2026-05-23",
+        "score": 2.5
+      },
+      {
+        "date": "2026-09-20",
+        "score": 6
+      },
+      {
+        "date": "2026-11-30",
+        "score": 7.25
+      },
+      {
+        "date": "2026-12-03",
+        "score": 8.45
+      },
+      {
+        "date": "2026-12-04",
+        "score": 17.2
+      },
+      {
+        "date": "2026-12-06",
+        "score": 17.725
+      },
+      {
+        "date": "2026-12-07",
+        "score": 25.6
+      },
+      {
+        "date": "2026-12-15",
+        "score": 27.35
+      },
+      {
+        "date": "2026-12-16",
+        "score": 28.225
+      },
+      {
+        "date": "2026-12-18",
+        "score": 28.975
+      },
+      {
+        "date": "2026-12-19",
+        "score": 29.725
+      }
+    ]
+  },
+  {
+    "film": "wildwood",
+    "title": "Wildwood",
+    "wins": 15,
+    "noms": 3,
+    "score": 22.825,
+    "byTier": {
+      "A": 3.325,
+      "B": 5.25,
+      "D": 14.25
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 4.5
+      },
+      {
+        "date": "2026-12-04",
+        "score": 6.25
+      },
+      {
+        "date": "2026-12-06",
+        "score": 10
+      },
+      {
+        "date": "2026-12-07",
+        "score": 11.575
+      },
+      {
+        "date": "2026-12-10",
+        "score": 13.075
+      },
+      {
+        "date": "2026-12-13",
+        "score": 14.575
+      },
+      {
+        "date": "2026-12-14",
+        "score": 16.575
+      },
+      {
+        "date": "2026-12-15",
+        "score": 19.325
+      },
+      {
+        "date": "2026-12-17",
+        "score": 21.325
+      },
+      {
+        "date": "2026-12-18",
+        "score": 22.075
+      },
+      {
+        "date": "2026-12-19",
+        "score": 22.825
+      }
+    ]
+  },
+  {
+    "film": "phm",
+    "title": "Project Hail Mary",
+    "wins": 4,
+    "noms": 10,
+    "score": 22.5,
+    "byTier": {
+      "A": 8.4,
+      "B": 11.7,
+      "D": 2.4
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 10.5
+      },
+      {
+        "date": "2026-12-03",
+        "score": 11.7
+      },
+      {
+        "date": "2026-12-04",
+        "score": 16.95
+      },
+      {
+        "date": "2026-12-06",
+        "score": 19.35
+      },
+      {
+        "date": "2026-12-07",
+        "score": 22.5
+      }
+    ]
+  },
+  {
+    "film": "elsinore",
+    "title": "Elsinore",
+    "wins": 6,
+    "noms": 8,
+    "score": 19.05,
+    "byTier": {
+      "A": 5.075,
+      "B": 6.45,
+      "C": 2.275,
+      "D": 5.25
+    },
+    "timeline": [
+      {
+        "date": "2026-09-20",
+        "score": 1.75
+      },
+      {
+        "date": "2026-12-03",
+        "score": 2.95
+      },
+      {
+        "date": "2026-12-04",
+        "score": 6.45
+      },
+      {
+        "date": "2026-12-06",
+        "score": 11.475
+      },
+      {
+        "date": "2026-12-07",
+        "score": 13.05
+      },
+      {
+        "date": "2026-12-13",
+        "score": 16.55
+      },
+      {
+        "date": "2026-12-15",
+        "score": 17.3
+      },
+      {
+        "date": "2026-12-16",
+        "score": 19.05
+      }
+    ]
+  },
+  {
+    "film": "mouse",
+    "title": "Mouse",
+    "wins": 6,
+    "noms": 3,
+    "score": 15.15,
+    "byTier": {
+      "A": 1.75,
+      "B": 8.4,
+      "D": 5
+    },
+    "timeline": [
+      {
+        "date": "2026-12-01",
+        "score": 3.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 4.9
+      },
+      {
+        "date": "2026-12-04",
+        "score": 6.65
+      },
+      {
+        "date": "2026-12-06",
+        "score": 10.15
+      },
+      {
+        "date": "2026-12-10",
+        "score": 13.15
+      },
+      {
+        "date": "2026-12-13",
+        "score": 14.15
+      },
+      {
+        "date": "2026-12-17",
+        "score": 15.15
+      }
+    ]
+  },
+  {
+    "film": "iplay",
+    "title": "I Play Rocky",
+    "wins": 0,
+    "noms": 8,
+    "score": 12.75,
+    "byTier": {
+      "A": 8.4,
+      "B": 2.6,
+      "C": 1.75
+    },
+    "timeline": [
+      {
+        "date": "2026-09-20",
+        "score": 1.75
+      },
+      {
+        "date": "2026-12-02",
+        "score": 3.15
+      },
+      {
+        "date": "2026-12-03",
+        "score": 4.35
+      },
+      {
+        "date": "2026-12-04",
+        "score": 9.6
+      },
+      {
+        "date": "2026-12-07",
+        "score": 12.75
+      }
+    ]
+  },
+  {
+    "film": "queen",
+    "title": "Queen at Sea",
+    "wins": 3,
+    "noms": 10,
+    "score": 12.725,
+    "byTier": {
+      "B": 8.45,
+      "C": 4.275
+    },
+    "timeline": [
+      {
+        "date": "2026-02-21",
+        "score": 3.75
+      },
+      {
+        "date": "2026-11-30",
+        "score": 6.25
+      },
+      {
+        "date": "2026-12-02",
+        "score": 10.45
+      },
+      {
+        "date": "2026-12-06",
+        "score": 10.975
+      },
+      {
+        "date": "2026-12-16",
+        "score": 12.725
+      }
+    ]
+  },
+  {
+    "film": "minotaur",
+    "title": "Minotaur",
+    "wins": 3,
+    "noms": 4,
+    "score": 12.45,
+    "byTier": {
+      "A": 3.325,
+      "B": 6.875,
+      "C": 1.25,
+      "D": 1
+    },
+    "timeline": [
+      {
+        "date": "2026-05-23",
+        "score": 1.25
+      },
+      {
+        "date": "2026-11-30",
+        "score": 3.75
+      },
+      {
+        "date": "2026-12-02",
+        "score": 7.25
+      },
+      {
+        "date": "2026-12-04",
+        "score": 9
+      },
+      {
+        "date": "2026-12-07",
+        "score": 10.575
+      },
+      {
+        "date": "2026-12-13",
+        "score": 11.575
+      },
+      {
+        "date": "2026-12-16",
+        "score": 12.45
+      }
+    ]
+  },
+  {
+    "film": "fjord",
+    "title": "Fjord",
+    "wins": 1,
+    "noms": 6,
+    "score": 11.25,
+    "byTier": {
+      "A": 8.05,
+      "B": 0.7,
+      "C": 2.5
+    },
+    "timeline": [
+      {
+        "date": "2026-05-23",
+        "score": 2.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 3.2
+      },
+      {
+        "date": "2026-12-04",
+        "score": 4.95
+      },
+      {
+        "date": "2026-12-07",
+        "score": 11.25
+      }
+    ]
+  },
+  {
+    "film": "artificial",
+    "title": "Artificial",
+    "wins": 4,
+    "noms": 5,
+    "score": 11,
+    "byTier": {
+      "A": 6.65,
+      "D": 4.35
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 1
+      },
+      {
+        "date": "2026-12-04",
+        "score": 4.5
+      },
+      {
+        "date": "2026-12-06",
+        "score": 4.85
+      },
+      {
+        "date": "2026-12-07",
+        "score": 8
+      },
+      {
+        "date": "2026-12-14",
+        "score": 10
+      },
+      {
+        "date": "2026-12-17",
+        "score": 11
+      }
+    ]
+  },
+  {
+    "film": "harlem",
+    "title": "Once Upon a Time in Harlem",
+    "wins": 2,
+    "noms": 3,
+    "score": 10.325,
+    "byTier": {
+      "B": 10.325
+    },
+    "timeline": [
+      {
+        "date": "2026-12-01",
+        "score": 3.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 7.7
+      },
+      {
+        "date": "2026-12-06",
+        "score": 9.45
+      },
+      {
+        "date": "2026-12-16",
+        "score": 10.325
+      }
+    ]
+  },
+  {
+    "film": "fatherland",
+    "title": "Fatherland",
+    "wins": 1,
+    "noms": 6,
+    "score": 10.025,
+    "byTier": {
+      "A": 4.9,
+      "B": 2.625,
+      "C": 2.5
+    },
+    "timeline": [
+      {
+        "date": "2026-05-23",
+        "score": 2.5
+      },
+      {
+        "date": "2026-12-04",
+        "score": 4.25
+      },
+      {
+        "date": "2026-12-07",
+        "score": 7.4
+      },
+      {
+        "date": "2026-12-16",
+        "score": 10.025
+      }
+    ]
+  },
+  {
+    "film": "obsession",
+    "title": "Obsession",
+    "wins": 0,
+    "noms": 8,
+    "score": 9.775,
+    "byTier": {
+      "A": 6.65,
+      "B": 2.775,
+      "D": 0.35
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      },
+      {
+        "date": "2026-12-03",
+        "score": 1.9
+      },
+      {
+        "date": "2026-12-04",
+        "score": 5.4
+      },
+      {
+        "date": "2026-12-06",
+        "score": 5.75
+      },
+      {
+        "date": "2026-12-07",
+        "score": 8.9
+      },
+      {
+        "date": "2026-12-16",
+        "score": 9.775
+      }
+    ]
+  },
+  {
+    "film": "rose",
+    "title": "Rose",
+    "wins": 2,
+    "noms": 3,
+    "score": 9.725,
+    "byTier": {
+      "A": 3.325,
+      "B": 4.9,
+      "C": 1.5
+    },
+    "timeline": [
+      {
+        "date": "2026-02-21",
+        "score": 1.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 6.4
+      },
+      {
+        "date": "2026-12-04",
+        "score": 8.15
+      },
+      {
+        "date": "2026-12-07",
+        "score": 9.725
+      }
+    ]
+  },
+  {
+    "film": "paper",
+    "title": "Paper Tiger",
+    "wins": 2,
+    "noms": 2,
+    "score": 8.75,
+    "byTier": {
+      "B": 8.4,
+      "D": 0.35
+    },
+    "timeline": [
+      {
+        "date": "2026-12-01",
+        "score": 3.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 8.4
+      },
+      {
+        "date": "2026-12-06",
+        "score": 8.75
+      }
+    ]
+  },
+  {
+    "film": "coyote",
+    "title": "Coyote vs. Acme",
+    "wins": 3,
+    "noms": 2,
+    "score": 8.575,
+    "byTier": {
+      "A": 3.325,
+      "B": 3.5,
+      "D": 1.75
+    },
+    "timeline": [
+      {
+        "date": "2026-12-01",
+        "score": 3.5
+      },
+      {
+        "date": "2026-12-04",
+        "score": 5.25
+      },
+      {
+        "date": "2026-12-07",
+        "score": 7.575
+      },
+      {
+        "date": "2026-12-13",
+        "score": 8.575
+      }
+    ]
+  },
+  {
+    "film": "pickpocket",
+    "title": "The Only Living Pickpocket in New York",
+    "wins": 1,
+    "noms": 3,
+    "score": 7.525,
+    "byTier": {
+      "A": 3.325,
+      "B": 4.2
+    },
+    "timeline": [
+      {
+        "date": "2026-12-01",
+        "score": 3.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 4.2
+      },
+      {
+        "date": "2026-12-04",
+        "score": 5.95
+      },
+      {
+        "date": "2026-12-07",
+        "score": 7.525
+      }
+    ]
+  },
+  {
+    "film": "camp",
+    "title": "Teenage Sex and Death at Camp Miasma",
+    "wins": 1,
+    "noms": 5,
+    "score": 7.4,
+    "byTier": {
+      "A": 1.575,
+      "B": 5.825
+    },
+    "timeline": [
+      {
+        "date": "2026-11-30",
+        "score": 2.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 3.2
+      },
+      {
+        "date": "2026-12-07",
+        "score": 4.775
+      },
+      {
+        "date": "2026-12-16",
+        "score": 7.4
+      }
+    ]
+  },
+  {
+    "film": "dune3",
+    "title": "Dune: Part Three",
+    "wins": 0,
+    "noms": 4,
+    "score": 6.45,
+    "byTier": {
+      "A": 5.25,
+      "B": 1.2
+    },
+    "timeline": [
+      {
+        "date": "2026-12-03",
+        "score": 1.2
+      },
+      {
+        "date": "2026-12-04",
+        "score": 6.45
+      }
+    ]
+  },
+  {
+    "film": "clubkid",
+    "title": "Club Kid",
+    "wins": 0,
+    "noms": 5,
+    "score": 5.95,
+    "byTier": {
+      "A": 3.325,
+      "B": 2.1,
+      "C": 0.525
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 2.1
+      },
+      {
+        "date": "2026-12-04",
+        "score": 3.85
+      },
+      {
+        "date": "2026-12-06",
+        "score": 4.375
+      },
+      {
+        "date": "2026-12-07",
+        "score": 5.95
+      }
+    ]
+  },
+  {
+    "film": "gradiva",
+    "title": "La Gradiva",
+    "wins": 1,
+    "noms": 2,
+    "score": 5.425,
+    "byTier": {
+      "B": 4.9,
+      "C": 0.525
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 1.4
+      },
+      {
+        "date": "2026-12-06",
+        "score": 5.425
+      }
+    ]
+  },
+  {
+    "film": "ironboy",
+    "title": "Iron Boy",
+    "wins": 1,
+    "noms": 1,
+    "score": 5.075,
+    "byTier": {
+      "A": 1.575,
+      "B": 3.5
+    },
+    "timeline": [
+      {
+        "date": "2026-12-06",
+        "score": 3.5
+      },
+      {
+        "date": "2026-12-07",
+        "score": 5.075
+      }
+    ]
+  },
+  {
+    "film": "benimana",
+    "title": "Ben'Imana",
+    "wins": 2,
+    "noms": 0,
+    "score": 5,
+    "byTier": {
+      "B": 2.5,
+      "C": 2.5
+    },
+    "timeline": [
+      {
+        "date": "2026-05-23",
+        "score": 2.5
+      },
+      {
+        "date": "2026-11-30",
+        "score": 5
+      }
+    ]
+  },
+  {
+    "film": "womanunknown",
+    "title": "Woman Unknown",
+    "wins": 2,
+    "noms": 0,
+    "score": 5,
+    "byTier": {
+      "C": 5
+    },
+    "timeline": [
+      {
+        "date": "2026-09-12",
+        "score": 5
+      }
+    ]
+  },
+  {
+    "film": "disclosure",
+    "title": "Disclosure Day",
+    "wins": 0,
+    "noms": 3,
+    "score": 4.525,
+    "byTier": {
+      "A": 3.325,
+      "B": 1.2
+    },
+    "timeline": [
+      {
+        "date": "2026-12-03",
+        "score": 1.2
+      },
+      {
+        "date": "2026-12-04",
+        "score": 2.95
+      },
+      {
+        "date": "2026-12-07",
+        "score": 4.525
+      }
+    ]
+  },
+  {
+    "film": "ymymym",
+    "title": "Your Mother Your Mother Your Mother",
+    "wins": 0,
+    "noms": 7,
+    "score": 4.375,
+    "byTier": {
+      "B": 3.675,
+      "D": 0.7
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 2.8
+      },
+      {
+        "date": "2026-12-06",
+        "score": 3.5
+      },
+      {
+        "date": "2026-12-16",
+        "score": 4.375
+      }
+    ]
+  },
+  {
+    "film": "josephine",
+    "title": "Josephine",
+    "wins": 1,
+    "noms": 4,
+    "score": 4.3,
+    "byTier": {
+      "B": 2.8,
+      "C": 1.5
+    },
+    "timeline": [
+      {
+        "date": "2026-01-30",
+        "score": 1.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 4.3
+      }
+    ]
+  },
+  {
+    "film": "tlc",
+    "title": "Tender Loving Care",
+    "wins": 0,
+    "noms": 4,
+    "score": 4.2,
+    "byTier": {
+      "A": 1.575,
+      "B": 2.1,
+      "C": 0.525
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 2.1
+      },
+      {
+        "date": "2026-12-06",
+        "score": 2.625
+      },
+      {
+        "date": "2026-12-07",
+        "score": 4.2
+      }
+    ]
+  },
+  {
+    "film": "naza",
+    "title": "NAZA",
+    "wins": 1,
+    "noms": 2,
+    "score": 4.075,
+    "byTier": {
+      "B": 1.575,
+      "C": 2.5
+    },
+    "timeline": [
+      {
+        "date": "2026-09-12",
+        "score": 2.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 3.2
+      },
+      {
+        "date": "2026-12-16",
+        "score": 4.075
+      }
+    ]
+  },
+  {
+    "film": "primetime",
+    "title": "Primetime",
+    "wins": 0,
+    "noms": 4,
+    "score": 4.025,
+    "byTier": {
+      "A": 1.575,
+      "B": 2.45
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      },
+      {
+        "date": "2026-12-07",
+        "score": 2.275
+      },
+      {
+        "date": "2026-12-16",
+        "score": 4.025
+      }
+    ]
+  },
+  {
+    "film": "darlene",
+    "title": "Darlene Love: I Know Where I've Been",
+    "wins": 1,
+    "noms": 0,
+    "score": 3.5,
+    "byTier": {
+      "C": 3.5
+    },
+    "timeline": [
+      {
+        "date": "2026-09-20",
+        "score": 3.5
+      }
+    ]
+  },
+  {
+    "film": "tony",
+    "title": "Tony",
+    "wins": 1,
+    "noms": 0,
+    "score": 3.5,
+    "byTier": {
+      "B": 3.5
+    },
+    "timeline": [
+      {
+        "date": "2026-12-01",
+        "score": 3.5
+      }
+    ]
+  },
+  {
+    "film": "raygunn",
+    "title": "Ray Gunn",
+    "wins": 0,
+    "noms": 2,
+    "score": 3.325,
+    "byTier": {
+      "A": 3.325
+    },
+    "timeline": [
+      {
+        "date": "2026-12-04",
+        "score": 1.75
+      },
+      {
+        "date": "2026-12-07",
+        "score": 3.325
+      }
+    ]
+  },
+  {
+    "film": "tangles",
+    "title": "Tangles",
+    "wins": 0,
+    "noms": 2,
+    "score": 3.325,
+    "byTier": {
+      "A": 3.325
+    },
+    "timeline": [
+      {
+        "date": "2026-12-04",
+        "score": 1.75
+      },
+      {
+        "date": "2026-12-07",
+        "score": 3.325
+      }
+    ]
+  },
+  {
+    "film": "toystory5",
+    "title": "Toy Story 5",
+    "wins": 0,
+    "noms": 2,
+    "score": 3.325,
+    "byTier": {
+      "A": 3.325
+    },
+    "timeline": [
+      {
+        "date": "2026-12-04",
+        "score": 1.75
+      },
+      {
+        "date": "2026-12-07",
+        "score": 3.325
+      }
+    ]
+  },
+  {
+    "film": "clarissa",
+    "title": "Clarissa",
+    "wins": 1,
+    "noms": 1,
+    "score": 3.2,
+    "byTier": {
+      "B": 3.2
+    },
+    "timeline": [
+      {
+        "date": "2026-11-30",
+        "score": 2.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 3.2
+      }
+    ]
+  },
+  {
+    "film": "digger",
+    "title": "Digger",
+    "wins": 0,
+    "noms": 2,
+    "score": 3.15,
+    "byTier": {
+      "A": 3.15
+    },
+    "timeline": [
+      {
+        "date": "2026-12-07",
+        "score": 3.15
+      }
+    ]
+  },
+  {
+    "film": "dreamed",
+    "title": "The Dreamed Adventure",
+    "wins": 0,
+    "noms": 2,
+    "score": 2.65,
+    "byTier": {
+      "B": 1.4,
+      "C": 1.25
+    },
+    "timeline": [
+      {
+        "date": "2026-05-23",
+        "score": 1.25
+      },
+      {
+        "date": "2026-12-02",
+        "score": 2.65
+      }
+    ]
+  },
+  {
+    "film": "wicker",
+    "title": "Wicker",
+    "wins": 0,
+    "noms": 3,
+    "score": 2.625,
+    "byTier": {
+      "A": 1.575,
+      "B": 0.7,
+      "D": 0.35
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      },
+      {
+        "date": "2026-12-06",
+        "score": 1.05
+      },
+      {
+        "date": "2026-12-07",
+        "score": 2.625
+      }
+    ]
+  },
+  {
+    "film": "cliff",
+    "title": "The Further Mis-Adventures of Cliff Booth",
+    "wins": 0,
+    "noms": 2,
+    "score": 2.6,
+    "byTier": {
+      "B": 2.6
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 1.4
+      },
+      {
+        "date": "2026-12-03",
+        "score": 2.6
+      }
+    ]
+  },
+  {
+    "film": "coward",
+    "title": "Coward",
+    "wins": 1,
+    "noms": 0,
+    "score": 2.5,
+    "byTier": {
+      "C": 2.5
+    },
+    "timeline": [
+      {
+        "date": "2026-05-23",
+        "score": 2.5
+      }
+    ]
+  },
+  {
+    "film": "dau",
+    "title": "DAU",
+    "wins": 1,
+    "noms": 0,
+    "score": 2.5,
+    "byTier": {
+      "C": 2.5
+    },
+    "timeline": [
+      {
+        "date": "2026-09-12",
+        "score": 2.5
+      }
+    ]
+  },
+  {
+    "film": "foxpink",
+    "title": "A Fox Under a Pink Moon",
+    "wins": 1,
+    "noms": 0,
+    "score": 2.5,
+    "byTier": {
+      "B": 2.5
+    },
+    "timeline": [
+      {
+        "date": "2026-11-30",
+        "score": 2.5
+      }
+    ]
+  },
+  {
+    "film": "buildings",
+    "title": "I See Buildings Fall Like Lightning",
+    "wins": 1,
+    "noms": 1,
+    "score": 2.375,
+    "byTier": {
+      "B": 0.875,
+      "C": 1.5
+    },
+    "timeline": [
+      {
+        "date": "2026-12-06",
+        "score": 1.5
+      },
+      {
+        "date": "2026-12-16",
+        "score": 2.375
+      }
+    ]
+  },
+  {
+    "film": "tohold",
+    "title": "To Hold a Mountain",
+    "wins": 1,
+    "noms": 1,
+    "score": 2.2,
+    "byTier": {
+      "B": 0.7,
+      "C": 1.5
+    },
+    "timeline": [
+      {
+        "date": "2026-01-30",
+        "score": 1.5
+      },
+      {
+        "date": "2026-12-02",
+        "score": 2.2
+      }
+    ]
+  },
+  {
+    "film": "everytime",
+    "title": "Everytime",
+    "wins": 0,
+    "noms": 2,
+    "score": 2.1,
+    "byTier": {
+      "B": 2.1
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 2.1
+      }
+    ]
+  },
+  {
+    "film": "beingheumann",
+    "title": "Being Heumann",
+    "wins": 0,
+    "noms": 1,
+    "score": 1.75,
+    "byTier": {
+      "C": 1.75
+    },
+    "timeline": [
+      {
+        "date": "2026-09-20",
+        "score": 1.75
+      }
+    ]
+  },
+  {
+    "film": "hoppers",
+    "title": "Hoppers",
+    "wins": 0,
+    "noms": 1,
+    "score": 1.75,
+    "byTier": {
+      "A": 1.75
+    },
+    "timeline": [
+      {
+        "date": "2026-12-04",
+        "score": 1.75
+      }
+    ]
+  },
+  {
+    "film": "behemoth",
+    "title": "Behemoth!",
+    "wins": 0,
+    "noms": 1,
+    "score": 1.575,
+    "byTier": {
+      "A": 1.575
+    },
+    "timeline": [
+      {
+        "date": "2026-12-07",
+        "score": 1.575
+      }
+    ]
+  },
+  {
+    "film": "gentle",
+    "title": "Gentle Monster",
+    "wins": 0,
+    "noms": 1,
+    "score": 1.575,
+    "byTier": {
+      "A": 1.575
+    },
+    "timeline": [
+      {
+        "date": "2026-12-07",
+        "score": 1.575
+      }
+    ]
+  },
+  {
+    "film": "drama",
+    "title": "The Drama",
+    "wins": 0,
+    "noms": 1,
+    "score": 1.575,
+    "byTier": {
+      "A": 1.575
+    },
+    "timeline": [
+      {
+        "date": "2026-12-07",
+        "score": 1.575
+      }
+    ]
+  },
+  {
+    "film": "shamemoney",
+    "title": "Shame and Money",
+    "wins": 1,
+    "noms": 0,
+    "score": 1.5,
+    "byTier": {
+      "C": 1.5
+    },
+    "timeline": [
+      {
+        "date": "2026-01-30",
+        "score": 1.5
+      }
+    ]
+  },
+  {
+    "film": "nuisancebear",
+    "title": "Nuisance Bear",
+    "wins": 1,
+    "noms": 0,
+    "score": 1.5,
+    "byTier": {
+      "C": 1.5
+    },
+    "timeline": [
+      {
+        "date": "2026-01-30",
+        "score": 1.5
+      }
+    ]
+  },
+  {
+    "film": "yellow",
+    "title": "Yellow Letters",
+    "wins": 1,
+    "noms": 0,
+    "score": 1.5,
+    "byTier": {
+      "C": 1.5
+    },
+    "timeline": [
+      {
+        "date": "2026-02-21",
+        "score": 1.5
+      }
+    ]
+  },
+  {
+    "film": "billevans",
+    "title": "Everybody Digs Bill Evans",
+    "wins": 1,
+    "noms": 0,
+    "score": 1.5,
+    "byTier": {
+      "C": 1.5
+    },
+    "timeline": [
+      {
+        "date": "2026-02-21",
+        "score": 1.5
+      }
+    ]
+  },
+  {
+    "film": "heartbeast",
+    "title": "Heart of the Beast",
+    "wins": 0,
+    "noms": 1,
+    "score": 1.4,
+    "byTier": {
+      "B": 1.4
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 1.4
+      }
+    ]
+  },
+  {
+    "film": "amdoctor",
+    "title": "American Doctor",
+    "wins": 0,
+    "noms": 1,
+    "score": 1.4,
+    "byTier": {
+      "B": 1.4
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 1.4
+      }
+    ]
+  },
+  {
+    "film": "oneinmillion",
+    "title": "One in a Million",
+    "wins": 0,
+    "noms": 1,
+    "score": 1.4,
+    "byTier": {
+      "B": 1.4
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 1.4
+      }
+    ]
+  },
+  {
+    "film": "rehearsals",
+    "title": "Rehearsals for a Revolution",
+    "wins": 0,
+    "noms": 1,
+    "score": 1.4,
+    "byTier": {
+      "B": 1.4
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 1.4
+      }
+    ]
+  },
+  {
+    "film": "mistygreen",
+    "title": "Misty Green",
+    "wins": 0,
+    "noms": 2,
+    "score": 1.05,
+    "byTier": {
+      "B": 0.7,
+      "D": 0.35
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      },
+      {
+        "date": "2026-12-06",
+        "score": 1.05
+      }
+    ]
+  },
+  {
+    "film": "musk",
+    "title": "Musk",
+    "wins": 0,
+    "noms": 1,
+    "score": 0.875,
+    "byTier": {
+      "B": 0.875
+    },
+    "timeline": [
+      {
+        "date": "2026-12-16",
+        "score": 0.875
+      }
+    ]
+  },
+  {
+    "film": "salvation",
+    "title": "Salvation",
+    "wins": 0,
+    "noms": 1,
+    "score": 0.75,
+    "byTier": {
+      "C": 0.75
+    },
+    "timeline": [
+      {
+        "date": "2026-02-21",
+        "score": 0.75
+      }
+    ]
+  },
+  {
+    "film": "latefame",
+    "title": "Late Fame",
+    "wins": 0,
+    "noms": 1,
+    "score": 0.7,
+    "byTier": {
+      "B": 0.7
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      }
+    ]
+  },
+  {
+    "film": "unioncounty",
+    "title": "Union County",
+    "wins": 0,
+    "noms": 1,
+    "score": 0.7,
+    "byTier": {
+      "B": 0.7
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      }
+    ]
+  },
+  {
+    "film": "bedford",
+    "title": "Bedford Park",
+    "wins": 0,
+    "noms": 1,
+    "score": 0.7,
+    "byTier": {
+      "B": 0.7
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      }
+    ]
+  },
+  {
+    "film": "huntress",
+    "title": "The Huntress",
+    "wins": 0,
+    "noms": 1,
+    "score": 0.7,
+    "byTier": {
+      "B": 0.7
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      }
+    ]
+  },
+  {
+    "film": "atonement",
+    "title": "Atonement",
+    "wins": 0,
+    "noms": 1,
+    "score": 0.7,
+    "byTier": {
+      "B": 0.7
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      }
+    ]
+  },
+  {
+    "film": "ifigo",
+    "title": "If I Go Will They Miss Me",
+    "wins": 0,
+    "noms": 1,
+    "score": 0.7,
+    "byTier": {
+      "B": 0.7
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      }
+    ]
+  },
+  {
+    "film": "bluefilm",
+    "title": "Blue Film",
+    "wins": 0,
+    "noms": 1,
+    "score": 0.7,
+    "byTier": {
+      "B": 0.7
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      }
+    ]
+  },
+  {
+    "film": "runasimi",
+    "title": "Runa Simi",
+    "wins": 0,
+    "noms": 1,
+    "score": 0.7,
+    "byTier": {
+      "B": 0.7
+    },
+    "timeline": [
+      {
+        "date": "2026-12-02",
+        "score": 0.7
+      }
+    ]
+  }
+]
