@@ -58,9 +58,10 @@ grouch/
 │     ├─ main.tsx
 │     ├─ App.tsx             # shell: navbar, tabs, footer only
 │     ├─ di/                 # ServicesProvider, useService, state hooks
-│     ├─ features/
+│     ├─ pages/
 │     │  ├─ dashboard/  predictions/  what-if/  bodies/
 │     │  └─ films/  festivals/  method/
+│     ├─ state/              # shared app state during the migration
 │     ├─ shared/
 │     │  ├─ ui/              # MiniBar, Swatch, StatusTag, ContenderTitle
 │     │  ├─ charts/          # TierStackBar, ProbBar, ScoreLine, palette
@@ -238,7 +239,8 @@ Components never call `localStorage`, `new Date()` for "today", or construct ser
 ## 4. Web app: `apps/web`
 
 - `App.tsx` is the shell only: navbar with wordmark, Blueprint `Tabs`, footer (keep the "independent fan project" line).
-- One folder per tab under `features/`, each exporting one top-level component (`DashboardPage`, `PredictionsPage`, …). Feature-local components and hooks stay in their folder. A feature never imports from another feature; anything shared moves to `shared/`.
+- One folder per tab under `pages/`, each exporting one top-level component (`DashboardPage`, `PredictionsPage`, …). Feature-local components and hooks stay in their folder. A feature never imports from another feature; anything shared moves to `shared/`.
+- Until the stateful services land, pages read shared App state (results, settings, scenario, actions) via `useAppState()`; local UI state (sort, drawer, form fields) stays in each page.
 - Prop-drilling of `results` / `settings` / setters from `App` is replaced by `useSettings()`, `useEffectiveResults()` and `useService(...)`.
 - `go(tab)` navigation (used by Dashboard) becomes a small tab context in `App.tsx`.
 - `styles.css` is split into `styles/theme.css` (CSS vars, Blueprint overrides), `styles/layout.css` and per-feature CSS where it's feature-specific. Same rules, same selectors, same mobile breakpoints. Check at 400px width.

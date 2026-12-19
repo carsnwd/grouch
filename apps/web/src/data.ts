@@ -4,6 +4,8 @@ import { services } from "./di/services";
 
 export type { Body, Cat, Film, Status, Tier } from "@grouch/core";
 
+export const DATA_THROUGH = "2026-12-19";
+
 // Compatibility exports for tabs and scoring code that have not migrated to DI.
 const { catalog } = services;
 export const CATS = catalog.categories;

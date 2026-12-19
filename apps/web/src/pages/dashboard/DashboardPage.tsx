@@ -1,0 +1,164 @@
+import {
+  Button,
+  Card,
+  HTMLTable,
+  Section,
+  SectionCard,
+  Tag,
+} from "@blueprintjs/core";
+import { useMemo } from "react";
+import {
+  BODIES,
+  DATA_THROUGH,
+  filmById,
+  TIERS,
+  UPCOMING_EXTRA,
+} from "../../data";
+import { filmTotals, predict, targetById } from "../../engine";
+import { TierStackBar } from "../../shared/charts";
+import { fmtDate, pct } from "../../shared/format";
+import { ContenderTitle } from "../../shared/ui/ContenderTitle";
+import { MiniBar } from "../../shared/ui/MiniBar";
+import { useAppState } from "../../state/app-state";
+
+export function DashboardPage() {
+  const { results, settings, go } = useAppState();
+  const totals = useMemo(
+    () => filmTotals(results, settings),
+    [results, settings],
+  );
+  const top = totals.slice(0, 10).map((f) => ({
+    name: f.title.length > 20 ? f.title.slice(0, 19) + "…" : f.title,
+    ...f.byTier,
+  }));
+  const announced = BODIES.filter((b) => b.status !== "upcoming").length;
+  const upcoming = [
+    ...BODIES.filter((b) => b.status === "upcoming").map((b) => ({
+      date: b.date,
+      label: b.name + (b.note ? ` (${b.note})` : ""),
+    })),
+    ...UPCOMING_EXTRA,
+  ]
+    .filter((e) => e.date >= DATA_THROUGH)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 8);
+  const daysTo = (d: string) =>
+    Math.round(
+      (new Date(d).getTime() - new Date(DATA_THROUGH).getTime()) / 864e5,
+    );
+  const oscar = targetById.oscars;
+
+  return (
+    <div className="page">
+      <div className="kpis">
+        <Card className="kpi">
+          <div className="kpi-v">{announced}</div>
+          <div className="kpi-l">bodies reporting</div>
+        </Card>
+        <Card className="kpi">
+          <div className="kpi-v">{results.length}</div>
+          <div className="kpi-l">results tracked</div>
+        </Card>
+        <Card className="kpi">
+          <div className="kpi-v">{daysTo("2027-01-21")}</div>
+          <div className="kpi-l">days to Oscar noms</div>
+        </Card>
+        <Card className="kpi">
+          <div className="kpi-v">{totals[0]?.title}</div>
+          <div className="kpi-l">collective leader</div>
+        </Card>
+      </div>
+
+      <Section
+        title="Oscar frontrunners"
+        icon="star"
+        compact
+        rightElement={
+          <Button
+            minimal
+            small
+            rightIcon="arrow-right"
+            text="All predictions"
+            onClick={() => go("pred")}
+          />
+        }
+      >
+        <SectionCard padded={false}>
+          <HTMLTable compact striped className="full">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Frontrunner</th>
+                <th>Win</th>
+                <th className="hide-sm">Next</th>
+              </tr>
+            </thead>
+            <tbody>
+              {oscar.cats.map((tc) => {
+                const p = predict("oscars", tc, results, settings).sort(
+                  (a, b) => b.winP - a.winP,
+                );
+                const leader = p[0];
+                return (
+                  <tr key={tc.id}>
+                    <td className="muted">{tc.label}</td>
+                    <td>
+                      {leader ? (
+                        <ContenderTitle
+                          person={leader.person}
+                          title={filmById[leader.film]?.title ?? leader.film}
+                        />
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td style={{ minWidth: 90 }}>
+                      <MiniBar v={p[0]?.winP ?? 0} />
+                    </td>
+                    <td className="hide-sm muted small">
+                      {p[1] ? `${p[1].label} · ${pct(p[1].winP)}` : ""}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </HTMLTable>
+        </SectionCard>
+      </Section>
+
+      <div className="grid2">
+        <Section
+          title="Collective weighted score — top 10 films"
+          icon="horizontal-bar-chart"
+          compact
+        >
+          <SectionCard>
+            <TierStackBar data={top} height={340} tiers={TIERS} />
+            <p className="muted small">
+              Each result counts as body weight × result value (win 1, runner-up
+              0.5, list mention 0.4, nomination {settings.nomValue}). Segments
+              show which tier of awards the score came from.
+            </p>
+          </SectionCard>
+        </Section>
+        <Section title="Coming up" icon="calendar" compact>
+          <SectionCard padded={false}>
+            <HTMLTable compact className="full">
+              <tbody>
+                {upcoming.map((u, i) => (
+                  <tr key={i}>
+                    <td className="nowrap">
+                      <Tag minimal>{fmtDate(u.date)}</Tag>
+                    </td>
+                    <td>{u.label}</td>
+                    <td className="muted small nowrap">{daysTo(u.date)}d</td>
+                  </tr>
+                ))}
+              </tbody>
+            </HTMLTable>
+          </SectionCard>
+        </Section>
+      </div>
+    </div>
+  );
+}

@@ -9,18 +9,13 @@ import {
 } from "@blueprintjs/core";
 import { CatalogService } from "@grouch/core";
 import { useMemo, useState } from "react";
-import type { Result } from "../../data";
 import { useService } from "../../di/ServicesProvider";
-import { filmTotals, type Settings } from "../../engine";
+import { filmTotals } from "../../engine";
 import { ScoreLine, TierStackBar } from "../../shared/charts";
+import { useAppState } from "../../state/app-state";
 
-export function FilmsPage({
-  results,
-  settings,
-}: {
-  results: Result[];
-  settings: Settings;
-}) {
+export function FilmsPage() {
+  const { results, settings } = useAppState();
   const catalog = useService(CatalogService);
   const totals = useMemo(
     () => filmTotals(results, settings, catalog),

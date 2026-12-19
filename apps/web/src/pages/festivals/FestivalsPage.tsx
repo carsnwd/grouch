@@ -1,9 +1,10 @@
 import { Card, H4, H5, HTMLTable, Icon, Intent, Tag } from "@blueprintjs/core";
 import { CatalogService } from "@grouch/core";
-import type { Result } from "../../data";
 import { useService } from "../../di/ServicesProvider";
+import { useAppState } from "../../state/app-state";
 
-export function FestivalsPage({ results }: { results: Result[] }) {
+export function FestivalsPage() {
+  const { results } = useAppState();
   const catalog = useService(CatalogService);
   return (
     <div className="page fest-grid">
