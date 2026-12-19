@@ -8,8 +8,26 @@ export type {
   Status,
   Tier,
 } from "./catalog";
+export {
+  bodyIdSchema,
+  categoryIdSchema,
+  filmIdSchema,
+  resultSchema,
+} from "./data";
 export type { BodyId, Cat, CategoryId, EventId, FilmId } from "./data";
-// Prototype fixture; web's composition root uses it until the YAML pipeline lands.
+export { PredictionService } from "./prediction";
+export type {
+  FilmTotal,
+  Prediction,
+  Settings,
+  Target,
+  TargetCat,
+  TargetId,
+} from "./prediction";
+export { ResultsService } from "./results";
+export type { Result, RType } from "./results";
+// Prototype fixtures; web's composition root uses them until the YAML pipeline lands.
 export { prototypeCatalogData } from "./catalog";
+export { prototypeResults } from "./results";
 export { createServices } from "./services";
 export type { ServiceDeps, Services } from "./services";

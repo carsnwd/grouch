@@ -12,6 +12,7 @@ import {
   Slider,
   Tag,
 } from "@blueprintjs/core";
+import { categoryIdSchema } from "@grouch/core";
 import { useState } from "react";
 import {
   BODIES,
@@ -161,7 +162,9 @@ export function BodiesPage() {
               {Object.entries(grouped).map(([cat, rs]) => (
                 <div key={cat} className="mb">
                   <H5>
-                    {catLabel(cat.replace(/_d$|_mc$/, "")) +
+                    {catLabel(
+                      categoryIdSchema.parse(cat.replace(/_d$|_mc$/, "")),
+                    ) +
                       (cat.endsWith("_d")
                         ? " — Drama"
                         : cat.endsWith("_mc")

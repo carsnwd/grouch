@@ -307,7 +307,7 @@ A small Vite plugin in `apps/web/vite.config.ts` exposes `virtual:season-data`. 
 
 Captured **before any logic moves**, from the prototype engine as ported in Phase 1.
 
-- `core/scripts/capture-golden.ts` runs the legacy engine and writes `core/test/golden/*.json`:
+- The frozen files in `packages/core/test/golden/*.json` were captured from the legacy engine and are now compared against `PredictionService`:
   - `predict()` for every target × category, sorted by key, under these settings: (a) defaults; (b) `nomValue: 0.5`; (c) `crossBlend: false`; (d) defaults plus a scenario with a nomination lock, a winner lock, and a full slate of locked noms in one category.
   - `filmTotals()` under (a) and (b).
 - Numbers are rounded to 1e-9 to absorb float-order noise.
@@ -318,7 +318,7 @@ Captured **before any logic moves**, from the prototype engine as ported in Phas
 
 For every target × category under default settings and under scenario (d):
 - `Σ winP = 1` (±1e-9) whenever there are any candidates
-- `Σ nomP = min(slots, candidates)` (±1e-3) for non-fixed, non-full categories
+- For non-fixed, non-full, oversubscribed fields, the raw logistic curve sums to the open slots (±1e-3). The legacy 0.99 cap can reduce the published sum by at most 0.01 per capped contender; undersubscribed fields use the legacy 0.97-capped fallback. The frozen snapshots retain both behaviors.
 - Fixed categories: every `nomP = 1`, and the candidate set equals the fixed field
 - A locked nominee has `nomP = 1`; a locked winner has `winP = 1` and everyone else `0`
 - Eligibility: Oscar intl/doc candidates are all on the shortlist; SAG cast excludes docs and animation

@@ -20,6 +20,14 @@ const baseCategorySchema = z.enum([
 ]);
 export const baseCategoryIdSchema = baseCategorySchema.brand<"CategoryId">();
 export const categoryIdSchema = z.string().min(1).brand<"CategoryId">();
+export const resultSchema = z.object({
+  body: bodyIdSchema,
+  cat: categoryIdSchema,
+  type: z.enum(["win", "nom", "runner", "list"]),
+  film: filmIdSchema,
+  person: z.string().optional(),
+  note: z.string().optional(),
+});
 export type FilmId = z.infer<typeof filmIdSchema>;
 export type BodyId = z.infer<typeof bodyIdSchema>;
 export type EventId = z.infer<typeof eventIdSchema>;

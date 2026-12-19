@@ -1,4 +1,6 @@
 export { prototypeCatalogData } from "./prototype";
+import { baseCategoryIdSchema, categoryIdSchema } from "../data";
+import type { BodyId, CategoryId, FilmId } from "../data";
 import type { Body, CatalogData, Film } from "./types";
 export type {
   Body,
@@ -10,9 +12,22 @@ export type {
   Tier,
 } from "./types";
 
+const SCR = baseCategoryIdSchema.parse("scr");
+const OSCR = baseCategoryIdSchema.parse("oscr");
+const ASCR = baseCategoryIdSchema.parse("ascr");
+
+const BASE_CATEGORY_MAP = new Map<CategoryId, CategoryId>([
+  [categoryIdSchema.parse("pic_d"), baseCategoryIdSchema.parse("pic")],
+  [categoryIdSchema.parse("pic_mc"), baseCategoryIdSchema.parse("pic")],
+  [categoryIdSchema.parse("act_d"), baseCategoryIdSchema.parse("act")],
+  [categoryIdSchema.parse("act_mc"), baseCategoryIdSchema.parse("act")],
+  [categoryIdSchema.parse("actr_d"), baseCategoryIdSchema.parse("actr")],
+  [categoryIdSchema.parse("actr_mc"), baseCategoryIdSchema.parse("actr")],
+]);
+
 export class CatalogService {
-  private readonly filmIndex: ReadonlyMap<string, Film>;
-  private readonly bodyIndex: ReadonlyMap<string, Body>;
+  private readonly filmIndex: ReadonlyMap<FilmId, Film>;
+  private readonly bodyIndex: ReadonlyMap<BodyId, Body>;
 
   constructor(private readonly data: CatalogData) {
     this.filmIndex = new Map(data.films.map((film) => [film.id, film]));
@@ -35,37 +50,28 @@ export class CatalogService {
     return this.data.festivals;
   }
 
-  getFilm(id: string): Film | undefined {
+  getFilm(id: FilmId): Film | undefined {
     return this.filmIndex.get(id);
   }
-  getBody(id: string): Body | undefined {
+  getBody(id: BodyId): Body | undefined {
     return this.bodyIndex.get(id);
   }
 
-  categoryLabel(id: string): string {
+  categoryLabel(id: CategoryId): string {
     return (
       this.categories.find((category) => category.id === id)?.label ??
       (id === "cast" ? "Cast / Ensemble" : id === "scr" ? "Screenplay" : id)
     );
   }
 
-  baseCategory(category: string, film: string): string {
-    switch (category) {
-      case "scr":
-      case "oscr":
-      case "ascr":
-        return this.getFilm(film)?.scr === "a" ? "ascr" : "oscr";
-      case "pic_d":
-      case "pic_mc":
-        return "pic";
-      case "act_d":
-      case "act_mc":
-        return "act";
-      case "actr_d":
-      case "actr_mc":
-        return "actr";
-      default:
-        return category;
+  /** Map a result's category to a base Oscar-style category. When no film is
+   *  given, screenplay categories route to original (the legacy default). */
+  baseCategory(category: CategoryId, film?: FilmId): CategoryId {
+    if (category === SCR || category === OSCR || category === ASCR) {
+      return film !== undefined && this.getFilm(film)?.scr === "a"
+        ? ASCR
+        : OSCR;
     }
+    return BASE_CATEGORY_MAP.get(category) ?? category;
   }
 }

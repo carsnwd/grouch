@@ -1,19 +1,26 @@
 import {
   CatalogService,
   createServices,
+  filmIdSchema,
+  PredictionService,
   prototypeCatalogData,
+  ResultsService,
 } from "@grouch/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { ServicesProvider, useService } from "../src/di/ServicesProvider";
 
 let resolvedCatalog: CatalogService | undefined;
+let resolvedResults: ResultsService | undefined;
+let resolvedPrediction: PredictionService | undefined;
 
 function FilmConsumer() {
   const catalog = useService(CatalogService);
   expectTypeOf(catalog).toEqualTypeOf<CatalogService>();
   resolvedCatalog = catalog;
-  return <span>{catalog.getFilm("odyssey")?.title}</span>;
+  resolvedResults = useService(ResultsService);
+  resolvedPrediction = useService(PredictionService);
+  return <span>{catalog.getFilm(filmIdSchema.parse("odyssey"))?.title}</span>;
 }
 
 const UnregisteredCatalog = class CatalogService {};
@@ -38,6 +45,8 @@ describe("ServicesProvider/useService", () => {
       ),
     ).toBe("<span>The Odyssey</span>");
     expect(resolvedCatalog).toBe(services.catalog);
+    expect(resolvedResults).toBe(services.results);
+    expect(resolvedPrediction).toBe(services.prediction);
   });
 
   it("rejects an unregistered class even when its name matches a registered class", () => {

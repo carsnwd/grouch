@@ -1,3 +1,4 @@
+import { resultSchema } from "@grouch/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -38,7 +39,7 @@ describe("AppStateProvider/useAppState", () => {
         { body: "nyfcc", cat: "picture", type: "win", film: "odyssey" },
         { body: "lafca", cat: "picture", type: "win", film: "odyssey" },
         { body: "nbr", cat: "list", type: "list", film: "odyssey" },
-      ],
+      ].map((row) => resultSchema.parse(row)),
     });
     expect(
       renderToStaticMarkup(

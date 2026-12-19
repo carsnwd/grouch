@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  type FilmTotal,
-  type Prediction,
-  TARGETS,
-  type TargetId,
-} from "../src/engine";
+import type { FilmTotal, TargetId } from "../src";
 import filmTotalsDefaultsJson from "./golden/film-totals-defaults.json";
 import filmTotalsNomValueJson from "./golden/film-totals-nom-value-0.5.json";
 import predictCrossBlendOffJson from "./golden/predict-cross-blend-off.json";
@@ -15,10 +10,12 @@ import {
   captureFilmTotals,
   capturePredictions,
   filmTotalVariants,
+  type NormalizedPrediction,
   predictVariants,
+  prediction,
 } from "./golden-harness";
 
-type PredictGolden = Record<TargetId, Record<string, Prediction[]>>;
+type PredictGolden = Record<TargetId, Record<string, NormalizedPrediction[]>>;
 
 const PREDICT_GOLDENS = {
   "predict-defaults": predictDefaultsJson,
@@ -37,7 +34,14 @@ describe("predict() golden snapshots", () => {
     describe(v.name, () => {
       const actual = capturePredictions(v.results, v.settings);
       const golden = PREDICT_GOLDENS[v.name];
-      for (const target of TARGETS) {
+      it("covers all frozen targets and categories", () => {
+        expect(Object.keys(actual).sort()).toEqual(Object.keys(golden).sort());
+        for (const target of prediction.targets)
+          expect(Object.keys(actual[target.id]).sort()).toEqual(
+            Object.keys(golden[target.id]).sort(),
+          );
+      });
+      for (const target of prediction.targets) {
         for (const tc of target.cats) {
           it(`${target.id}.${tc.id} matches golden`, () => {
             expect(actual[target.id][tc.id]).toEqual(golden[target.id][tc.id]);
@@ -62,7 +66,7 @@ describe("predict-scenario exercises locks", () => {
   const scenario = predictVariants().find((v) => v.name === "predict-scenario");
   if (!scenario) throw new Error("predict-scenario variant missing");
   const preds = capturePredictions(scenario.results, scenario.settings);
-  const find = (cat: Prediction[], key: string) => {
+  const find = (cat: NormalizedPrediction[], key: string) => {
     const p = cat.find((c) => c.key === key);
     if (!p) throw new Error(`contender ${key} missing`);
     return p;

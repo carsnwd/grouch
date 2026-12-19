@@ -6,6 +6,7 @@ import {
   SectionCard,
   Tag,
 } from "@blueprintjs/core";
+import { PredictionService } from "@grouch/core";
 import { useMemo } from "react";
 import {
   BODIES,
@@ -14,7 +15,7 @@ import {
   TIERS,
   UPCOMING_EXTRA,
 } from "../../data";
-import { filmTotals, predict, targetById } from "../../engine";
+import { useService } from "../../di/ServicesProvider";
 import { TierStackBar } from "../../shared/charts";
 import { fmtDate, pct } from "../../shared/format";
 import { ContenderTitle } from "../../shared/ui/ContenderTitle";
@@ -23,9 +24,10 @@ import { useAppState } from "../../state/app-state";
 
 export function DashboardPage() {
   const { results, settings, go } = useAppState();
+  const prediction = useService(PredictionService);
   const totals = useMemo(
-    () => filmTotals(results, settings),
-    [results, settings],
+    () => prediction.filmTotals(results, settings),
+    [prediction, results, settings],
   );
   const top = totals.slice(0, 10).map((f) => ({
     name: f.title.length > 20 ? f.title.slice(0, 19) + "…" : f.title,
@@ -46,7 +48,7 @@ export function DashboardPage() {
     Math.round(
       (new Date(d).getTime() - new Date(DATA_THROUGH).getTime()) / 864e5,
     );
-  const oscar = targetById.oscars;
+  const oscar = prediction.getTarget("oscars");
 
   return (
     <div className="page">
@@ -95,9 +97,9 @@ export function DashboardPage() {
             </thead>
             <tbody>
               {oscar.cats.map((tc) => {
-                const p = predict("oscars", tc, results, settings).sort(
-                  (a, b) => b.winP - a.winP,
-                );
+                const p = [
+                  ...prediction.predict("oscars", tc, results, settings),
+                ].sort((a, b) => b.winP - a.winP);
                 const leader = p[0];
                 return (
                   <tr key={tc.id}>

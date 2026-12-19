@@ -10,45 +10,26 @@ import {
   SectionCard,
   Tag,
 } from "@blueprintjs/core";
+import {
+  type BodyId,
+  bodyIdSchema,
+  CatalogService,
+  type CategoryId,
+  type FilmId,
+  PredictionService,
+  ResultsService,
+} from "@grouch/core";
 import { useEffect, useState } from "react";
-import {
-  BODIES,
-  RESULTS as base,
-  bodyById,
-  CATS,
-  catLabel,
-  filmById,
-  type Result,
-} from "../../data";
-import {
-  baseCat,
-  keyOf,
-  predict,
-  TARGETS,
-  type TargetCat,
-  type TargetId,
-  targetById,
-} from "../../engine";
+import { useService } from "../../di/ServicesProvider";
 import { fmtDate, pct } from "../../shared/format";
 import { useAppState } from "../../state/app-state";
 
-const NOMSRC: Record<string, string> = {
-  cca_w: "cca",
-  gg_w: "gg",
-  spirit_w: "spirit",
-  london_w: "london",
+const NOMSRC: Record<string, BodyId> = {
+  cca_w: bodyIdSchema.parse("cca"),
+  gg_w: bodyIdSchema.parse("gg"),
+  spirit_w: bodyIdSchema.parse("spirit"),
+  london_w: bodyIdSchema.parse("london"),
 };
-function targetFor(bodyId: string): {
-  tid: TargetId;
-  tc: (cat: string) => TargetCat | undefined;
-} {
-  const t = TARGETS.find((t) => t.nomBody === bodyId || t.winBody === bodyId);
-  if (t) return { tid: t.id, tc: (cat) => t.cats.find((c) => c.id === cat) };
-  return {
-    tid: "oscars",
-    tc: (cat) => targetById.oscars.cats.find((c) => c.id === cat),
-  };
-}
 
 export function WhatIfPage() {
   const {
@@ -59,47 +40,62 @@ export function WhatIfPage() {
     removeScenario,
     clearScenario,
   } = useAppState();
-  const events = BODIES.filter((b) => b.status === "upcoming");
+  const prediction = useService(PredictionService);
+  const catalog = useService(CatalogService);
+  const resultsService = useService(ResultsService);
+  const base = resultsService.all;
+
+  const events = catalog.bodies.filter((b) => b.status === "upcoming");
   const [ev, setEv] = useState<string>(events[0].id);
-  const body = bodyById[ev];
+  const body = events.find((b) => b.id === ev) ?? events[0];
+  const gg = prediction.getTarget("gg");
+  const sag = prediction.getTarget("sag");
+  const oscars = prediction.getTarget("oscars");
+
   const catOpts =
     ev === "gg_w"
-      ? targetById.gg.cats.map((c) => ({ value: c.id, label: c.label }))
+      ? gg.cats.map((c) => ({ value: c.id, label: c.label }))
       : ev.startsWith("sag")
-        ? targetById.sag.cats.map((c) => ({ value: c.id, label: c.label }))
-        : (body.cats ?? []).map((c) => ({ value: c, label: catLabel(c) }));
-  const [cat, setCat] = useState(catOpts[0]?.value);
+        ? sag.cats.map((c) => ({ value: c.id, label: c.label }))
+        : (body.cats ?? []).map((c) => ({
+            value: c,
+            label: catalog.categoryLabel(c),
+          }));
+  const [cat, setCat] = useState<CategoryId | undefined>(catOpts[0]?.value);
   useEffect(() => setCat(catOpts[0]?.value), [ev]);
   const type: "win" | "nom" = ev.endsWith("_n") ? "nom" : "win";
-  const { tid, tc } = targetFor(ev);
+  const target =
+    prediction.targets.find(
+      (t) => t.nomBody === body.id || t.winBody === body.id,
+    ) ?? oscars;
   const tcat =
-    tc(cat) ??
-    (cat === "cast"
-      ? targetById.sag.cats[4]
-      : targetById.oscars.cats.find(
-          (c) =>
-            c.id ===
-            baseCat({ body: "", cat, type: "win", film: "" } as Result),
-        ));
-  const isPerson = CATS.find((c) => c.id === tcat?.base)?.person;
-  let options: { key: string; film: string; person?: string; label: string }[] =
+    cat === undefined
+      ? undefined
+      : (target.cats.find((c) => c.id === cat) ??
+        (cat === "cast"
+          ? sag.cats.find((c) => c.id === cat)
+          : oscars.cats.find((c) => c.id === catalog.baseCategory(cat))));
+  const isPerson = catalog.categories.find((c) => c.id === tcat?.base)?.person;
+  let options: { key: string; film: FilmId; person?: string; label: string }[] =
     [];
-  if (NOMSRC[ev]) {
-    options = base
+  const nomSrc = NOMSRC[ev];
+  if (nomSrc) {
+    options = resultsService
+      .byBody(nomSrc)
       .filter(
-        (r) => r.body === NOMSRC[ev] && (r.cat === cat || baseCat(r) === cat),
+        (r) => r.cat === cat || catalog.baseCategory(r.cat, r.film) === cat,
       )
       .map((r) => ({
-        key: keyOf(r.film, r.person),
+        key: resultsService.keyOf(r.film, r.person),
         film: r.film,
         person: r.person,
         label: r.person
-          ? `${r.person} — ${filmById[r.film]?.title}`
-          : filmById[r.film]?.title,
+          ? `${r.person} — ${catalog.getFilm(r.film)?.title}`
+          : (catalog.getFilm(r.film)?.title ?? r.film),
       }));
   }
   if (!options.length && tcat) {
-    options = predict(tid, tcat, results, settings)
+    options = [...prediction.predict(target.id, tcat, results, settings)]
       .sort((a, b) => b.nomP - a.nomP)
       .slice(0, 15)
       .map((p) => ({
@@ -107,8 +103,8 @@ export function WhatIfPage() {
         film: p.film,
         person: p.person,
         label: p.person
-          ? `${p.person} — ${filmById[p.film]?.title}`
-          : filmById[p.film]?.title,
+          ? `${p.person} — ${catalog.getFilm(p.film)?.title}`
+          : (catalog.getFilm(p.film)?.title ?? p.film),
       }));
   }
   const [pick, setPick] = useState<string>("");
@@ -116,9 +112,9 @@ export function WhatIfPage() {
 
   const add = () => {
     const o = options.find((x) => x.key === pick);
-    if (!o) return;
+    if (!o || cat === undefined) return;
     addScenario({
-      body: ev,
+      body: body.id,
       cat,
       type,
       film: o.film,
@@ -127,14 +123,14 @@ export function WhatIfPage() {
   };
 
   // Impact on Oscars
-  const impact = targetById.oscars.cats.map((c) => {
-    const now = predict("oscars", c, results, settings).sort(
+  const impact = oscars.cats.map((c) => {
+    const now = [...prediction.predict("oscars", c, results, settings)].sort(
       (a, b) => b.winP - a.winP,
     );
     const was = Object.fromEntries(
-      predict("oscars", c, base, settings).map((p) => [p.key, p]),
+      prediction.predict("oscars", c, base, settings).map((p) => [p.key, p]),
     );
-    const wasTop = predict("oscars", c, base, settings).sort(
+    const wasTop = [...prediction.predict("oscars", c, base, settings)].sort(
       (a, b) => b.winP - a.winP,
     )[0];
     const movers = now
@@ -175,7 +171,12 @@ export function WhatIfPage() {
             <HTMLSelect
               fill
               value={cat}
-              onChange={(e) => setCat(e.currentTarget.value)}
+              onChange={(e) => {
+                const o = catOpts.find(
+                  (o) => o.value === e.currentTarget.value,
+                );
+                if (o) setCat(o.value);
+              }}
               options={catOpts}
             />
           </label>
@@ -193,7 +194,7 @@ export function WhatIfPage() {
             icon="add"
             text={type === "nom" ? "Add nomination" : "Add win"}
             onClick={add}
-            disabled={!pick}
+            disabled={!pick || cat === undefined}
           />
         </div>
       </Card>
@@ -232,14 +233,14 @@ export function WhatIfPage() {
                   {r.type}
                 </Tag>
                 <span className="grow">
-                  <b>{bodyById[r.body]?.short}</b> ·{" "}
+                  <b>{catalog.getBody(r.body)?.short}</b> ·{" "}
                   {r.body === "gg_w"
-                    ? targetById.gg.cats.find((c) => c.id === r.cat)?.label
+                    ? gg.cats.find((c) => c.id === r.cat)?.label
                     : r.body.startsWith("sag")
-                      ? targetById.sag.cats.find((c) => c.id === r.cat)?.label
-                      : catLabel(r.cat)}{" "}
+                      ? sag.cats.find((c) => c.id === r.cat)?.label
+                      : catalog.categoryLabel(r.cat)}{" "}
                   — {r.person ? `${r.person}, ` : ""}
-                  <i>{filmById[r.film]?.title}</i>
+                  <i>{catalog.getFilm(r.film)?.title}</i>
                 </span>
                 <Button
                   small

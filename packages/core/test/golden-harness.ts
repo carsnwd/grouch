@@ -1,25 +1,26 @@
-import type { Result } from "../src/data";
 import {
-  baseResults,
-  defaultSettings,
-  type FilmTotal,
-  filmTotals,
-  type Prediction,
-  predict,
-  type Settings,
-  TARGETS,
-  type TargetId,
-} from "../src/engine";
+  createServices,
+  prototypeCatalogData,
+  prototypeResults,
+  resultSchema,
+} from "../src";
+import type { FilmTotal, Prediction, Result, Settings, TargetId } from "../src";
 
 export function round9(n: number): number {
   const r = Math.round(n * 1e9) / 1e9;
   return Object.is(r, -0) ? 0 : r;
 }
 
+const services = createServices({
+  data: prototypeCatalogData,
+  results: prototypeResults,
+});
+export const { catalog, results, prediction } = services;
+
 /** Extra results that exercise scenario locks: nomination locks, a winner
  *  lock, a winner lock on a fixed-field (Globes) category, and a fully
  *  locked category (5/5 slots in Oscars Animated). */
-export const SCENARIO_RESULTS: Result[] = [
+export const SCENARIO_RESULTS: readonly Result[] = [
   { body: "oscar_n", cat: "pic", type: "nom", film: "odyssey" },
   {
     body: "oscar_n",
@@ -41,11 +42,11 @@ export const SCENARIO_RESULTS: Result[] = [
   { body: "oscar_n", cat: "anim", type: "nom", film: "ironboy" },
   { body: "oscar_n", cat: "anim", type: "nom", film: "toystory5" },
   { body: "oscar_n", cat: "anim", type: "nom", film: "raygunn" },
-];
+].map((row) => resultSchema.parse(row));
 
 export interface GoldenVariant {
   name: string;
-  results: Result[];
+  results: readonly Result[];
   settings: Settings;
 }
 
@@ -54,23 +55,23 @@ export function predictVariants(): GoldenVariant[] {
   return [
     {
       name: "predict-defaults",
-      results: baseResults,
-      settings: defaultSettings(),
+      results: results.all,
+      settings: prediction.defaultSettings(),
     },
     {
       name: "predict-nom-value-0.5",
-      results: baseResults,
-      settings: { ...defaultSettings(), nomValue: 0.5 },
+      results: results.all,
+      settings: { ...prediction.defaultSettings(), nomValue: 0.5 },
     },
     {
       name: "predict-cross-blend-off",
-      results: baseResults,
-      settings: { ...defaultSettings(), crossBlend: false },
+      results: results.all,
+      settings: { ...prediction.defaultSettings(), crossBlend: false },
     },
     {
       name: "predict-scenario",
-      results: [...baseResults, ...SCENARIO_RESULTS],
-      settings: defaultSettings(),
+      results: [...results.all, ...SCENARIO_RESULTS],
+      settings: prediction.defaultSettings(),
     },
   ];
 }
@@ -80,13 +81,13 @@ export function filmTotalVariants(): GoldenVariant[] {
   return [
     {
       name: "film-totals-defaults",
-      results: baseResults,
-      settings: defaultSettings(),
+      results: results.all,
+      settings: prediction.defaultSettings(),
     },
     {
       name: "film-totals-nom-value-0.5",
-      results: baseResults,
-      settings: { ...defaultSettings(), nomValue: 0.5 },
+      results: results.all,
+      settings: { ...prediction.defaultSettings(), nomValue: 0.5 },
     },
   ];
 }
@@ -94,41 +95,43 @@ export function filmTotalVariants(): GoldenVariant[] {
 const byKey = (a: { key: string }, b: { key: string }) =>
   a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 
-function normalizePrediction(p: Prediction): Prediction {
-  const out: Prediction = {
+export type NormalizedPrediction = ReturnType<typeof normalizePrediction>;
+
+function normalizePrediction(p: Prediction) {
+  return {
     key: p.key,
     film: p.film,
     label: p.label,
     score: round9(p.score),
     nomP: round9(p.nomP),
     winP: round9(p.winP),
-    sources: p.sources.map((s) => {
-      const src: Prediction["sources"][number] = {
-        body: s.body,
-        type: s.type,
-        cat: s.cat,
-      };
-      if (s.note !== undefined) src.note = s.note;
-      return src;
-    }),
+    sources: p.sources.map((s) => ({
+      body: s.body,
+      type: s.type,
+      cat: s.cat,
+      ...(s.note !== undefined ? { note: s.note } : {}),
+    })),
     fixed: p.fixed,
+    ...(p.person !== undefined ? { person: p.person } : {}),
+    ...(p.locked !== undefined ? { locked: p.locked } : {}),
   };
-  if (p.person !== undefined) out.person = p.person;
-  if (p.locked !== undefined) out.locked = p.locked;
-  return out;
 }
 
 /** Deterministic predict() snapshot: every target x category, contenders
  *  sorted by key (code-unit order), numbers rounded to 9 decimals. */
 export function capturePredictions(
-  results: Result[],
+  effectiveResults: readonly Result[],
   settings: Settings,
-): Record<TargetId, Record<string, Prediction[]>> {
-  const out = {} as Record<TargetId, Record<string, Prediction[]>>;
-  for (const target of TARGETS) {
-    const cats: Record<string, Prediction[]> = {};
+): Record<TargetId, Record<string, ReturnType<typeof normalizePrediction>[]>> {
+  const out = {} as Record<
+    TargetId,
+    Record<string, ReturnType<typeof normalizePrediction>[]>
+  >;
+  for (const target of prediction.targets) {
+    const cats: Record<string, ReturnType<typeof normalizePrediction>[]> = {};
     for (const tc of target.cats) {
-      cats[tc.id] = predict(target.id, tc, results, settings)
+      cats[tc.id] = prediction
+        .predict(target.id, tc, effectiveResults, settings)
         .slice()
         .sort(byKey)
         .map(normalizePrediction);
@@ -141,10 +144,10 @@ export function capturePredictions(
 /** Deterministic filmTotals() snapshot with rounded scores and sorted
  *  byTier keys. */
 export function captureFilmTotals(
-  results: Result[],
+  effectiveResults: readonly Result[],
   settings: Settings,
 ): FilmTotal[] {
-  return filmTotals(results, settings).map((t) => ({
+  return prediction.filmTotals(effectiveResults, settings).map((t) => ({
     film: t.film,
     title: t.title,
     wins: t.wins,
@@ -153,7 +156,7 @@ export function captureFilmTotals(
     byTier: Object.fromEntries(
       Object.entries(t.byTier)
         .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-        .map(([k, v]) => [k, round9(v)]),
+        .map(([k, v]) => [k, round9(v ?? 0)]),
     ),
     timeline: t.timeline.map((e) => ({ date: e.date, score: round9(e.score) })),
   }));

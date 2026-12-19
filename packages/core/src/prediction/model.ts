@@ -1,0 +1,466 @@
+import type { Body, CatalogService } from "../catalog";
+import type { Cat, FilmId } from "../data";
+import { baseCategoryIdSchema, bodyIdSchema } from "../data";
+import type { Result, ResultsService, RType } from "../results";
+import type { Target, TargetCat, TargetId } from "./targets";
+
+type Source = Pick<Result, "body" | "type" | "cat" | "note">;
+
+export const TYPE_VALUE: Record<RType, number> = {
+  win: 1,
+  runner: 0.5,
+  nom: 0.35,
+  list: 0.4,
+};
+
+export interface Settings {
+  readonly weights: Readonly<Partial<Record<string, number>>>;
+  readonly nomValue: number;
+  readonly crossBlend: boolean;
+}
+
+export type ModelDeps = {
+  catalog: CatalogService;
+  resultsService: ResultsService;
+};
+
+const OSCARS_SL = bodyIdSchema.parse("oscars_sl");
+const INTL = baseCategoryIdSchema.parse("intl");
+const DOC = baseCategoryIdSchema.parse("doc");
+
+function boost(
+  deps: ModelDeps,
+  target: TargetId | null,
+  body: Body | undefined,
+  film: FilmId,
+): number {
+  let m = 1;
+  if (!body) return m;
+  if (target === "bafta") {
+    if (body.uk) m *= 1.6;
+    if (deps.catalog.getFilm(film)?.brit) m *= 1.25;
+  }
+  if (target === "sag" && body.kind === "festival") m *= 0.6;
+  if (target === "gg" && body.kind === "festival") m *= 0.8;
+  return m;
+}
+
+export interface Contender {
+  key: string;
+  film: FilmId;
+  person?: string;
+  score: number;
+  wins: number;
+  noms: number;
+  sources: Source[];
+}
+
+/** Compute contender scores for a base category, for a given target (excludes the target's own bodies). */
+export function scoreCategory(
+  deps: ModelDeps,
+  cat: Cat,
+  results: readonly Result[],
+  s: Settings,
+  target: Target | null,
+): Map<string, Contender> {
+  const own = target ? target.own : [];
+  const m = new Map<string, Contender>();
+  const add = (res: Result, k: string, scale = 1) => {
+    if (own.includes(res.body)) return;
+    const w = s.weights[res.body] ?? 0;
+    const v = res.type === "nom" ? s.nomValue : TYPE_VALUE[res.type];
+    let c = m.get(k);
+    if (!c) {
+      c = {
+        key: k,
+        film: res.film,
+        person: res.person,
+        score: 0,
+        wins: 0,
+        noms: 0,
+        sources: [],
+      };
+      m.set(k, c);
+    }
+    c.score +=
+      w *
+      v *
+      boost(
+        deps,
+        target?.id ?? null,
+        deps.catalog.getBody(res.body),
+        res.film,
+      ) *
+      scale;
+    if (scale === 1) {
+      if (res.type === "win") c.wins++;
+      else c.noms++;
+      c.sources.push({
+        body: res.body,
+        type: res.type,
+        cat: res.cat,
+        note: res.note,
+      });
+    }
+  };
+  if (cat === "cast") {
+    // Ensemble proxy: picture strength + sum of acting recognition of the film
+    const pic = scoreCategory(deps, "pic", results, s, target);
+    const actingCats: readonly Cat[] = ["act", "actr", "sact", "sactr"];
+    const acting = actingCats.map((c) =>
+      scoreCategory(deps, c, results, s, target),
+    );
+    const films = new Set<FilmId>();
+    for (const mm of acting) {
+      for (const c of mm.values()) {
+        films.add(c.film);
+      }
+    }
+    films.forEach((f) => {
+      const p = pic.get(deps.resultsService.keyOf(f))?.score ?? 0;
+      let a = 0,
+        n = 0;
+      for (const mm of acting) {
+        for (const c of mm.values()) {
+          if (c.film === f) {
+            a += c.score;
+            n++;
+          }
+        }
+      }
+      const score = p * 0.55 + a * 0.3 + n * 0.8;
+      const key = deps.resultsService.keyOf(f);
+      m.set(key, {
+        key,
+        film: f,
+        score,
+        wins: 0,
+        noms: n,
+        sources: [],
+      });
+    });
+    return m;
+  }
+  for (const res of results) {
+    if (deps.catalog.baseCategory(res.cat, res.film) !== cat) continue;
+    const isPerson = deps.catalog.categories.find((c) => c.id === cat)?.person;
+    add(
+      res,
+      deps.resultsService.keyOf(res.film, isPerson ? res.person : undefined),
+    );
+  }
+  return m;
+}
+
+/** Cross-category blending so that strong films lift their director/picture lines. */
+function blended(
+  deps: ModelDeps,
+  cat: Cat,
+  results: readonly Result[],
+  s: Settings,
+  target: Target | null,
+): Contender[] {
+  const base = scoreCategory(deps, cat, results, s, target);
+  if (!s.crossBlend || (cat !== "pic" && cat !== "dir"))
+    return [...base.values()];
+  if (cat === "dir") {
+    const pic = scoreCategory(deps, "pic", results, s, target);
+    base.forEach((c) => {
+      c.score += 0.2 * (pic.get(deps.resultsService.keyOf(c.film))?.score ?? 0);
+    });
+    return [...base.values()];
+  }
+  // picture: lift from director, acting and screenplay strength of the same film
+  const liftCats: readonly Cat[] = [
+    "dir",
+    "act",
+    "actr",
+    "sact",
+    "sactr",
+    "oscr",
+    "ascr",
+  ];
+  const others = liftCats.map((c) =>
+    scoreCategory(deps, c, results, s, target),
+  );
+  const perFilm = new Map<FilmId, number>();
+  for (const mm of others) {
+    for (const c of mm.values()) {
+      perFilm.set(c.film, (perFilm.get(c.film) ?? 0) + c.score);
+    }
+  }
+  perFilm.forEach((v, f) => {
+    const k = deps.resultsService.keyOf(f);
+    let c = base.get(k);
+    if (!c) {
+      c = { key: k, film: f, score: 0, wins: 0, noms: 0, sources: [] };
+      base.set(k, c);
+    }
+    c.score += 0.12 * v;
+  });
+  return [...base.values()];
+}
+
+function eligible(
+  deps: ModelDeps,
+  target: TargetId,
+  cat: Cat,
+  film: FilmId,
+): boolean {
+  const f = deps.catalog.getFilm(film);
+  if (!f) return true;
+  if (cat === "intl") {
+    if (target === "oscars")
+      return deps.resultsService.isOnOscarShortlist(INTL, film);
+    return !!f.intl;
+  }
+  if (cat === "doc")
+    return target === "oscars"
+      ? deps.resultsService.isOnOscarShortlist(DOC, film)
+      : !!f.doc;
+  if (cat === "anim") return !!f.anim;
+  if (cat === "cast") return !f.doc && !f.anim;
+  if (f.anim) return false;
+  if (cat === "pic" && f.doc && target !== "oscars") return false;
+  return true;
+}
+
+/** 60-iteration bisection on the logistic threshold so that the expected
+ *  number of nominees equals `want`. Returns raw (unclamped) sigmoid values. */
+export function nominationCurve(
+  scores: readonly number[],
+  want: number,
+  top: number,
+  scale: number,
+): number[] {
+  const sig = (x: number, thr: number) =>
+    1 / (1 + Math.exp(-(x - thr) / scale));
+  let lo = -50,
+    hi = top + 50;
+  for (let it = 0; it < 60; it++) {
+    const mid = (lo + hi) / 2;
+    const sum = scores.reduce((a, x) => a + sig(x, mid), 0);
+    if (sum > want) lo = mid;
+    else hi = mid;
+  }
+  const thr = (lo + hi) / 2;
+  return scores.map((x) => sig(x, thr));
+}
+
+/** nomP × e^((score − top)/τ), normalized to sum 1; a locked winner takes 100%. */
+export function winProbabilities(
+  cands: readonly Pick<Contender, "key" | "score">[],
+  nomP: readonly number[],
+  top: number,
+  lockWin: string | undefined,
+): number[] {
+  const tau = Math.max(0.45, 0.2 * top);
+  let w = cands.map((c, i) => nomP[i] * Math.exp((c.score - top) / tau));
+  if (lockWin) w = cands.map((c) => (c.key === lockWin ? 1 : 0));
+  const tw = w.reduce((a, b) => a + b, 0) || 1;
+  return w.map((x) => x / tw);
+}
+
+export interface Prediction {
+  readonly key: string;
+  readonly film: FilmId;
+  readonly person?: string;
+  readonly label: string;
+  readonly score: number;
+  readonly nomP: number;
+  readonly winP: number;
+  readonly locked?: "nom" | "win";
+  readonly fixed?: boolean;
+  readonly sources: readonly Source[];
+}
+
+export function predict(
+  deps: ModelDeps,
+  target: Target,
+  tc: TargetCat,
+  results: readonly Result[],
+  s: Settings,
+): Prediction[] {
+  const { resultsService } = deps;
+  let cands = (
+    target.id === "gg" && tc.id === "scr"
+      ? [
+          ...blended(deps, "oscr", results, s, target),
+          ...blended(deps, "ascr", results, s, target),
+        ]
+      : blended(deps, tc.base, results, s, target)
+  ).filter((c) => eligible(deps, target.id, tc.base, c.film));
+
+  const isPerson = deps.catalog.categories.find(
+    (c) => c.id === tc.base,
+  )?.person;
+  const toKey = (r: Result) =>
+    resultsService.keyOf(r.film, isPerson ? r.person : undefined);
+
+  // Fixed field (already-announced nominees, e.g. Golden Globes)
+  let fixedKeys: string[] | null = null;
+  let fixedRows: readonly Result[] = [];
+  if (tc.fixedFrom) {
+    fixedRows = resultsService.byBodyCategory(tc.fixedFrom, tc.id, results);
+    fixedKeys = fixedRows.map(toKey);
+  }
+  // Scenario locks
+  const lockNomRows = target.nomBody
+    ? resultsService.byBodyCategory(target.nomBody, tc.id, results)
+    : [];
+  const lockWinRow = resultsService
+    .byBodyCategory(target.winBody, tc.id, results)
+    .find((r) => r.type === "win");
+  const lockNoms = lockNomRows.map(toKey);
+  const lockWin = lockWinRow ? toKey(lockWinRow) : undefined;
+
+  const ensure = (r: Result) => {
+    const k = toKey(r);
+    if (!cands.find((c) => c.key === k)) {
+      cands.push({
+        key: k,
+        film: r.film,
+        person: isPerson ? r.person : undefined,
+        score: 0,
+        wins: 0,
+        noms: 0,
+        sources: [],
+      });
+    }
+  };
+  fixedRows.forEach(ensure);
+  lockNomRows.forEach(ensure);
+  if (lockWinRow) ensure(lockWinRow);
+  const keys = fixedKeys;
+  if (keys) cands = cands.filter((c) => keys.includes(c.key));
+
+  cands.sort((a, b) => b.score - a.score);
+  const N = tc.slots;
+  const top = Math.max(cands[0]?.score ?? 1, 0.5);
+
+  // Nomination probabilities
+  let nomP: number[];
+  if (fixedKeys) nomP = cands.map(() => 1);
+  else {
+    const n = cands.length;
+    const scale = Math.max(0.35, 0.08 * top);
+    const locked = new Set(lockNoms);
+    if (lockWin) locked.add(lockWin);
+    const lockedCount = cands.filter((c) => locked.has(c.key)).length;
+    const full = lockNoms.length >= N;
+    const want = Math.max(0, Math.min(N, n) - lockedCount);
+    const free = cands
+      .map((c, i) => (locked.has(c.key) ? -1 : i))
+      .filter((i) => i >= 0);
+    nomP = cands.map(() => 0);
+    if (!full && want > 0 && free.length) {
+      if (free.length <= want)
+        free.forEach((i) => {
+          nomP[i] = Math.min(0.97, 0.55 + 0.45 * (cands[i].score / top));
+        });
+      else {
+        const curve = nominationCurve(
+          free.map((i) => cands[i].score),
+          want,
+          top,
+          scale,
+        );
+        free.forEach((i, j) => {
+          nomP[i] = Math.min(0.99, curve[j]);
+        });
+      }
+    }
+    cands.forEach((c, i) => {
+      if (locked.has(c.key)) nomP[i] = 1;
+    });
+  }
+
+  // Win probabilities
+  const w = winProbabilities(cands, nomP, top, lockWin);
+
+  return cands.map((c, i) => ({
+    key: c.key,
+    film: c.film,
+    person: c.person,
+    label: resultsService.labelOf(c.film, c.person),
+    score: c.score,
+    nomP: nomP[i],
+    winP: w[i],
+    sources: c.sources,
+    fixed: !!fixedKeys,
+    locked:
+      lockWin === c.key ? "win" : lockNoms.includes(c.key) ? "nom" : undefined,
+  }));
+}
+
+/** Collective film totals across all announced results */
+export interface FilmTotal {
+  readonly film: FilmId;
+  readonly title: string;
+  readonly wins: number;
+  readonly noms: number;
+  readonly score: number;
+  readonly byTier: Readonly<Partial<Record<string, number>>>;
+  readonly timeline: readonly {
+    readonly date: string;
+    readonly score: number;
+  }[];
+}
+
+interface FilmTotalWork {
+  film: FilmId;
+  title: string;
+  wins: number;
+  noms: number;
+  score: number;
+  byTier: Partial<Record<string, number>>;
+  timeline: { date: string; score: number }[];
+}
+
+export function filmTotals(
+  deps: ModelDeps,
+  results: readonly Result[],
+  s: Settings,
+): FilmTotal[] {
+  const { catalog } = deps;
+  const totals = new Map<FilmId, FilmTotalWork>();
+  const events: { film: FilmId; date: string; v: number }[] = [];
+  for (const r of results) {
+    if (r.body === OSCARS_SL) continue;
+    const b = catalog.getBody(r.body);
+    if (!b) continue;
+    const f = catalog.getFilm(r.film);
+    if (!f) continue;
+    const v =
+      (s.weights[r.body] ?? 0) *
+      (r.type === "nom" ? s.nomValue : TYPE_VALUE[r.type]);
+    let x = totals.get(r.film);
+    if (!x) {
+      x = {
+        film: r.film,
+        title: f.title,
+        wins: 0,
+        noms: 0,
+        score: 0,
+        byTier: {},
+        timeline: [],
+      };
+      totals.set(r.film, x);
+    }
+    if (r.type === "win") x.wins++;
+    else x.noms++;
+    x.score += v;
+    x.byTier[b.tier] = (x.byTier[b.tier] ?? 0) + v;
+    events.push({ film: r.film, date: b.date, v });
+  }
+  events.sort((a, b) => a.date.localeCompare(b.date));
+  for (const e of events) {
+    const x = totals.get(e.film);
+    if (!x) continue;
+    const last = x.timeline[x.timeline.length - 1];
+    const prev = last?.score ?? 0;
+    if (last && last.date === e.date) last.score += e.v;
+    else x.timeline.push({ date: e.date, score: prev + e.v });
+  }
+  return [...totals.values()].sort((a, b) => b.score - a.score);
+}

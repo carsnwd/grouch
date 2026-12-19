@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import {
+  bodyIdSchema,
+  categoryIdSchema,
+  createServices,
+  filmIdSchema,
+  prototypeCatalogData,
+  resultSchema,
+} from "../src";
+import { results as prototype } from "./golden-harness";
+
+const parse = resultSchema.parse.bind(resultSchema);
+const rows = [
+  parse({ body: "a_body", cat: "pic", type: "win", film: "odyssey" }),
+  parse({ body: "a_body", cat: "dir", type: "nom", film: "bola" }),
+  parse({ body: "b_body", cat: "pic", type: "nom", film: "ycse" }),
+];
+
+const { results: svc } = createServices({
+  data: prototypeCatalogData,
+  results: rows,
+});
+
+describe("ResultsService", () => {
+  it("filters by body, category and their intersection", () => {
+    const aBody = bodyIdSchema.parse("a_body");
+    const bBody = bodyIdSchema.parse("b_body");
+    expect(svc.byBody(aBody)).toHaveLength(2);
+    expect(svc.byBody(bBody)).toHaveLength(1);
+    const pic = categoryIdSchema.parse("pic");
+    expect(svc.byCategory(pic)).toHaveLength(2);
+    expect(svc.byBodyCategory(aBody, pic)).toHaveLength(1);
+    expect(svc.byBodyCategory(aBody, pic)[0].film).toBe("odyssey");
+    expect(svc.byBodyCategory(bBody, pic)[0].film).toBe("ycse");
+  });
+
+  it("keeps base rows intact when effective rows are passed", () => {
+    const pic = categoryIdSchema.parse("pic");
+    const aBody = bodyIdSchema.parse("a_body");
+    expect(svc.all).toHaveLength(3);
+    expect(svc.byBody(aBody, [])).toHaveLength(0);
+    expect(svc.byCategory(pic, [rows[0]])).toEqual([rows[0]]);
+    expect(svc.byBodyCategory(aBody, pic, [rows[0], rows[2]])).toEqual([
+      rows[0],
+    ]);
+  });
+
+  it("identifies contenders as film|person", () => {
+    const film = filmIdSchema.parse("odyssey");
+    expect(svc.keyOf(film)).toBe("odyssey|");
+    expect(svc.keyOf(film, "C. Nolan")).toBe("odyssey|C. Nolan");
+  });
+
+  it("labels contenders by person or film title", () => {
+    const film = filmIdSchema.parse("odyssey");
+    expect(svc.labelOf(film)).toBe("The Odyssey");
+    expect(svc.labelOf(film, "C. Nolan")).toBe("C. Nolan");
+    expect(svc.labelOf(filmIdSchema.parse("nope"))).toBe("nope");
+  });
+
+  it("derives the Oscar shortlists from base rows only", () => {
+    const intl = categoryIdSchema.parse("intl");
+    const doc = categoryIdSchema.parse("doc");
+    expect(
+      prototype.isOnOscarShortlist(intl, filmIdSchema.parse("sudden")),
+    ).toBe(true);
+    expect(prototype.isOnOscarShortlist(doc, filmIdSchema.parse("ycse"))).toBe(
+      true,
+    );
+    expect(prototype.isOnOscarShortlist(intl, filmIdSchema.parse("ycse"))).toBe(
+      false,
+    );
+    // A scenario/effective row cannot add to the base shortlist: the lookup
+    // is derived from the service's own `all` rows only.
+    const { results: scoped } = createServices({
+      data: prototypeCatalogData,
+      results: [
+        ...prototype.all,
+        parse({ body: "oscars_sl", cat: "intl", type: "list", film: "ycse" }),
+      ],
+    });
+    expect(scoped.isOnOscarShortlist(intl, filmIdSchema.parse("ycse"))).toBe(
+      true,
+    );
+    expect(prototype.isOnOscarShortlist(intl, filmIdSchema.parse("ycse"))).toBe(
+      false,
+    );
+  });
+});
