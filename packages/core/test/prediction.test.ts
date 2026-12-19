@@ -214,3 +214,37 @@ describe("filmTotals film-id safety", () => {
     ]);
   });
 });
+
+describe("topPredictions", () => {
+  const oscars = prediction.getTarget("oscars");
+  const pic = oscars.cats[0];
+
+  it("sorts by nomP descending, ties by winP descending, capped at limit", () => {
+    const top = prediction.topPredictions(
+      "oscars",
+      pic,
+      results.all,
+      defaults,
+      5,
+    );
+    expect(top).toHaveLength(5);
+    for (let i = 1; i < top.length; i++) {
+      expect(top[i].nomP).toBeLessThanOrEqual(top[i - 1].nomP);
+      if (top[i].nomP === top[i - 1].nomP) {
+        expect(top[i].winP).toBeLessThanOrEqual(top[i - 1].winP);
+      }
+    }
+    const expected = [
+      ...prediction.predict("oscars", pic, results.all, defaults),
+    ]
+      .sort((a, b) => b.nomP - a.nomP || b.winP - a.winP)
+      .slice(0, 5);
+    expect(top).toEqual(expected);
+  });
+
+  it("defaults to 12 contenders", () => {
+    expect(
+      prediction.topPredictions("oscars", pic, results.all, defaults),
+    ).toHaveLength(12);
+  });
+});
