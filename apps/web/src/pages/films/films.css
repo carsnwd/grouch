@@ -1,0 +1,8 @@
+.films {
+  grid-template-columns: 380px 1fr;
+}
+@media (max-width: 860px) {
+  .films {
+    grid-template-columns: 1fr;
+  }
+}

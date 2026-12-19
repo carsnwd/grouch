@@ -1,6 +1,16 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import "@blueprintjs/core/lib/css/blueprint.css";
-import "./styles.css";
+import "./styles/layout.css";
+import "./pages/films/films.css";
+import "./pages/festivals/festivals.css";
+import "./styles/theme.css";
 import App from "./App";
-createRoot(document.getElementById("root")!).render(<App />);
+import { ServicesProvider } from "./di/ServicesProvider";
+import { services } from "./di/services";
+
+createRoot(document.getElementById("root")!).render(
+  <ServicesProvider services={services}>
+    <App />
+  </ServicesProvider>,
+);

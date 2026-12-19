@@ -11,7 +11,7 @@
     "build": "pnpm --filter @grouch/web build",
     "preview": "pnpm --filter @grouch/web preview",
     "typecheck": "pnpm -r typecheck",
-    "lint": "biome lint .",
+    "lint": "biome lint . && eslint packages/core/src apps/web/src",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "test": "vitest run",
@@ -19,7 +19,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "typescript": "^7.1.2",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^10.0.0",
     "vitest": "^5.1.2"
   }
 }

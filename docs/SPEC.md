@@ -58,9 +58,10 @@ grouch/
 │     ├─ main.tsx
 │     ├─ App.tsx             # shell: navbar, tabs, footer only
 │     ├─ di/                 # ServicesProvider, useService, state hooks
-│     ├─ features/
+│     ├─ pages/
 │     │  ├─ dashboard/  predictions/  what-if/  bodies/
 │     │  └─ films/  festivals/  method/
+│     ├─ state/              # shared app state during the migration
 │     ├─ shared/
 │     │  ├─ ui/              # MiniBar, Swatch, StatusTag, ContenderTitle
 │     │  ├─ charts/          # TierStackBar, ProbBar, ScoreLine, palette
@@ -72,7 +73,7 @@ grouch/
 └─ docs/  SPEC.md  GLOSSARY.md  ROADMAP.md  DATA-PROVENANCE.md
 ```
 
-Tooling: pnpm, Node 22, TypeScript (current repo version), Vite, Vitest, ESLint (flat config), Prettier. Blueprint v6 and Recharts 3 stay.
+Tooling: pnpm, Node 22, TypeScript (current repo version), Vite, Vitest, Biome for general lint/format and ESLint (flat config) for import boundaries. Blueprint v6 and Recharts 3 stay.
 
 ## 3. Domain: `packages/core`
 
@@ -223,6 +224,8 @@ const prediction = useService(PredictionService);   // typed as PredictionServic
 
 `useService<T>(token: abstract new (...args: never[]) => T): T` resolves against a `Map` built from the `Services` object by constructor. It throws a clear error if the token isn't registered.
 
+**Rollout status.** `createServices({ data })` currently composes `CatalogService` only, with `clock`/`store` arriving with their services; the TypeScript fixture catalog and legacy body IDs stay until the data pipeline and Body+Event remodel land. `main.tsx` wraps the app in `ServicesProvider`; the Films and Festivals pages resolve the catalog via `useService`. Other tabs and the scoring engine still read compatibility exports and are not yet individual services.
+
 State hooks wrap `useSyncExternalStore`:
 
 ```ts
@@ -236,7 +239,8 @@ Components never call `localStorage`, `new Date()` for "today", or construct ser
 ## 4. Web app: `apps/web`
 
 - `App.tsx` is the shell only: navbar with wordmark, Blueprint `Tabs`, footer (keep the "independent fan project" line).
-- One folder per tab under `features/`, each exporting one top-level component (`DashboardPage`, `PredictionsPage`, …). Feature-local components and hooks stay in their folder. A feature never imports from another feature; anything shared moves to `shared/`.
+- One folder per tab under `pages/`, each exporting one top-level component (`DashboardPage`, `PredictionsPage`, …). Feature-local components and hooks stay in their folder. A feature never imports from another feature; anything shared moves to `shared/`.
+- Until the stateful services land, pages read shared App state (results, settings, scenario, actions) via `useAppState()`; local UI state (sort, drawer, form fields) stays in each page.
 - Prop-drilling of `results` / `settings` / setters from `App` is replaced by `useSettings()`, `useEffectiveResults()` and `useService(...)`.
 - `go(tab)` navigation (used by Dashboard) becomes a small tab context in `App.tsx`.
 - `styles.css` is split into `styles/theme.css` (CSS vars, Blueprint overrides), `styles/layout.css` and per-feature CSS where it's feature-specific. Same rules, same selectors, same mobile breakpoints. Check at 400px width.
@@ -343,7 +347,7 @@ Only these. Anything else that changes visible behavior is a bug.
    - `@grouch/core` `package.json` `exports` exposes only `.` (and per-module subpaths if wanted), so deep imports from web don't resolve
    - an ESLint `no-restricted-imports` rule inside `core` forbids importing another module's files except its `index.ts` (tests exempt)
    - ESLint forbids `react`, `react-dom` and `@blueprintjs/*` imports in `core`
-4. `pnpm format:check` (Prettier)
+4. `pnpm format:check` (Biome)
 5. `pnpm test` (Vitest, all packages)
 6. `pnpm validate`
 7. `pnpm build` with `BASE_PATH=/grouch/`

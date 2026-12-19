@@ -1,14 +1,16 @@
+import type { CatalogService } from "@grouch/core";
 import {
   BODIES,
   Body,
+  CATS,
   Cat,
   filmById,
-  Result,
-  RESULTS,
-  RType,
   OSCAR_SHORTLIST,
-  CATS,
+  RESULTS,
+  Result,
+  RType,
 } from "./data";
+import { services } from "./di/services";
 
 export const TYPE_VALUE: Record<RType, number> = {
   win: 1,
@@ -41,7 +43,7 @@ const oscarCats: TargetCat[] = CATS.map((c) => ({
   base: c.id,
   slots: c.id === "pic" ? 10 : 5,
 }));
-const baftaSlots: Partial<Record<Cat, number>> = {
+const baftaSlots: Partial<Record<string, number>> = {
   pic: 5,
   dir: 6,
   act: 6,
@@ -208,14 +210,7 @@ export const targetById = Object.fromEntries(
 
 /** Map a result's category to a base Oscar-style category. */
 export function baseCat(res: Result): Cat | null {
-  const c = res.cat;
-  if (c === "scr") return filmById[res.film]?.scr === "a" ? "ascr" : "oscr";
-  if (c === "pic_d" || c === "pic_mc") return "pic";
-  if (c === "act_d" || c === "act_mc") return "act";
-  if (c === "actr_d" || c === "actr_mc") return "actr";
-  if (c === "oscr" || c === "ascr")
-    return (filmById[res.film]?.scr === "a" ? "ascr" : "oscr") as Cat;
-  return c as Cat;
+  return services.catalog.baseCategory(res.cat, res.film) as Cat;
 }
 export const keyOf = (film: string, person?: string) =>
   `${film}|${person ?? ""}`;
@@ -552,15 +547,18 @@ export interface FilmTotal {
   byTier: Record<string, number>;
   timeline: { date: string; score: number }[];
 }
-export function filmTotals(results: Result[], s: Settings): FilmTotal[] {
-  const bodyMap = Object.fromEntries(BODIES.map((b) => [b.id, b]));
+export function filmTotals(
+  results: Result[],
+  s: Settings,
+  catalog: CatalogService = services.catalog,
+): FilmTotal[] {
   const t: Record<string, FilmTotal> = {};
   const events: { film: string; date: string; v: number }[] = [];
   for (const r of results) {
     if (r.body === "oscars_sl") continue;
-    const b = bodyMap[r.body];
+    const b = catalog.getBody(r.body);
     if (!b) continue;
-    const f = filmById[r.film];
+    const f = catalog.getFilm(r.film);
     if (!f) continue;
     const v =
       (s.weights[r.body] ?? 0) *

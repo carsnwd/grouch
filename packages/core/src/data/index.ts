@@ -1,0 +1,27 @@
+import { z } from "zod";
+
+export const filmIdSchema = z.string().min(1).brand<"FilmId">();
+export const bodyIdSchema = z.string().min(1).brand<"BodyId">();
+export const eventIdSchema = z.string().min(1).brand<"EventId">();
+const baseCategorySchema = z.enum([
+  "pic",
+  "dir",
+  "act",
+  "actr",
+  "sact",
+  "sactr",
+  "oscr",
+  "ascr",
+  "intl",
+  "anim",
+  "doc",
+  "scr",
+  "cast",
+]);
+export const baseCategoryIdSchema = baseCategorySchema.brand<"CategoryId">();
+export const categoryIdSchema = z.string().min(1).brand<"CategoryId">();
+export type FilmId = z.infer<typeof filmIdSchema>;
+export type BodyId = z.infer<typeof bodyIdSchema>;
+export type EventId = z.infer<typeof eventIdSchema>;
+export type CategoryId = z.infer<typeof categoryIdSchema>;
+export type Cat = z.input<typeof baseCategorySchema>;
