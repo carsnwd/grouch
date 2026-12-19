@@ -223,7 +223,7 @@ const prediction = useService(PredictionService);   // typed as PredictionServic
 
 `useService<T>(token: abstract new (...args: never[]) => T): T` resolves against a `Map` built from the `Services` object by constructor. It throws a clear error if the token isn't registered.
 
-**Rollout status.** `createServices()` currently composes `CatalogService` only, with an optional `CatalogData` constructor input; the TypeScript fixture catalog and legacy body IDs stay until the data pipeline and Body+Event remodel land. `main.tsx` wraps the app in `ServicesProvider`; the Films and Festivals pages resolve the catalog via `useService`. Other tabs and the scoring engine still read compatibility exports and are not yet individual services.
+**Rollout status.** `createServices({ data })` currently composes `CatalogService` only, with `clock`/`store` arriving with their services; the TypeScript fixture catalog and legacy body IDs stay until the data pipeline and Body+Event remodel land. `main.tsx` wraps the app in `ServicesProvider`; the Films and Festivals pages resolve the catalog via `useService`. Other tabs and the scoring engine still read compatibility exports and are not yet individual services.
 
 State hooks wrap `useSyncExternalStore`:
 

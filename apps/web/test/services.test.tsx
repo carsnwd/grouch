@@ -1,4 +1,8 @@
-import { CatalogService, createServices } from "@grouch/core";
+import {
+  CatalogService,
+  createServices,
+  prototypeCatalogData,
+} from "@grouch/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { ServicesProvider, useService } from "../src/di/ServicesProvider";
@@ -25,7 +29,7 @@ function MissingProviderConsumer() {
 
 describe("ServicesProvider/useService", () => {
   it("resolves the supplied service and infers its type from the class", () => {
-    const services = createServices();
+    const services = createServices({ data: prototypeCatalogData });
     expect(
       renderToStaticMarkup(
         <ServicesProvider services={services}>
@@ -39,7 +43,9 @@ describe("ServicesProvider/useService", () => {
   it("rejects an unregistered class even when its name matches a registered class", () => {
     expect(() =>
       renderToStaticMarkup(
-        <ServicesProvider services={createServices()}>
+        <ServicesProvider
+          services={createServices({ data: prototypeCatalogData })}
+        >
           <UnregisteredConsumer />
         </ServicesProvider>,
       ),

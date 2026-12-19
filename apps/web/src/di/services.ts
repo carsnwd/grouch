@@ -1,3 +1,3 @@
-import { createServices } from "@grouch/core";
+import { createServices, prototypeCatalogData } from "@grouch/core";
 
-export const services = createServices();
+export const services = createServices({ data: prototypeCatalogData });

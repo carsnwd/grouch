@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createServices } from "../src";
+import { createServices, prototypeCatalogData } from "../src";
 
-const { catalog } = createServices();
+const { catalog } = createServices({ data: prototypeCatalogData });
 
 describe("CatalogService", () => {
   it.each([
