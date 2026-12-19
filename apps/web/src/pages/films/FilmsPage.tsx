@@ -7,21 +7,21 @@ import {
   SegmentedControl,
   Tag,
 } from "@blueprintjs/core";
-import { CatalogService } from "@grouch/core";
+import { CatalogService, type FilmId, PredictionService } from "@grouch/core";
 import { useMemo, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
-import { filmTotals } from "../../engine";
 import { ScoreLine, TierStackBar } from "../../shared/charts";
 import { useAppState } from "../../state/app-state";
 
 export function FilmsPage() {
   const { results, settings } = useAppState();
   const catalog = useService(CatalogService);
+  const prediction = useService(PredictionService);
   const totals = useMemo(
-    () => filmTotals(results, settings, catalog),
-    [results, settings, catalog],
+    () => prediction.filmTotals(results, settings),
+    [prediction, results, settings],
   );
-  const [sel, setSel] = useState<string | undefined>(totals[0]?.film);
+  const [sel, setSel] = useState<FilmId | undefined>(totals[0]?.film);
   const [sort, setSort] = useState<"score" | "wins" | "noms">("score");
   const f = totals.find((t) => t.film === sel) ?? totals[0];
   const film = f ? catalog.getFilm(f.film) : undefined;
@@ -115,7 +115,7 @@ export function FilmsPage() {
               </div>
             </div>
             <H5>Score through the season</H5>
-            <ScoreLine data={f.timeline} />
+            <ScoreLine data={[...f.timeline]} />
             <H5>Where the score comes from</H5>
             <TierStackBar
               data={[{ name: "Score", ...f.byTier }]}

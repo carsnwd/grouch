@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createServices, prototypeCatalogData } from "../src";
+import { categoryIdSchema, filmIdSchema } from "../src/data";
 
 const { catalog } = createServices({ data: prototypeCatalogData });
 
@@ -11,7 +12,12 @@ describe("CatalogService", () => {
     ["ascr", "debut", "oscr"],
     ["scr", "missing", "oscr"],
   ])("routes %s for %s to %s", (cat, film, expected) => {
-    expect(catalog.baseCategory(cat, film)).toBe(expected);
+    expect(
+      catalog.baseCategory(
+        categoryIdSchema.parse(cat),
+        filmIdSchema.parse(film),
+      ),
+    ).toBe(expected);
   });
 
   it.each([
@@ -23,7 +29,16 @@ describe("CatalogService", () => {
     ["actr_mc", "actr"],
     ["festival-special", "festival-special"],
   ])("maps %s to %s", (cat, expected) => {
-    expect(catalog.baseCategory(cat, "odyssey")).toBe(expected);
+    expect(
+      catalog.baseCategory(
+        categoryIdSchema.parse(cat),
+        filmIdSchema.parse("odyssey"),
+      ),
+    ).toBe(expected);
+  });
+
+  it("routes screenplay to original when no film is given", () => {
+    expect(catalog.baseCategory(categoryIdSchema.parse("scr"))).toBe("oscr");
   });
 
   it.each([
@@ -33,6 +48,17 @@ describe("CatalogService", () => {
     ["cast", "Cast / Ensemble"],
     ["festival-special", "festival-special"],
   ])("labels %s as %s", (cat, expected) => {
-    expect(catalog.categoryLabel(cat)).toBe(expected);
+    expect(catalog.categoryLabel(categoryIdSchema.parse(cat))).toBe(expected);
+  });
+
+  it.each([
+    ["pic_d", "Picture — Drama"],
+    ["act_mc", "Actor — Musical/Comedy"],
+    ["pic", "Picture"],
+    ["scr", "Screenplay"],
+  ])("labels group %s as %s", (cat, expected) => {
+    expect(catalog.categoryGroupLabel(categoryIdSchema.parse(cat))).toBe(
+      expected,
+    );
   });
 });

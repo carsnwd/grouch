@@ -1,7 +1,13 @@
 import { Classes, Intent, Navbar, Tab, Tabs, Tag } from "@blueprintjs/core";
+import {
+  PredictionService,
+  type Result,
+  ResultsService,
+  type Settings,
+} from "@grouch/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DATA_THROUGH, RESULTS, type Result } from "./data";
-import { defaultSettings, keyOf, type Settings } from "./engine";
+import { DATA_THROUGH } from "./data";
+import { useService } from "./di/ServicesProvider";
 import { BodiesPage } from "./pages/bodies/BodiesPage";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
 import { FestivalsPage } from "./pages/festivals/FestivalsPage";
@@ -16,10 +22,10 @@ import { type AppState, AppStateProvider } from "./state/app-state";
 const LS_KEY = "awards-tracker-v1";
 
 interface Persist {
-  weights?: Record<string, number>;
+  weights?: Readonly<Partial<Record<string, number>>>;
   nomValue?: number;
   crossBlend?: boolean;
-  scenario?: Result[];
+  scenario?: unknown;
 }
 function load(): Persist {
   try {
@@ -37,32 +43,43 @@ function save(p: Persist) {
 }
 
 export default function App() {
+  const prediction = useService(PredictionService);
+  const resultsService = useService(ResultsService);
   const persisted = useMemo(load, []);
   const [settings, setSettings] = useState<Settings>(() => {
-    const d = defaultSettings();
+    const d = prediction.defaultSettings();
     return {
       weights: { ...d.weights, ...(persisted.weights ?? {}) },
       nomValue: persisted.nomValue ?? d.nomValue,
       crossBlend: persisted.crossBlend ?? d.crossBlend,
     };
   });
-  const [scenario, setScenario] = useState<Result[]>(persisted.scenario ?? []);
+  const [scenario, setScenario] = useState<readonly Result[]>(() =>
+    resultsService.parseStored(persisted.scenario),
+  );
   const [tab, setTab] = useState("dash");
   useEffect(() => save({ ...settings, scenario }), [settings, scenario]);
-  const results = useMemo(() => [...RESULTS, ...scenario], [scenario]);
+  const results = useMemo(
+    () => [...resultsService.all, ...scenario],
+    [resultsService, scenario],
+  );
 
-  const addScenario = useCallback((r: Result) => {
-    setScenario((s) => {
-      // a winner/nominee lock replaces an earlier pick for the same body+category+contender
-      const same = (x: Result) =>
-        x.body === r.body &&
-        x.cat === r.cat &&
-        (r.type === "win"
-          ? x.type === "win"
-          : keyOf(x.film, x.person) === keyOf(r.film, r.person));
-      return [...s.filter((x) => !same(x)), r];
-    });
-  }, []);
+  const addScenario = useCallback(
+    (r: Result) => {
+      setScenario((s) => {
+        // a winner/nominee lock replaces an earlier pick for the same body+category+contender
+        const same = (x: Result) =>
+          x.body === r.body &&
+          x.cat === r.cat &&
+          (r.type === "win"
+            ? x.type === "win"
+            : resultsService.keyOf(x.film, x.person) ===
+              resultsService.keyOf(r.film, r.person));
+        return [...s.filter((x) => !same(x)), r];
+      });
+    },
+    [resultsService],
+  );
 
   const state = useMemo<AppState>(
     () => ({
@@ -76,11 +93,14 @@ export default function App() {
       setWeight: (id, w) =>
         setSettings((s) => ({ ...s, weights: { ...s.weights, [id]: w } })),
       resetWeights: () =>
-        setSettings((s) => ({ ...s, weights: defaultSettings().weights })),
+        setSettings((s) => ({
+          ...s,
+          weights: prediction.defaultSettings().weights,
+        })),
       setNomValue: (v) => setSettings((s) => ({ ...s, nomValue: v })),
       setCross: (b) => setSettings((s) => ({ ...s, crossBlend: b })),
     }),
-    [addScenario, results, settings, scenario],
+    [addScenario, results, settings, scenario, prediction],
   );
 
   return (

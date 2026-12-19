@@ -1,16 +1,15 @@
+import type { BodyId, Result, Settings } from "@grouch/core";
 import { createContext, useContext } from "react";
-import type { Result } from "../data";
-import type { Settings } from "../engine";
 
 export interface AppState {
-  results: Result[];
+  results: readonly Result[];
   settings: Settings;
-  scenario: Result[];
+  scenario: readonly Result[];
   go: (tab: string) => void;
   addScenario: (r: Result) => void;
   removeScenario: (i: number) => void;
   clearScenario: () => void;
-  setWeight: (id: string, w: number) => void;
+  setWeight: (id: BodyId, w: number) => void;
   resetWeights: () => void;
   setNomValue: (v: number) => void;
   setCross: (b: boolean) => void;

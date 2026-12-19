@@ -1,3 +1,4 @@
+import { createServices, prototypeCatalogData } from "@grouch/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -5,6 +6,10 @@ import {
   AppStateProvider,
   useAppState,
 } from "../src/state/app-state";
+
+const { results: resultsService } = createServices({
+  data: prototypeCatalogData,
+});
 
 const fakeState = (overrides: Partial<AppState> = {}): AppState => ({
   results: [],
@@ -38,7 +43,7 @@ describe("AppStateProvider/useAppState", () => {
         { body: "nyfcc", cat: "picture", type: "win", film: "odyssey" },
         { body: "lafca", cat: "picture", type: "win", film: "odyssey" },
         { body: "nbr", cat: "list", type: "list", film: "odyssey" },
-      ],
+      ].map((row) => resultsService.parse(row)),
     });
     expect(
       renderToStaticMarkup(
