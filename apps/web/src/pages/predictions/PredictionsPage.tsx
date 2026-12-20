@@ -13,19 +13,21 @@ import {
   type Prediction,
   PredictionService,
   ResultsService,
+  ScenarioService,
   type TargetId,
 } from "@grouch/core";
 import { useEffect, useMemo, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
+import { useEffectiveResults } from "../../di/use-scenario";
 import { useSettings } from "../../di/use-settings";
 import { ProbBar } from "../../shared/charts";
 import { ContenderTitle } from "../../shared/ui/ContenderTitle";
 import { MiniBar } from "../../shared/ui/MiniBar";
-import { useAppState } from "../../state/app-state";
 import "./predictions.css";
 
 export function PredictionsPage() {
-  const { results, addScenario } = useAppState();
+  const results = useEffectiveResults();
+  const { add } = useService(ScenarioService);
   const settings = useSettings();
   const prediction = useService(PredictionService);
   const catalog = useService(CatalogService);
@@ -61,7 +63,7 @@ export function PredictionsPage() {
   const lock = (p: Prediction, type: "nom" | "win") => {
     const event = type === "nom" ? target.nomEvent : target.winEvent;
     if (!event) return;
-    addScenario({
+    add({
       event,
       cat: tc.id,
       type,

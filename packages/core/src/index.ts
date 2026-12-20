@@ -38,6 +38,7 @@ export type {
 } from "./prediction";
 export { ResultsService } from "./results";
 export type { Result, RType } from "./results";
+export { ScenarioService } from "./scenario";
 export { createServices } from "./services";
 export {
   DEFAULT_NOM_VALUE,

@@ -16,16 +16,18 @@ import {
   type FilmId,
   PredictionService,
   ResultsService,
+  ScenarioService,
 } from "@grouch/core";
 import { useEffect, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
+import { useEffectiveResults, useScenario } from "../../di/use-scenario";
 import { useSettings } from "../../di/use-settings";
 import { fmtDate, pct } from "../../shared/format";
-import { useAppState } from "../../state/app-state";
 
 export function WhatIfPage() {
-  const { results, scenario, addScenario, removeScenario, clearScenario } =
-    useAppState();
+  const results = useEffectiveResults();
+  const scenario = useScenario();
+  const { add, remove, clear } = useService(ScenarioService);
   const settings = useSettings();
   const prediction = useService(PredictionService);
   const catalog = useService(CatalogService);
@@ -93,10 +95,10 @@ export function WhatIfPage() {
   const [pick, setPick] = useState<string>("");
   useEffect(() => setPick(options[0]?.key ?? ""), [ev, cat, options.length]);
 
-  const add = () => {
+  const addPick = () => {
     const o = options.find((x) => x.key === pick);
     if (!o || cat === undefined || event === undefined) return;
-    addScenario({
+    add({
       event: event.id,
       cat,
       type,
@@ -176,7 +178,7 @@ export function WhatIfPage() {
             intent={Intent.PRIMARY}
             icon="add"
             text={type === "nom" ? "Add nomination" : "Add win"}
-            onClick={add}
+            onClick={addPick}
             disabled={!pick || cat === undefined}
           />
         </div>
@@ -194,7 +196,7 @@ export function WhatIfPage() {
                 intent={Intent.DANGER}
                 icon="trash"
                 text="Clear"
-                onClick={clearScenario}
+                onClick={clear}
               />
             ) : undefined
           }
@@ -235,7 +237,8 @@ export function WhatIfPage() {
                   small
                   minimal
                   icon="cross"
-                  onClick={() => removeScenario(i)}
+                  aria-label="Remove simulated result"
+                  onClick={() => remove(i)}
                 />
               </div>
             ))}

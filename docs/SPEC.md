@@ -180,8 +180,14 @@ export interface ServiceDeps { data: SeasonData; clock: Clock; store: KeyValueSt
 export function createServices({ data, clock, store }: ServiceDeps) {
   const catalog = new CatalogService(data);
   const results = new ResultsService(data, catalog);
-  const settings = new SettingsService(catalog, results, store);
-  const scenario = new ScenarioService(catalog, results, store);
+  const loaded = loadSettings(catalog, results, store);           // one read of the shared record
+  const persist = () => {
+    if (loaded.canWrite)
+      saveSettings(store, settings.getSnapshot(), scenario.getSnapshot());
+  };
+  const settings = new SettingsService(catalog, loaded.settings, persist);
+  const scenario = new ScenarioService(results, loaded.scenario, persist);
+  if (loaded.migrated) persist();
   const prediction = new PredictionService(catalog, results);
   const calendar = new CalendarService(catalog, data.calendarExtras, clock);
   return { catalog, results, settings, scenario, prediction, calendar };
@@ -225,7 +231,7 @@ const prediction = useService(PredictionService);   // typed as PredictionServic
 
 `useService<T>(token: abstract new (...args: never[]) => T): T` resolves against a `Map` built from the `Services` object by constructor. It throws a clear error if the token isn't registered.
 
-**Rollout status.** The composition root provides catalog, results, settings, prediction, and calendar services. The Dashboard gets upcoming dates and countdowns through the injected clock; the navbar still shows the dataset's research cutoff. Settings state lives in `SettingsService` behind `useSettings()`; the scenario still uses shared App state until its service lands.
+**Rollout status.** The composition root provides catalog, results, settings, scenario, prediction, and calendar services. The Dashboard gets upcoming dates and countdowns through the injected clock; the navbar still shows the dataset's research cutoff. Settings state lives in `SettingsService` behind `useSettings()`; scenario rows and the merged result set live in `ScenarioService` behind `useScenario()`/`useEffectiveResults()`.
 
 State hooks wrap `useSyncExternalStore`:
 
@@ -241,9 +247,9 @@ Components never call `localStorage`, `new Date()` for "today", or construct ser
 
 - `App.tsx` is the shell only: navbar with wordmark, Blueprint `Tabs`, footer (keep the "independent fan project" line).
 - One folder per tab under `pages/`, each exporting one top-level component (`DashboardPage`, `PredictionsPage`, …). Feature-local components and hooks stay in their folder. A feature never imports from another feature; anything shared moves to `shared/`.
-- Until the scenario service lands, pages read effective results, scenario rows, and scenario actions via `useAppState()`. Settings come from `useSettings()`; local UI state (sort, drawer, form fields) stays in each page.
+- Pages read effective results via `useEffectiveResults()`, scenario rows via `useScenario()`, and scenario actions via `useService(ScenarioService)`. Settings come from `useSettings()`; local UI state (sort, drawer, form fields) stays in each page.
 - Prop-drilling of `results` / `settings` / setters from `App` is replaced by `useSettings()`, `useEffectiveResults()` and `useService(...)`.
-- `go(tab)` navigation (used by Dashboard) becomes a small tab context in `App.tsx`.
+- `go(tab)` navigation (used by Dashboard and the navbar badge) lives in a small tab context (`state/tab-navigation.tsx`).
 - `styles.css` is split into `styles/theme.css` (CSS vars, Blueprint overrides), `styles/layout.css` and per-feature CSS where it's feature-specific. Same rules, same selectors, same mobile breakpoints. Check at 400px width.
 - Brand guidance in the current `AGENTS.md` (colors, type, chart palette, trademark don'ts) carries over unchanged.
 
@@ -301,10 +307,10 @@ A small Vite plugin in `apps/web/vite.config.ts` exposes `virtual:season-data`. 
 
 ## 6. Persistence
 
-- `SettingsService` reads and writes `grouch-v1` through the injected `KeyValueStore`. The shape is `{ version: 1, weights, nomValue, crossBlend, scenario }`. `weights` is keyed by `EventId`, and scenario results use `event`.
+- `createServices` reads and writes `grouch-v1` through the injected `KeyValueStore`. The shape is `{ version: 1, weights, nomValue, crossBlend, scenario }`. `weights` is keyed by `EventId`, and scenario results use `event`.
 - If `grouch-v1` is missing and `awards-tracker-v1` exists, migrate it once: map legacy weight keys and scenario `body` fields through `LEGACY_EVENT_IDS`, drop entries that don't map, and write `grouch-v1` immediately. Canonical weight keys take precedence over aliases. The old key is left in place.
 - Corrupt or unversioned data falls back to defaults without retrying migration. An unsupported numeric version also falls back to defaults but is left untouched by writes.
-- Until the scenario service lands, `App.tsx` owns scenario state and saves it through `SettingsService.saveScenario`. Saving either settings or scenario preserves the other in the shared record.
+- `SettingsService` and `ScenarioService` persist through one shared record: the record is read once at composition, and every write carries the latest snapshots of both, so saving either preserves the other.
 
 ## 7. Testing
 

@@ -12,15 +12,20 @@ import {
   Slider,
   Tag,
 } from "@blueprintjs/core";
-import { type AwardEvent, CatalogService, SettingsService } from "@grouch/core";
+import {
+  type AwardEvent,
+  CatalogService,
+  type Result,
+  SettingsService,
+  type Tier,
+} from "@grouch/core";
 import { useState } from "react";
-import { filmById, type Result, TIERS, type Tier } from "../../data";
 import { useService } from "../../di/ServicesProvider";
+import { useEffectiveResults } from "../../di/use-scenario";
 import { useSettings } from "../../di/use-settings";
 import { fmtDate } from "../../shared/format";
 import { StatusTag } from "../../shared/ui/StatusTag";
 import { Swatch } from "../../shared/ui/Swatch";
-import { useAppState } from "../../state/app-state";
 
 const tierIntent: Record<Tier, Intent> = {
   S: Intent.PRIMARY,
@@ -31,7 +36,7 @@ const tierIntent: Record<Tier, Intent> = {
 };
 
 export function BodiesPage() {
-  const { results } = useAppState();
+  const results = useEffectiveResults();
   const settings = useSettings();
   const { setWeight, resetWeights } = useService(SettingsService);
   const catalog = useService(CatalogService);
@@ -65,7 +70,7 @@ export function BodiesPage() {
           onChange={(e) => setTier(e.currentTarget.value)}
           options={[
             { value: "all", label: "All tiers" },
-            ...Object.entries(TIERS).map(([k, v]) => ({
+            ...Object.entries(catalog.tiers).map(([k, v]) => ({
               value: k,
               label: `Tier ${k} — ${v}`,
             })),
@@ -156,7 +161,7 @@ export function BodiesPage() {
                 {openBody && (
                   <>
                     <Tag intent={tierIntent[openBody.tier]} minimal>
-                      Tier {openBody.tier} — {TIERS[openBody.tier]}
+                      Tier {openBody.tier} — {catalog.tiers[openBody.tier]}
                     </Tag>{" "}
                     <StatusTag status={catalog.bodyStatus(openBody)} />{" "}
                   </>
@@ -196,7 +201,7 @@ export function BodiesPage() {
                         </Tag>
                         <span>
                           {r.person ? `${r.person} — ` : ""}
-                          <i>{filmById[r.film]?.title}</i>
+                          <i>{catalog.getFilm(r.film)?.title}</i>
                           {r.note ? (
                             <span className="muted small"> · {r.note}</span>
                           ) : null}

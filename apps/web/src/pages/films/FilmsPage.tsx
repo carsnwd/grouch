@@ -14,14 +14,14 @@ import {
   PredictionService,
 } from "@grouch/core";
 import { useMemo, useState } from "react";
-import { OSCARS_SL } from "../../data";
+import { OSCARS_SL } from "../../shared/award-events";
 import { useService } from "../../di/ServicesProvider";
+import { useEffectiveResults } from "../../di/use-scenario";
 import { useSettings } from "../../di/use-settings";
 import { ScoreLine, TierStackBar } from "../../shared/charts";
-import { useAppState } from "../../state/app-state";
 
 export function FilmsPage() {
-  const { results } = useAppState();
+  const results = useEffectiveResults();
   const settings = useSettings();
   const catalog = useService(CatalogService);
   const prediction = useService(PredictionService);

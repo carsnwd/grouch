@@ -5,6 +5,7 @@ import {
   type KeyValueStore,
   LEGACY_EVENT_IDS,
   legacyBodyId,
+  type Result,
   type Settings,
   toEventId,
 } from "../src";
@@ -50,13 +51,13 @@ const envelope = (values: Map<string, string>) =>
 describe("SettingsService defaults", () => {
   it("starts from catalog defaults on an empty store without writing", () => {
     const { values, store } = fakeStore();
-    const { settings } = compose(store);
+    const { scenario, settings } = compose(store);
     const s = settings.getSnapshot();
     expect(s.weights[PGA_NOMS]).toBe(6);
     expect(s.weights[PGA_WINS]).toBe(10);
     expect(s.nomValue).toBe(0.35);
     expect(s.crossBlend).toBe(true);
-    expect(settings.getScenario()).toEqual([]);
+    expect(scenario.getSnapshot()).toEqual([]);
     expect(values.has(CURRENT_KEY)).toBe(false);
   });
 
@@ -131,6 +132,115 @@ describe("SettingsService actions", () => {
   });
 });
 
+describe("ScenarioService", () => {
+  it("merges optimistic rows into a memoized effective result set", () => {
+    const { results, scenario, settings } = compose(fakeStore().store);
+    // An empty scenario shares the base array by reference.
+    expect(scenario.effectiveResults()).toBe(results.all);
+
+    let notified = 0;
+    let seenSnapshot: readonly Result[] | undefined;
+    let seenEffective: readonly Result[] | undefined;
+    const unsubscribe = scenario.subscribe(() => {
+      notified++;
+      seenSnapshot = scenario.getSnapshot();
+      seenEffective = scenario.effectiveResults();
+    });
+
+    const row = results.parse({
+      event: OSCAR_WINS,
+      cat: "pic",
+      type: "win",
+      film: "odyssey",
+    });
+    scenario.add(row);
+    const snapshot = scenario.getSnapshot();
+    const effective = scenario.effectiveResults();
+    expect(snapshot).toEqual([row]);
+    expect(effective).toEqual([...results.all, row]);
+    expect(notified).toBe(1);
+    expect(seenSnapshot).toBe(snapshot);
+    expect(seenEffective).toBe(effective);
+
+    // The effective array is stable between reads and settings edits.
+    expect(scenario.effectiveResults()).toBe(effective);
+    settings.setNomValue(0.5);
+    expect(scenario.effectiveResults()).toBe(effective);
+
+    scenario.remove(0);
+    expect(notified).toBe(2);
+    const empty = scenario.getSnapshot();
+    const removed = scenario.effectiveResults();
+    expect(removed).not.toBe(effective);
+    expect(removed).toBe(results.all);
+
+    // Invalid removes and clearing an empty scenario are silent no-ops.
+    scenario.remove(-1);
+    scenario.remove(0.5);
+    scenario.remove(Number.NaN);
+    scenario.clear();
+    expect(notified).toBe(2);
+    expect(scenario.getSnapshot()).toBe(empty);
+
+    unsubscribe();
+    scenario.add(row);
+    expect(notified).toBe(2);
+    expect(scenario.getSnapshot()).toEqual([row]);
+  });
+
+  it("keeps distinct nominees but replaces a repeated contender or winner", () => {
+    const { results, scenario } = compose(fakeStore().store);
+    const nomA = results.parse({
+      event: PGA_NOMS,
+      cat: "pic",
+      type: "nom",
+      film: "odyssey",
+    });
+    const nomB = results.parse({
+      event: PGA_NOMS,
+      cat: "pic",
+      type: "nom",
+      film: "ycse",
+    });
+    scenario.add(nomA);
+    scenario.add(nomB);
+    // Multiple nominee contenders in the same event/category remain.
+    expect(scenario.getSnapshot()).toEqual([nomA, nomB]);
+
+    // Re-adding the same contender replaces that row.
+    const withNoms = scenario.getSnapshot();
+    const nomA2 = results.parse({
+      event: PGA_NOMS,
+      cat: "pic",
+      type: "nom",
+      film: "odyssey",
+    });
+    scenario.add(nomA2);
+    expect(scenario.getSnapshot()).toEqual([nomB, nomA2]);
+    expect(withNoms).toEqual([nomA, nomB]);
+
+    // Another winner of the same event/category replaces the winner only.
+    const winA = results.parse({
+      event: OSCAR_WINS,
+      cat: "pic",
+      type: "win",
+      film: "odyssey",
+    });
+    const winB = results.parse({
+      event: OSCAR_WINS,
+      cat: "pic",
+      type: "win",
+      film: "ycse",
+    });
+    scenario.add(winA);
+    const withWin = scenario.getSnapshot();
+    scenario.add(winB);
+    expect(scenario.getSnapshot()).toEqual([nomB, nomA2, winB]);
+    // The prior snapshot is unchanged.
+    expect(withWin).toEqual([nomB, nomA2, winA]);
+  });
+});
+
 describe("SettingsService persistence", () => {
   it("persists edits and restores them on reconstruction", () => {
     const { store } = fakeStore();
@@ -153,7 +263,7 @@ describe("SettingsService persistence", () => {
     expect(values.has(LEGACY_KEY)).toBe(false);
   });
 
-  it("persists scenario rows and clearing without clobbering settings", () => {
+  it("persists scenario rows and edits without clobbering settings", () => {
     const { values, store } = fakeStore();
     const services = compose(store);
     services.settings.setNomValue(0.5);
@@ -163,22 +273,37 @@ describe("SettingsService persistence", () => {
       type: "win",
       film: "odyssey",
     });
-    services.settings.saveScenario([row]);
+    const row2 = services.results.parse({
+      event: OSCAR_WINS,
+      cat: "doc",
+      type: "win",
+      film: "ycse",
+    });
+    services.scenario.add(row);
+    services.scenario.add(row2);
 
     const again = compose(store);
-    expect(again.settings.getScenario()).toEqual([row]);
+    expect(again.scenario.getSnapshot()).toEqual([row, row2]);
     expect(again.settings.getSnapshot().nomValue).toBe(0.5);
 
     // A settings edit must keep the stored scenario, and vice versa.
     again.settings.setCrossBlend(false);
     expect(envelope(values)?.scenario).toEqual([
       { event: OSCAR_WINS, cat: "pic", type: "win", film: "odyssey" },
+      { event: OSCAR_WINS, cat: "doc", type: "win", film: "ycse" },
     ]);
 
-    again.settings.saveScenario([]);
+    // Removing a row persists too.
+    again.scenario.remove(0);
+    expect(envelope(values)?.scenario).toEqual([
+      { event: OSCAR_WINS, cat: "doc", type: "win", film: "ycse" },
+    ]);
+    expect(compose(store).scenario.getSnapshot()).toEqual([row2]);
+
+    again.scenario.clear();
     expect(envelope(values)?.scenario).toEqual([]);
     const third = compose(store);
-    expect(third.settings.getScenario()).toEqual([]);
+    expect(third.scenario.getSnapshot()).toEqual([]);
     expect(third.settings.getSnapshot().crossBlend).toBe(false);
     expect(third.settings.getSnapshot().nomValue).toBe(0.5);
   });
@@ -257,7 +382,7 @@ describe("legacy migration", () => {
     });
     const { values, store } = fakeStore({ [LEGACY_KEY]: legacy });
     const services = compose(store);
-    expect(services.settings.getScenario()).toEqual([
+    expect(services.scenario.getSnapshot()).toEqual([
       { event: OSCAR_WINS, cat: "pic", type: "win", film: "odyssey" },
     ]);
     // The migration envelope already carries the canonical row.
@@ -274,7 +399,7 @@ describe("legacy migration", () => {
       .predict(
         "oscars",
         tcat,
-        [...reloaded.results.all, ...reloaded.settings.getScenario()],
+        reloaded.scenario.effectiveResults(),
         reloaded.settings.getSnapshot(),
       )
       .find((r) => r.key === "odyssey|");
@@ -299,7 +424,7 @@ describe("legacy migration", () => {
         ],
       }),
     });
-    expect(compose(store).settings.getScenario()).toEqual([
+    expect(compose(store).scenario.getSnapshot()).toEqual([
       { event: OSCAR_WINS, cat: "pic", type: "win", film: "odyssey" },
     ]);
   });
@@ -365,7 +490,7 @@ describe("stored payload handling", () => {
     expect(s.weights[PGA_WINS]).toBe(10);
     expect(s.nomValue).toBe(0.35);
     expect(s.crossBlend).toBe(true);
-    expect(services.settings.getScenario()).toEqual([]);
+    expect(services.scenario.getSnapshot()).toEqual([]);
   });
 
   it("accepts nomination values within [0,1] only", () => {
@@ -399,9 +524,9 @@ describe("stored payload handling", () => {
         ],
       }),
     });
-    const { settings } = compose(store);
+    const { scenario, settings } = compose(store);
     expect(settings.getSnapshot().weights[PGA_NOMS]).toBe(6);
-    expect(settings.getScenario()).toEqual([]);
+    expect(scenario.getSnapshot()).toEqual([]);
   });
 
   it("never overwrites a newer stored version", () => {
@@ -410,19 +535,19 @@ describe("stored payload handling", () => {
       [CURRENT_KEY]: newer,
       [LEGACY_KEY]: JSON.stringify({ nomValue: 0.1 }),
     });
-    const { results, settings } = compose(store);
+    const { results, scenario, settings } = compose(store);
     // Defaults in memory; neither the newer version nor the legacy key apply.
     expect(settings.getSnapshot().nomValue).toBe(0.35);
     settings.setNomValue(0.5);
     settings.setWeight(PGA_NOMS, 1);
-    settings.saveScenario([
+    scenario.add(
       results.parse({
         event: OSCAR_WINS,
         cat: "pic",
         type: "win",
         film: "odyssey",
       }),
-    ]);
+    );
     expect(settings.getSnapshot().nomValue).toBe(0.5);
     expect(values.get(CURRENT_KEY)).toBe(newer);
   });
@@ -439,19 +564,19 @@ describe("unavailable storage", () => {
   };
 
   it("serves defaults and keeps edits observable in memory", () => {
-    const { results, settings } = compose(throwing);
+    const { results, scenario, settings } = compose(throwing);
     expect(settings.getSnapshot().nomValue).toBe(0.35);
-    expect(settings.getScenario()).toEqual([]);
+    expect(scenario.getSnapshot()).toEqual([]);
     settings.setNomValue(0.5);
-    settings.saveScenario([
+    scenario.add(
       results.parse({
         event: OSCAR_WINS,
         cat: "pic",
         type: "win",
         film: "odyssey",
       }),
-    ]);
+    );
     expect(settings.getSnapshot().nomValue).toBe(0.5);
-    expect(settings.getScenario()).toHaveLength(1);
+    expect(scenario.getSnapshot()).toHaveLength(1);
   });
 });

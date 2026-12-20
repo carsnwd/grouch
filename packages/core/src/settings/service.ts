@@ -1,40 +1,22 @@
 import type { CatalogService } from "../catalog";
 import type { EventId } from "../data";
-import type { Result, ResultsService } from "../results";
-import { Store, type KeyValueStore } from "../shared";
+import { Store } from "../shared";
 import { defaultSettings, type Settings } from "./defaults";
-import { loadSettings, saveSettings } from "./persistence";
 
-/** Stateful settings service: event weights, nomination value, cross-blend,
- *  and (until the scenario service lands) the persisted scenario rows. */
+/** Stateful settings service: event weights, nomination value and
+ *  cross-blend. Persistence is delegated by the composition root, which
+ *  writes this snapshot together with the scenario into one record. */
 export class SettingsService extends Store<Settings> {
-  private scenario: readonly Result[];
-  private readonly canWrite: boolean;
-
   constructor(
     private readonly catalog: CatalogService,
-    results: ResultsService,
-    private readonly store: KeyValueStore,
+    initial: Settings,
+    private readonly save: () => void,
   ) {
-    const loaded = loadSettings(catalog, results, store);
-    super(loaded.settings);
-    this.scenario = loaded.scenario;
-    this.canWrite = loaded.canWrite;
-    if (loaded.migrated) this.persist(loaded.settings);
+    super(initial);
   }
 
-  getScenario(): readonly Result[] {
-    return this.scenario;
-  }
-
-  saveScenario(scenario: readonly Result[]): void {
-    if (this.scenario === scenario) return;
-    this.scenario = scenario;
-    this.persist(this.getSnapshot());
-  }
-
-  protected persist(settings: Settings): void {
-    if (this.canWrite) saveSettings(this.store, settings, this.scenario);
+  protected persist(): void {
+    this.save();
   }
 
   setWeight = (event: EventId, weight: number): void => {
