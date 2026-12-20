@@ -1,0 +1,16 @@
+winners:
+  pic:
+    - {
+        type: win,
+        film: buildings,
+        note: Best British Independent Film (5 wins incl. Director),
+      }
+    - { type: nom, film: elsinore }
+    - { type: nom, film: queen }
+    - { type: nom, film: tlc }
+  intl:
+    - { type: nom, film: sudden }
+    - { type: nom, film: clubkid }
+    - { type: nom, film: bola }
+    - { type: nom, film: gradiva }
+    - { type: nom, film: possible }

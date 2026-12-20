@@ -1,0 +1,11 @@
+winners:
+  dir:
+    - { type: win, film: sudden, person: Ryusuke Hamaguchi }
+  sactr:
+    - { type: win, film: ycse, person: Amanda Seyfried }
+  ascr:
+    - { type: win, film: sudden }
+  intl:
+    - { type: win, film: possible }
+  anim:
+    - { type: win, film: wildwood }

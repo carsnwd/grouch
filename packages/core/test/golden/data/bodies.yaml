@@ -1,0 +1,929 @@
+tiers:
+  S: Industry guilds & BAFTA
+  A: Televised precursors
+  B: Major critics & honors
+  C: Festivals & shortlists
+  D: Regional critics
+bodies:
+  - id: sundance
+    name: Sundance Film Festival
+    short: Sundance
+    tier: C
+    kind: festival
+    events:
+      - id: sundance.winners
+        kind: winners
+        date: 2026-01-30
+        status: announced
+        weight: 1.5
+        cats:
+          - pic
+          - intl
+          - doc
+  - id: berlin
+    name: Berlin International Film Festival
+    short: Berlinale
+    tier: C
+    kind: festival
+    events:
+      - id: berlin.winners
+        kind: winners
+        date: 2026-02-21
+        status: announced
+        weight: 1.5
+        cats:
+          - pic
+          - dir
+          - actr
+          - sact
+          - sactr
+  - id: cannes
+    name: Cannes Film Festival
+    short: Cannes
+    tier: C
+    kind: festival
+    events:
+      - id: cannes.winners
+        kind: winners
+        date: 2026-05-23
+        status: announced
+        weight: 2.5
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sactr
+          - intl
+  - id: venice
+    name: Venice Film Festival
+    short: Venice
+    tier: C
+    kind: festival
+    events:
+      - id: venice.winners
+        kind: winners
+        date: 2026-09-12
+        status: announced
+        weight: 2.5
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - doc
+  - id: tiff
+    name: TIFF People's Choice Award
+    short: TIFF PCA
+    tier: C
+    kind: festival
+    events:
+      - id: tiff.winners
+        kind: winners
+        date: 2026-09-20
+        status: announced
+        weight: 3.5
+        cats:
+          - pic
+          - doc
+  - id: gotham
+    name: Gotham Awards
+    short: Gotham
+    tier: B
+    kind: honors
+    events:
+      - id: gotham.winners
+        kind: winners
+        date: 2026-11-30
+        status: announced
+        weight: 2.5
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - doc
+  - id: nyfcc
+    name: New York Film Critics Circle
+    short: NYFCC
+    tier: B
+    kind: critics
+    events:
+      - id: nyfcc.winners
+        kind: winners
+        date: 2026-12-01
+        status: announced
+        weight: 3.5
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - doc
+          - anim
+  - id: nbr
+    name: National Board of Review
+    short: NBR
+    tier: B
+    kind: honors
+    events:
+      - id: nbr.winners
+        kind: winners
+        date: 2026-12-02
+        status: announced
+        weight: 3.5
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - doc
+          - anim
+  - id: spirit
+    name: Independent Spirit Awards
+    short: Spirit
+    tier: B
+    kind: honors
+    events:
+      - id: spirit.nominations
+        kind: nominations
+        date: 2026-12-02
+        status: announced
+        weight: 2
+        note: Ceremony Mar 6, 2027
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - doc
+      - id: spirit.winners
+        kind: winners
+        date: 2027-03-06
+        status: upcoming
+        weight: 2
+        calendarLabel: Independent Spirit — winners
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - doc
+  - id: afi
+    name: AFI Awards Top 10
+    short: AFI
+    tier: B
+    kind: honors
+    events:
+      - id: afi.winners
+        kind: winners
+        date: 2026-12-03
+        status: announced
+        weight: 3
+        note: List-based honor
+        cats:
+          - pic
+  - id: cca
+    name: Critics Choice Awards
+    short: CCA
+    tier: A
+    kind: critics
+    events:
+      - id: cca.nominations
+        kind: nominations
+        date: 2026-12-04
+        status: announced
+        weight: 5
+        note: Winners Jan 3, 2027
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
+          - doc
+      - id: cca.winners
+        kind: winners
+        date: 2027-01-03
+        status: upcoming
+        weight: 5
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
+          - doc
+  - id: lafca
+    name: Los Angeles Film Critics Association
+    short: LAFCA
+    tier: B
+    kind: critics
+    events:
+      - id: lafca.winners
+        kind: winners
+        date: 2026-12-06
+        status: announced
+        weight: 3.5
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sactr
+          - scr
+          - intl
+          - doc
+          - anim
+  - id: wafca
+    name: Washington DC Area Film Critics
+    short: WAFCA
+    tier: D
+    kind: critics
+    events:
+      - id: wafca.winners
+        kind: winners
+        date: 2026-12-06
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - doc
+          - anim
+  - id: bifa
+    name: British Independent Film Awards
+    short: BIFA
+    tier: C
+    kind: honors
+    uk: true
+    events:
+      - id: bifa.winners
+        kind: winners
+        date: 2026-12-06
+        status: announced
+        weight: 1.5
+        cats:
+          - pic
+          - intl
+  - id: gg
+    name: Golden Globes
+    short: Globes
+    tier: A
+    kind: target
+    events:
+      - id: gg.nominations
+        kind: nominations
+        date: 2026-12-07
+        status: announced
+        weight: 4.5
+        note: Ceremony Jan 10, 2027
+        cats:
+          - pic_d
+          - pic_mc
+          - dir
+          - act_d
+          - actr_d
+          - act_mc
+          - actr_mc
+          - sact
+          - sactr
+          - scr
+          - intl
+          - anim
+      - id: gg.winners
+        kind: winners
+        date: 2027-01-10
+        status: upcoming
+        weight: 4.5
+        cats:
+          - pic_d
+          - pic_mc
+          - dir
+          - act_d
+          - actr_d
+          - act_mc
+          - actr_mc
+          - sact
+          - sactr
+          - scr
+          - intl
+          - anim
+  - id: cfca
+    name: Chicago Film Critics Association
+    short: CFCA
+    tier: D
+    kind: critics
+    events:
+      - id: cfca.winners
+        kind: winners
+        date: 2026-12-10
+        status: announced
+        weight: 1.5
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - doc
+          - anim
+  - id: oscars_sl
+    name: Oscar Shortlists
+    short: Shortlist
+    tier: C
+    kind: industry
+    events:
+      - id: oscars_sl.winners
+        kind: winners
+        date: 2026-12-15
+        status: announced
+        weight: 3
+        note: International & Documentary 15-film lists
+        cats:
+          - intl
+          - doc
+  - id: london
+    name: London Critics' Circle
+    short: London Critics
+    tier: B
+    kind: critics
+    uk: true
+    events:
+      - id: london.nominations
+        kind: nominations
+        date: 2026-12-16
+        status: announced
+        weight: 2.5
+        note: Winners Feb 7, 2027
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - doc
+      - id: london.winners
+        kind: winners
+        date: 2027-02-07
+        status: upcoming
+        weight: 2.5
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - doc
+  - id: aafca
+    name: African American Film Critics Association
+    short: AAFCA
+    tier: D
+    kind: critics
+    events:
+      - id: aafca.winners
+        kind: winners
+        date: 2026-12-09
+        status: announced
+        weight: 1
+        cats:
+          - intl
+  - id: afcc
+    name: Atlanta Film Critics Circle
+    short: Atlanta
+    tier: D
+    kind: critics
+    events:
+      - id: afcc.winners
+        kind: winners
+        date: 2026-12-02
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - doc
+          - anim
+  - id: afca
+    name: Austin Film Critics Association
+    short: Austin
+    tier: D
+    kind: critics
+    events:
+      - id: afca.winners
+        kind: winners
+        date: 2026-12-17
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - doc
+          - anim
+  - id: bsfc
+    name: Boston Society of Film Critics
+    short: Boston
+    tier: D
+    kind: critics
+    events:
+      - id: bsfc.winners
+        kind: winners
+        date: 2026-12-13
+        status: announced
+        weight: 1.5
+        cats:
+          - pic
+          - act
+          - sactr
+          - ascr
+          - intl
+          - doc
+          - anim
+  - id: dfwfca
+    name: Dallas-Fort Worth Film Critics
+    short: DFW
+    tier: D
+    kind: critics
+    events:
+      - id: dfwfca.winners
+        kind: winners
+        date: 2026-12-15
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - scr
+          - intl
+          - doc
+          - anim
+  - id: ffcc
+    name: Florida Film Critics Circle
+    short: Florida
+    tier: D
+    kind: critics
+    events:
+      - id: ffcc.winners
+        kind: winners
+        date: 2026-12-17
+        status: announced
+        weight: 1
+        cats:
+          - dir
+          - sactr
+          - ascr
+          - intl
+          - anim
+  - id: kcfcc
+    name: Kansas City Film Critics Circle
+    short: Kansas City
+    tier: D
+    kind: critics
+    events:
+      - id: kcfcc.winners
+        kind: winners
+        date: 2026-12-06
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - sact
+          - doc
+          - anim
+  - id: lvfcs
+    name: Las Vegas Film Critics Society
+    short: Las Vegas
+    tier: D
+    kind: critics
+    events:
+      - id: lvfcs.winners
+        kind: winners
+        date: 2026-12-18
+        status: announced
+        weight: 0.75
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - oscr
+          - ascr
+          - intl
+          - doc
+          - anim
+  - id: mmcg
+    name: Michigan Movie Critics Guild
+    short: Michigan
+    tier: D
+    kind: critics
+    events:
+      - id: mmcg.winners
+        kind: winners
+        date: 2026-12-07
+        status: announced
+        weight: 0.75
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - anim
+  - id: nyfco
+    name: New York Film Critics Online
+    short: NYFCO
+    tier: D
+    kind: critics
+    events:
+      - id: nyfco.winners
+        kind: winners
+        date: 2026-12-14
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - doc
+          - anim
+  - id: pcc
+    name: Phoenix Critics Circle
+    short: Phoenix
+    tier: D
+    kind: critics
+    events:
+      - id: pcc.winners
+        kind: winners
+        date: 2026-12-19
+        status: announced
+        weight: 0.75
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - doc
+          - anim
+  - id: sdfcs
+    name: San Diego Film Critics Society
+    short: San Diego
+    tier: D
+    kind: critics
+    events:
+      - id: sdfcs.winners
+        kind: winners
+        date: 2026-12-15
+        status: announced
+        weight: 0.75
+        cats:
+          - pic
+          - act
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - doc
+          - anim
+  - id: sfbafcc
+    name: San Francisco Bay Area Film Critics
+    short: SF Bay Area
+    tier: D
+    kind: critics
+    events:
+      - id: sfbafcc.winners
+        kind: winners
+        date: 2026-12-13
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - intl
+          - doc
+          - anim
+  - id: sfcs
+    name: Seattle Film Critics Society
+    short: Seattle
+    tier: D
+    kind: critics
+    events:
+      - id: sfcs.winners
+        kind: winners
+        date: 2026-12-14
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - doc
+          - anim
+  - id: sefca
+    name: Southeastern Film Critics Association
+    short: Southeastern
+    tier: D
+    kind: critics
+    events:
+      - id: sefca.winners
+        kind: winners
+        date: 2026-12-15
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - doc
+          - anim
+  - id: tfca
+    name: Toronto Film Critics Association
+    short: Toronto
+    tier: D
+    kind: critics
+    events:
+      - id: tfca.winners
+        kind: winners
+        date: 2026-12-13
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - sactr
+          - oscr
+          - ascr
+          - intl
+  - id: sag
+    name: Actor Awards (SAG)
+    short: Actor Awards
+    tier: S
+    kind: target
+    events:
+      - id: sag.nominations
+        kind: nominations
+        date: 2027-01-06
+        status: upcoming
+        weight: 6
+        cats:
+          - act
+          - actr
+          - sact
+          - sactr
+          - cast
+      - id: sag.winners
+        kind: winners
+        date: 2027-02-28
+        status: upcoming
+        weight: 9
+        cats:
+          - act
+          - actr
+          - sact
+          - sactr
+          - cast
+  - id: dga
+    name: Directors Guild
+    short: DGA
+    tier: S
+    kind: industry
+    events:
+      - id: dga.nominations
+        kind: nominations
+        date: 2027-01-07
+        status: upcoming
+        weight: 6
+        cats:
+          - dir
+      - id: dga.winners
+        kind: winners
+        date: 2027-02-06
+        status: upcoming
+        weight: 10
+        note: Date TBA
+        calendarLabel: Directors Guild — winner
+        cats:
+          - dir
+  - id: pga
+    name: Producers Guild
+    short: PGA
+    tier: S
+    kind: industry
+    events:
+      - id: pga.nominations
+        kind: nominations
+        date: 2027-01-08
+        status: upcoming
+        weight: 6
+        cats:
+          - pic
+          - anim
+          - doc
+      - id: pga.winners
+        kind: winners
+        date: 2027-02-27
+        status: upcoming
+        weight: 10
+        calendarLabel: Producers Guild — winner
+        cats:
+          - pic
+          - anim
+          - doc
+  - id: wga
+    name: Writers Guild
+    short: WGA
+    tier: S
+    kind: industry
+    events:
+      - id: wga.nominations
+        kind: nominations
+        date: 2027-01-15
+        status: upcoming
+        weight: 4
+        note: Date TBA
+        cats:
+          - oscr
+          - ascr
+      - id: wga.winners
+        kind: winners
+        date: 2027-02-14
+        status: upcoming
+        weight: 6
+        note: Date TBA
+        cats:
+          - oscr
+          - ascr
+  - id: bafta
+    name: BAFTA
+    short: BAFTA
+    tier: S
+    kind: target
+    uk: true
+    events:
+      - id: bafta.nominations
+        kind: nominations
+        date: 2027-01-19
+        status: upcoming
+        weight: 6
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
+          - doc
+      - id: bafta.winners
+        kind: winners
+        date: 2027-02-21
+        status: upcoming
+        weight: 8
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
+          - doc
+  - id: oscar
+    name: Academy Awards
+    short: Oscars
+    tier: S
+    kind: target
+    events:
+      - id: oscar.nominations
+        kind: nominations
+        date: 2027-01-21
+        status: upcoming
+        weight: 0
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
+          - doc
+      - id: oscar.winners
+        kind: winners
+        date: 2027-03-14
+        status: upcoming
+        weight: 0
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
+          - doc

@@ -1,0 +1,60 @@
+nominations:
+  pic:
+    - { type: nom, film: sudden }
+    - { type: nom, film: elsinore }
+    - { type: nom, film: fatherland }
+    - { type: nom, film: buildings }
+    - { type: nom, film: invite }
+    - { type: nom, film: odyssey }
+    - { type: nom, film: possible }
+    - { type: nom, film: camp }
+    - { type: nom, film: whn }
+    - { type: nom, film: ycse }
+  dir:
+    - { type: nom, film: sudden, person: Ryusuke Hamaguchi }
+    - { type: nom, film: invite, person: Olivia Wilde }
+    - { type: nom, film: odyssey, person: Christopher Nolan }
+    - { type: nom, film: possible, person: Lee Chang-dong }
+    - { type: nom, film: ycse, person: Nathan Fielder & Lance Oppenheim }
+  act:
+    - { type: nom, film: ymymym, person: Mahershala Ali }
+    - { type: nom, film: odyssey, person: Matt Damon }
+    - { type: nom, film: whn, person: John Malkovich }
+    - { type: nom, film: primetime, person: Robert Pattinson }
+    - { type: nom, film: elsinore, person: Andrew Scott }
+  actr:
+    - { type: nom, film: sudden, person: Virginie Efira }
+    - { type: nom, film: fatherland, person: Sandra Hüller }
+    - { type: nom, film: possible, person: Jeon Do-yeon }
+    - { type: nom, film: debut, person: Julianne Moore }
+    - { type: nom, film: obsession, person: Inde Navarrette }
+    - { type: nom, film: invite, person: Olivia Wilde }
+  sact:
+    - { type: nom, film: queen, person: Tom Courtenay }
+    - { type: nom, film: debut, person: Paul Giamatti }
+    - { type: nom, film: primetime, person: Skyler Gisondo }
+    - { type: nom, film: odyssey, person: John Leguizamo }
+    - { type: nom, film: invite, person: Edward Norton }
+  sactr:
+    - { type: nom, film: camp, person: Gillian Anderson }
+    - { type: nom, film: queen, person: Anna Calder-Marshall }
+    - { type: nom, film: invite, person: Penélope Cruz }
+    - { type: nom, film: odyssey, person: Samantha Morton }
+    - { type: nom, film: ycse, person: Amanda Seyfried }
+  scr:
+    - { type: nom, film: sudden }
+    - { type: nom, film: invite }
+    - { type: nom, film: possible }
+    - { type: nom, film: camp }
+    - { type: nom, film: whn }
+  intl:
+    - { type: nom, film: sudden }
+    - { type: nom, film: bola }
+    - { type: nom, film: fatherland }
+    - { type: nom, film: minotaur }
+    - { type: nom, film: possible }
+  doc:
+    - { type: nom, film: musk }
+    - { type: nom, film: naza }
+    - { type: nom, film: harlem }
+    - { type: nom, film: ycse }

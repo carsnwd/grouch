@@ -1,0 +1,48 @@
+winners:
+  pic:
+    - { type: win, film: odyssey }
+    - { type: nom, film: debut }
+    - { type: nom, film: invite }
+    - { type: nom, film: phm }
+    - { type: nom, film: ycse }
+    - { type: nom, film: ymymym }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan }
+    - { type: nom, film: ycse, person: Nathan Fielder & Lance Oppenheim }
+    - { type: nom, film: phm, person: Phil Lord & Christopher Miller }
+    - { type: nom, film: whn, person: Martin McDonagh }
+    - { type: nom, film: invite, person: Olivia Wilde }
+  act:
+    - { type: win, film: elsinore, person: Andrew Scott }
+    - { type: nom, film: ymymym, person: Mahershala Ali }
+    - { type: nom, film: odyssey, person: Matt Damon }
+    - { type: nom, film: phm, person: Ryan Gosling }
+    - { type: nom, film: whn, person: John Malkovich }
+  actr:
+    - { type: win, film: debut, person: Julianne Moore }
+    - { type: nom, film: wicker, person: Olivia Colman }
+    - { type: nom, film: mistygreen, person: Rosalind Eleazar }
+    - { type: nom, film: obsession, person: Inde Navarrette }
+    - { type: nom, film: invite, person: Olivia Wilde }
+  sact:
+    - { type: win, film: odyssey, person: John Leguizamo }
+    - { type: nom, film: paper, person: Adam Driver }
+    - { type: nom, film: artificial, person: Andrew Garfield }
+    - { type: nom, film: debut, person: Paul Giamatti }
+    - { type: nom, film: whn, person: Sam Rockwell }
+  sactr:
+    - { type: win, film: ycse, person: Amanda Seyfried }
+    - { type: nom, film: invite, person: Penélope Cruz }
+    - { type: nom, film: odyssey, person: Anne Hathaway }
+    - { type: nom, film: phm, person: Sandra Hüller }
+    - { type: nom, film: odyssey, person: Samantha Morton }
+  oscr:
+    - { type: win, film: debut }
+  ascr:
+    - { type: win, film: phm }
+  anim:
+    - { type: win, film: wildwood }
+  doc:
+    - { type: win, film: ycse }
+  intl:
+    - { type: win, film: sudden }
