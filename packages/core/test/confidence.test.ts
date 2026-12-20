@@ -15,6 +15,9 @@ import {
   filmSchema,
   resultSchema,
 } from "../src/data/schema";
+import { prepareDraw } from "../src/prediction/confidence";
+import { predict as predictModel } from "../src/prediction/model";
+import { seasonData } from "./season-fixture";
 
 const CLOCK = { today: () => "2026-12-19" };
 
@@ -464,6 +467,72 @@ describe("probability tempering", () => {
     const gapR = leaderR[0].winP - (leaderR[1]?.winP ?? 0);
     expect(gapT).toBeLessThan(gapR);
   });
+
+  it("keeps the real-evidence temperature when a What-If pick adds coverage", () => {
+    const { catalog, prediction, results, scenario } = make();
+    const s = temperedSettings({ prediction });
+    const target = prediction.getTarget("oscars");
+    const pic = picCat({ prediction });
+    const deps = { catalog, resultsService: results };
+    const before = prediction.coverage(target.id, pic, results.all, s);
+    const { coverageFloor } = CONFIDENCE_CONFIG;
+    // Hold the factor computed from the baseline real coverage constant in
+    // the reference model.
+    const factor = coverageFloor + (1 - coverageFloor) * before.real;
+    const baseline = prediction.predict(target.id, pic, results.all, s);
+    expect(baseline).toEqual(
+      predictModel(deps, target, pic, results.all, s, factor),
+    );
+    scenario.add(
+      row({ event: "criticb.winners", cat: "pic_d", type: "win", film: "fa" }),
+    );
+    const effective = scenario.effectiveResults();
+    const after = prediction.coverage(target.id, pic, effective, s);
+    expect(after.real).toBe(before.real);
+    expect(after.withSimulated).toBe(1);
+    const tempered = prediction.predict(target.id, pic, effective, s);
+    const raw = prediction.predict(
+      target.id,
+      pic,
+      effective,
+      untemperedSettings({ prediction }),
+    );
+    expect(tempered).toEqual(
+      predictModel(deps, target, pic, effective, s, factor),
+    );
+    expect(tempered[0].winP).toBeGreaterThan(baseline[0].winP);
+    expect(tempered[0].winP).toBeLessThan(raw[0].winP);
+  });
+});
+
+describe("stability draw scores", () => {
+  it.each([true, false])(
+    "rebuilds every central score with cross-category lift %s",
+    (crossBlend) => {
+      const { catalog, results, prediction } = createServices({
+        data: seasonData,
+        clock: CLOCK,
+        store: noopStore,
+      });
+      const s = { ...prediction.defaultSettings(), crossBlend };
+      const deps = { catalog, resultsService: results };
+      for (const target of prediction.targets) {
+        for (const tc of target.cats) {
+          const central = prediction.predict(target.id, tc, results.all, s);
+          const prepared = prepareDraw(deps, target, tc, results.all, s);
+          const scope = `${target.id}.${tc.id}`;
+          expect(prepared.keys, scope).toEqual(central.map((p) => p.key));
+          central.forEach(({ key, score }, i) => {
+            const rebuilt = prepared.sparse[i].reduce(
+              (sum, [, contribution]) => sum + contribution,
+              prepared.intercepts[i],
+            );
+            expect(rebuilt, `${scope}:${key}`).toBeCloseTo(score, 10);
+          });
+        }
+      }
+    },
+  );
 });
 
 describe("prediction confidence", () => {

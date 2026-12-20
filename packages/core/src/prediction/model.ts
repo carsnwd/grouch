@@ -147,12 +147,28 @@ function blended(
   results: readonly Result[],
   s: Settings,
   target: Target | null,
+  fieldContenders?: readonly Contender[],
 ): Contender[] {
   const base = scoreCategory(deps, cat, results, s, target);
   if (!s.crossBlend || (cat !== "pic" && cat !== "dir"))
     return [...base.values()];
   if (cat === "dir") {
     const pic = scoreCategory(deps, "pic", results, s, target);
+    // A seeded central field lets event-local scoring still land the
+    // picture lift on contenders with no direct director row at this event.
+    for (const f of fieldContenders ?? []) {
+      if (!base.has(f.key)) {
+        base.set(f.key, {
+          key: f.key,
+          film: f.film,
+          person: f.person,
+          score: 0,
+          wins: 0,
+          noms: 0,
+          sources: [],
+        });
+      }
+    }
     base.forEach((c) => {
       c.score += 0.2 * (pic.get(deps.resultsService.keyOf(c.film))?.score ?? 0);
     });
@@ -272,7 +288,7 @@ export function categoryContenders(
   tc: TargetCat,
   results: readonly Result[],
   s: Settings,
-  castFilms?: readonly FilmId[],
+  fieldContenders?: readonly Contender[],
 ): Contender[] {
   return (
     target.id === "gg" && tc.id === "scr"
@@ -280,7 +296,7 @@ export function categoryContenders(
           ...blended(deps, "oscr", results, s, target),
           ...blended(deps, "ascr", results, s, target),
         ]
-      : castFilms && tc.base === "cast"
+      : fieldContenders && tc.base === "cast"
         ? [
             ...scoreCategory(
               deps,
@@ -288,10 +304,10 @@ export function categoryContenders(
               results,
               s,
               target,
-              castFilms,
+              fieldContenders.map((c) => c.film),
             ).values(),
           ]
-        : blended(deps, tc.base, results, s, target)
+        : blended(deps, tc.base, results, s, target, fieldContenders)
   ).filter((c) => eligible(deps, target.id, tc.base, c.film));
 }
 

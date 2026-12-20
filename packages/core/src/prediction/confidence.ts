@@ -44,7 +44,7 @@ interface PreparedDraw {
   readonly lockWin: string | undefined;
 }
 
-function prepareDraw(
+export function prepareDraw(
   deps: ModelDeps,
   target: Target,
   tc: TargetCat,
@@ -54,10 +54,16 @@ function prepareDraw(
   const field = fieldCandidates(deps, target, tc, results, s);
 
   const keyIndices = new Map(field.cands.map((c, i) => [c.key, i]));
-  // Seed the cast proxy with the central field's films so picture-only
-  // events contribute their picture score even without acting rows.
-  const castFilms =
-    tc.base === CAST ? field.cands.map((c) => c.film) : undefined;
+  // Seed event-local scoring with the central scored field (not the
+  // post-lock field — a contender forced in by a lock or a fixed slate
+  // without a scoring basis earns no cross-category lift centrally either).
+  // The cast proxy counts picture strength and the picture→director lift
+  // counts picture strength, so both need contenders whose rows live in
+  // other events.
+  const fieldContenders =
+    tc.base === CAST || tc.base === "dir"
+      ? categoryContenders(deps, target, tc, results, s)
+      : undefined;
 
   const rowsByEvent = new Map<string, Result[]>();
   for (const r of results) {
@@ -75,7 +81,14 @@ function prepareDraw(
     if (!rows?.length) continue;
     // The contribution is already scaled by the event's actual weight; a
     // draw only multiplies it by the perturbation factor.
-    for (const c of categoryContenders(deps, target, tc, rows, s, castFilms)) {
+    for (const c of categoryContenders(
+      deps,
+      target,
+      tc,
+      rows,
+      s,
+      fieldContenders,
+    )) {
       const index = keyIndices.get(c.key);
       if (index === undefined) continue;
       // The cast proxy's 0.8·noms term counts people, not weight; it moves
