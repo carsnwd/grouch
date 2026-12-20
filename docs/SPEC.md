@@ -114,7 +114,7 @@ The scoring math (`scoreCategory`, `blended`, `boost`, `eligible`, the logistic-
 
 ### 3.3 Body + events remodel
 
-Today an upcoming announcement is a fake body with a suffix (`pga_n`, `pga_w`, `cca_w`, `oscar_w`), and `App.tsx` keeps a `NOMSRC` map to link `cca_w` back to `cca`. Replace that with:
+Before the remodel, an upcoming announcement was a fake body with a suffix (`pga_n`, `pga_w`, `cca_w`, `oscar_w`), and `App.tsx` kept a `NOMSRC` map to link `cca_w` back to `cca`. The remodel merged each pair into a real `Body` with nested `AwardEvent`s:
 
 ```ts
 type EventKind = "nominations" | "winners";
@@ -127,8 +127,9 @@ interface AwardEvent {
   readonly date: string;         // ISO date
   readonly status: EventStatus;
   readonly weight: number;       // default weight; was per pseudo-body
-  readonly cats?: readonly CategoryId[];
+  readonly cats: readonly CategoryId[]; // required, non-empty; may differ per event
   readonly note?: string;        // e.g. "Date TBA"
+  readonly calendarLabel?: string; // calendar row text; defaults to eventLabel
 }
 
 interface Body {
@@ -153,17 +154,17 @@ interface Result {
 ```
 
 Mapping rules:
-- A body that only ever announced winners (NYFCC, festivals, regional critics) gets one `winners` event.
+- A body that only ever announced winners (NYFCC, festivals, regional critics) got one `winners` event.
 - `cca` + `cca_w` → body `cca` with `cca.nominations` (announced) and `cca.winners` (upcoming). Same for `gg`/`gg_w`, `spirit`/`spirit_w`, `london`/`london_w`.
 - `sag_n`/`sag_w`, `dga_n`/`dga_w`, `pga_n`/`pga_w`, `wga_n`/`wga_w`, `bafta_n`/`bafta_w`, `oscar_n`/`oscar_w` → one body each with two upcoming events.
-- `oscars_sl` stays its **own body** (tier C) with one `winners`-kind event. Its tier differs from the Oscars' tier S, and tier belongs to the body.
+- `oscars_sl` remained its **own body** (tier C) with one `winners`-kind event. Its tier differs from the Oscars' tier S, and tier belongs to the body.
 - **Weights are per event**, because the prototype weights `pga_n` (6) and `pga_w` (10) differently. `Settings.weights` is keyed by `EventId`.
 - Body display status (the "Winners in / Nominations in / Upcoming" tag) is derived: winners event announced → "Winners in"; else nominations event announced → "Nominations in"; else "Upcoming".
 - Targets reference events: `nomEvent`, `winEvent`, `fixedFrom: "gg.nominations"`. `own` becomes a list of **body** ids, which excludes all of a show's events when predicting that show.
-- What-If's "pick from nominees" for a winners event reads the same body's nominations event. `NOMSRC` is deleted.
+- What-If's "pick from nominees" for a winners event reads the same body's nominations event. `NOMSRC` was deleted.
 - `filmTotals` timelines use `event.date`.
 
-A `LEGACY_EVENT_IDS: Record<string, EventId>` table (`pga_n` → `pga.nominations`, `nyfcc` → `nyfcc.winners`, …) lives in `settings/` for the localStorage migration and in `test/` for golden comparison.
+A `LEGACY_EVENT_IDS: Record<string, EventId>` table (`pga_n` → `pga.nominations`, `nyfcc` → `nyfcc.winners`, …) lives in `settings/legacy-event-ids.ts` and is exported from the package root; the localStorage migration and the golden comparison both consume it.
 
 ### 3.4 Services and dependency injection
 
@@ -279,15 +280,15 @@ The model constants (`TYPE_VALUE`, boost multipliers, cross-lift percentages, cu
 
 Moving targets into `targets.yaml` is optional. If it complicates the snapshot work, keep `TARGETS` in `prediction/targets.ts` and note it.
 
-**Current slice.** `films.yaml`, `bodies.yaml`, `categories.yaml`, `shortlists.yaml`, `festivals.yaml`, `calendar.yaml` and `results/<bodyId>.yaml` have all moved; the legacy `results/prototype.ts` result rows are gone. Bodies still carry their pseudo-body fields (`tier`, `weight`, `date`, `status`), and a results file name maps to that pseudo-body id; the Body+event remodel (§3.3) hasn't landed, so `nominations:`/`winners:` sections are only a presentational grouping, not events. `targets.yaml` is still TypeScript (`prediction/targets.ts`). `pnpm validate` (`packages/core/scripts/validate.ts`) is the canonical check for editors; `apps/web/season-data-plugin.ts` parses the same files at build/dev time and full-reloads on YAML edits (see the plugin docs links in that file). `categories.yaml` is the complete award-category registry, not just the prediction/base categories: it also defines `cast`, the combined `scr` screenplay award, and the six Globe split categories (each with a `base` pointer to its base category). Every body must list the award category ids it can produce in `cats`; festival recaps name their award `body` explicitly when they have one (the noncompetitive `nyff` row leaves it out).
+**Current slice.** `films.yaml`, `bodies.yaml`, `categories.yaml`, `shortlists.yaml`, `festivals.yaml`, `calendar.yaml` and `results/<bodyId>.yaml` have all moved; the legacy `results/prototype.ts` result rows are gone. The Body+event remodel (§3.3) has landed: `bodies.yaml` carries merged bodies with nested `events` (`${bodyId}.${kind}` ids), pseudo-bodies are gone from live data, and a results file name maps to the real body id with `nominations:`/`winners:` sections resolving to that body's events. `targets.yaml` is still TypeScript (`prediction/targets.ts`). `pnpm validate` (`packages/core/scripts/validate.ts`) is the canonical check for editors; `apps/web/season-data-plugin.ts` parses the same files at build/dev time and full-reloads on YAML edits (see the plugin docs links in that file). `categories.yaml` is the complete award-category registry, not just the prediction/base categories: it also defines `cast`, the combined `scr` screenplay award, and the six Globe split categories (each with a `base` pointer to its base category). Every event must list the award category ids it can produce in `cats`; festival recaps name their award `body` explicitly when they have one (the noncompetitive `nyff` row leaves it out).
 
 ### 5.2 Schema and validation
 
 - Zod schemas in `core/src/data/schema.ts` parse each file and brand IDs.
 - `parseSeasonData(files, warn): SeasonData` parses everything, then checks referential integrity. It throws an aggregated error listing every problem with file and path, and reports non-fatal warnings through the `warn` callback.
-- Integrity checks (errors): unknown film / body / category id (including a category `base` pointing at an unregistered id and a festival `body` missing from `bodies.yaml`); result category not in the body's required `cats`; a nonempty festival `topFilm` without a `body`; duplicate results (same body, cat, type, film, person — across `nominations:`/`winners:` and against the derived shortlist rows); shortlist film not in `films.yaml`.
+- Integrity checks (errors): unknown film / body / category id (including a category `base` pointing at an unregistered id and a festival `body` missing from `bodies.yaml`); an event `id` that isn't `toEventId(body.id, kind)` or a duplicated event id or kind within a body; result category not in the event's required `cats`; a `nominations:`/`winners:` section in `results/<bodyId>.yaml` that names a kind the body has no event for; a nonempty festival `topFilm` without a `body`; duplicate results (same event, cat, type, film, person — including against the derived shortlist rows; identical rows under different events are allowed); shortlist film not in `films.yaml`.
 - There are no special-case category ids: `cast`, `scr` and the Globe splits `pic_d`/`pic_mc`/`act_d`/`act_mc`/`actr_d`/`actr_mc` are ordinary registry entries. A split category declares `base` (e.g. `pic_d` → `pic`); bodies that award a split list the split id itself in `cats`. The film-dependent `scr`/`oscr`/`ascr` routing stays runtime logic in `CatalogService.baseCategory`.
-- `SeasonData.results` order is deterministic but data-file defined: bodies in catalog order, each body's rows in file order grouped by `nominations:`/`winners:` section then category. `shortlists.yaml` remains canonical for Oscar shortlists; its rows are derived into `results` at the `oscars_sl` catalog position.
+- `SeasonData.results` order is deterministic but data-file defined: bodies in catalog order, each body's rows in file order grouped by `nominations:`/`winners:` section then category, with every row stamped with the resolved event id. `shortlists.yaml` remains canonical for Oscar shortlists; its rows are derived into `results` at the `oscars_sl.winners` position.
 - Warnings (printed, not fatal): person names within edit distance ≤ 2 of each other for the same film (e.g. "Inde Navarrette" vs "Inde Navarete").
 - `pnpm validate` runs `core/scripts/validate.ts`, which reads `data/` from disk (or an optional fixture directory argument) and calls `parseSeasonData`. It exits non-zero on errors.
 
@@ -300,10 +301,11 @@ A small Vite plugin in `apps/web/vite.config.ts` exposes `virtual:season-data`. 
 
 ## 6. Persistence
 
-- New key `grouch-v1`, value `{ version: 1, weights, nomValue, crossBlend, scenario }`. `weights` is keyed by `EventId`, and scenario results use `event`.
-- On first load, if `grouch-v1` is missing and `awards-tracker-v1` exists, migrate it once. Map legacy weight keys and scenario `body` fields through `LEGACY_EVENT_IDS`, drop entries that don't map, write `grouch-v1`. Leave the old key in place.
+- Planned key `grouch-v1`, value `{ version: 1, weights, nomValue, crossBlend, scenario }`. `weights` is keyed by `EventId`, and scenario results use `event`.
+- On first load under that scheme, if `grouch-v1` is missing and `awards-tracker-v1` exists, migrate it once: map legacy weight keys and scenario `body` fields through `LEGACY_EVENT_IDS`, drop entries that don't map, write `grouch-v1`, and leave the old key in place.
 - Unknown or corrupt stored data falls back to defaults, as today.
-- Migration lives in `SettingsService`/`ScenarioService` (or a shared `settings/persistence.ts`) and is unit-tested with a fake `KeyValueStore`.
+
+**Current slice.** The body+events remodel landed before the key rename, so the app still reads and writes `awards-tracker-v1`. `apps/web/src/state/persistence.ts` (`loadPersisted`) performs the same legacy mapping in place on every load — canonical entries win over legacy aliases regardless of order, unmapped entries are dropped — and writes are already in canonical event-keyed form, so the rename is a no-op for stored values. The loader is unit-tested against real catalog/results services in `apps/web/test/persistence.test.ts`.
 
 ## 7. Testing
 

@@ -1,4 +1,4 @@
-import type { BodyId, Result, Settings } from "@grouch/core";
+import type { EventId, Result, Settings } from "@grouch/core";
 import { createContext, useContext } from "react";
 
 export interface AppState {
@@ -8,7 +8,7 @@ export interface AppState {
   addScenario: (r: Result) => void;
   removeScenario: (i: number) => void;
   clearScenario: () => void;
-  setWeight: (id: BodyId, w: number) => void;
+  setWeight: (id: EventId, w: number) => void;
   resetWeights: () => void;
   setNomValue: (v: number) => void;
   setCross: (b: boolean) => void;

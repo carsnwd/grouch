@@ -56,7 +56,7 @@ describe("parseSeasonData", () => {
     ]);
     for (const row of data.shortlistResults) {
       expect(row).toMatchObject({
-        body: "oscars_sl",
+        event: "oscars_sl.winners",
         type: "list",
         note: "Oscar shortlist",
       });
@@ -127,29 +127,61 @@ describe("parseSeasonData", () => {
     );
   });
 
-  it("rejects a duplicate category inside a body's cats", () => {
+  it("rejects a duplicate category inside an event's cats", () => {
     const real = parse(loadFiles()["bodies.yaml"]) as {
-      bodies: { id: string; cats?: string[] }[];
+      bodies: { id: string; events: { cats?: string[] }[] }[];
     };
-    const index = real.bodies.findIndex((b) => b.cats && b.cats.length > 0);
-    const cat = real.bodies[index].cats?.[0] ?? "";
-    const j = real.bodies[index].cats?.length ?? 0;
+    const index = real.bodies.findIndex((b) => b.events[0]?.cats?.length);
+    const cat = real.bodies[index].events[0].cats?.[0] ?? "";
+    const j = real.bodies[index].events[0].cats?.length ?? 0;
     const files = mutated("bodies.yaml", (doc) => {
-      const { bodies } = doc as { bodies: { cats?: string[] }[] };
-      const target = bodies.find((b) => b.cats && b.cats.length > 0);
-      target?.cats?.push(cat);
+      const { bodies } = doc as {
+        bodies: { events: { cats?: string[] }[] }[];
+      };
+      const target = bodies.find((b) => b.events[0]?.cats?.length);
+      target?.events[0].cats?.push(cat);
     });
     expect(problems(files)).toContain(
-      `bodies.yaml: bodies[${index}].cats[${j}]: Duplicate category "${cat}"`,
+      `bodies.yaml: bodies[${index}].events[0].cats[${j}]: Duplicate category "${cat}"`,
     );
   });
 
-  it("rejects a body missing its cats list", () => {
+  it("rejects an event missing its cats list", () => {
     const files = mutated("bodies.yaml", (doc) => {
-      const { bodies } = doc as { bodies: Record<string, unknown>[] };
-      delete bodies[0].cats;
+      const { bodies } = doc as {
+        bodies: { events: Record<string, unknown>[] }[];
+      };
+      delete bodies[0].events[0].cats;
     });
-    expect(problems(files)).toContain("bodies.yaml: bodies[0].cats:");
+    expect(problems(files)).toContain("bodies.yaml: bodies[0].events[0].cats:");
+  });
+
+  it("rejects an event id that does not match the body.kind form", () => {
+    const files = mutated("bodies.yaml", (doc) => {
+      const { bodies } = doc as {
+        bodies: { events: { id: string }[] }[];
+      };
+      bodies[0].events[0].id = "sundance.nominations";
+    });
+    expect(problems(files)).toContain(
+      'bodies.yaml: bodies[0].events[0].id: Event ID "sundance.nominations" does not match "sundance.winners"',
+    );
+  });
+
+  it("rejects a duplicate event inside a body", () => {
+    const files = mutated("bodies.yaml", (doc) => {
+      const { bodies } = doc as {
+        bodies: { events: Record<string, unknown>[] }[];
+      };
+      bodies[0].events.push(structuredClone(bodies[0].events[0]));
+    });
+    const message = problems(files);
+    expect(message).toContain(
+      'bodies.yaml: bodies[0].events[1].id: Duplicate event ID "sundance.winners"',
+    );
+    expect(message).toContain(
+      'bodies.yaml: bodies[0].events[1].kind: Duplicate winners event in body "sundance"',
+    );
   });
 
   it("rejects a duplicate film inside one shortlist", () => {
@@ -248,11 +280,13 @@ describe("parseSeasonData", () => {
 
   it("reports schema paths and a missing file together", () => {
     const files: SeasonFiles = mutated("bodies.yaml", (doc) => {
-      (doc as { bodies: { date: string }[] }).bodies[2].date = "soon";
+      (
+        doc as { bodies: { events: { date: string }[] }[] }
+      ).bodies[2].events[0].date = "soon";
     });
     files["categories.yaml"] = undefined;
     const message = problems(files);
-    expect(message).toContain("bodies.yaml: bodies[2].date:");
+    expect(message).toContain("bodies.yaml: bodies[2].events[0].date:");
     expect(message).toContain("categories.yaml: $:");
   });
 });
@@ -261,20 +295,22 @@ describe("parseSeasonData result files", () => {
   it("assembles YAML results with derived shortlists at the oscars_sl position", () => {
     const data = parseSeasonData({ ...rawFiles });
     expect(data.results).toContainEqual({
-      body: "afca",
+      event: "afca.winners",
       cat: "pic",
       type: "win",
       film: "ycse",
     });
-    expect(data.results.filter((row) => row.body === "oscars_sl")).toEqual(
-      data.shortlistResults,
-    );
+    expect(
+      data.results.filter((row) => row.event === "oscars_sl.winners"),
+    ).toEqual(data.shortlistResults);
     // Bodies emit in catalog order: aafca precedes afca as in bodies.yaml.
-    const bodies = data.results.map((row) => row.body as string);
-    expect(bodies.indexOf("aafca")).toBeLessThan(bodies.indexOf("afca"));
+    const events = data.results.map((row) => row.event as string);
+    expect(events.indexOf("aafca.winners")).toBeLessThan(
+      events.indexOf("afca.winners"),
+    );
     // A body's rows keep file order, grouped by winners:/category.
     const lafca = data.results
-      .filter((row) => row.body === "lafca")
+      .filter((row) => row.event === "lafca.winners")
       .map((row) => `${row.cat}:${row.type}`);
     expect(lafca.slice(0, 8)).toEqual([
       "pic:win",
@@ -297,6 +333,37 @@ describe("parseSeasonData result files", () => {
     );
   });
 
+  it("rejects a result section with no matching event, even when empty", () => {
+    const files = mutated("results/afca.yaml", (doc) => {
+      (doc as Record<string, unknown>).nominations = {};
+    });
+    expect(problems(files)).toContain(
+      'results/afca.yaml: nominations: Body "afca" has no nominations event',
+    );
+  });
+
+  it("accepts the same result identity on different events of a body", () => {
+    const files = mutated("results/gg.yaml", (doc) => {
+      const noms = (doc as { nominations: { pic_d: unknown[] } }).nominations;
+      (doc as Record<string, unknown>).winners = {
+        pic_d: [structuredClone(noms.pic_d[0])],
+      };
+    });
+    const data = parseSeasonData(files);
+    expect(data.results).toContainEqual({
+      event: "gg.nominations",
+      cat: "pic_d",
+      type: "nom",
+      film: "sudden",
+    });
+    expect(data.results).toContainEqual({
+      event: "gg.winners",
+      cat: "pic_d",
+      type: "nom",
+      film: "sudden",
+    });
+  });
+
   it("rejects an unknown film and an unknown category in one file", () => {
     const files = mutated("results/afca.yaml", (doc) => {
       const winners = (doc as { winners: Record<string, unknown[]> }).winners;
@@ -316,13 +383,15 @@ describe("parseSeasonData result files", () => {
     );
   });
 
-  it("rejects a category not listed in the body's cats", () => {
+  it("rejects a category not listed in the event's cats", () => {
     const files = mutated("results/london.yaml", (doc) => {
       (doc as { nominations: Record<string, unknown[]> }).nominations.anim = [
         { type: "nom", film: "odyssey" },
       ];
     });
-    expect(problems(files)).toContain("results/london.yaml: nominations.anim:");
+    expect(problems(files)).toContain(
+      'results/london.yaml: nominations.anim: Category "anim" is not listed in event "london.nominations" cats',
+    );
   });
 
   it("reports a malformed row by indexed path without a film check", () => {
@@ -353,7 +422,7 @@ describe("parseSeasonData result files", () => {
       ];
     });
     expect(problems(wrongBody)).toContain(
-      'results/afca.yaml: winners.pic_d: Category "pic_d" is not listed in body "afca" cats',
+      'results/afca.yaml: winners.pic_d: Category "pic_d" is not listed in event "afca.winners" cats',
     );
   });
 

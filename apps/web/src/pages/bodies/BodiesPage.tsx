@@ -12,16 +12,9 @@ import {
   Slider,
   Tag,
 } from "@blueprintjs/core";
-import { CatalogService } from "@grouch/core";
+import { type AwardEvent, CatalogService } from "@grouch/core";
 import { useState } from "react";
-import {
-  BODIES,
-  type Body,
-  filmById,
-  type Result,
-  TIERS,
-  type Tier,
-} from "../../data";
+import { filmById, type Result, TIERS, type Tier } from "../../data";
 import { useService } from "../../di/ServicesProvider";
 import { fmtDate } from "../../shared/format";
 import { StatusTag } from "../../shared/ui/StatusTag";
@@ -41,17 +34,23 @@ export function BodiesPage() {
   const catalog = useService(CatalogService);
   const [tier, setTier] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
-  const [open, setOpen] = useState<Body | null>(null);
-  const list = BODIES.filter(
-    (b) =>
-      (tier === "all" || b.tier === tier) &&
-      (status === "all" || b.status === status),
-  ).sort((a, b) => a.date.localeCompare(b.date));
+  const [open, setOpen] = useState<AwardEvent | null>(null);
+  const list = catalog.events
+    .filter((e) => {
+      const body = catalog.getBody(e.body);
+      return (
+        body !== undefined &&
+        (tier === "all" || body.tier === tier) &&
+        (status === "all" || catalog.bodyStatus(body) === status)
+      );
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
   const counts = (id: string) => {
-    const rs = results.filter((r) => r.body === id);
+    const rs = results.filter((r) => r.event === id);
     return { w: rs.filter((r) => r.type === "win").length, n: rs.length };
   };
-  const bodyRes = open ? results.filter((r) => r.body === open.id) : [];
+  const openBody = open ? catalog.getBody(open.body) : undefined;
+  const bodyRes = open ? results.filter((r) => r.event === open.id) : [];
   const grouped: Record<string, Result[]> = {};
   bodyRes.forEach((r) => (grouped[r.cat] ??= []).push(r));
 
@@ -82,7 +81,7 @@ export function BodiesPage() {
         <Button icon="reset" text="Reset weights" onClick={resetWeights} />
       </div>
       <Callout intent={Intent.PRIMARY} icon="info-sign" className="mb">
-        Drag a weight to change how much that body counts. Every prediction and
+        Drag a weight to change how much that event counts. Every prediction and
         total updates right away. Oscar and target-show entries have no weight
         for their own predictions.
       </Callout>
@@ -90,7 +89,7 @@ export function BodiesPage() {
         <HTMLTable compact striped interactive className="full">
           <thead>
             <tr>
-              <th>Body</th>
+              <th>Event</th>
               <th>Date</th>
               <th>Status</th>
               <th className="hide-sm">Results</th>
@@ -98,19 +97,21 @@ export function BodiesPage() {
             </tr>
           </thead>
           <tbody>
-            {list.map((b) => {
-              const c = counts(b.id);
+            {list.map((e) => {
+              const body = catalog.getBody(e.body);
+              const c = counts(e.id);
               return (
-                <tr key={b.id}>
-                  <td onClick={() => setOpen(b)} className="clickable">
+                <tr key={e.id}>
+                  <td onClick={() => setOpen(e)} className="clickable">
                     <div className="c-name">
-                      <Swatch tier={b.tier} /> {b.short}
+                      <Swatch tier={body?.tier ?? "D"} />{" "}
+                      {catalog.eventShortLabel(e)}
                     </div>
-                    <div className="c-sub">{b.name}</div>
+                    <div className="c-sub">{catalog.eventLabel(e)}</div>
                   </td>
-                  <td className="nowrap small">{fmtDate(b.date)}</td>
+                  <td className="nowrap small">{fmtDate(e.date)}</td>
                   <td>
-                    <StatusTag status={b.status} />
+                    {body && <StatusTag status={catalog.bodyStatus(body)} />}
                   </td>
                   <td className="hide-sm small muted">
                     {c.n ? `${c.w} wins · ${c.n} total` : "—"}
@@ -121,11 +122,14 @@ export function BodiesPage() {
                       max={10}
                       stepSize={0.25}
                       labelRenderer={false}
-                      value={settings.weights[b.id] ?? 0}
-                      onChange={(v) => setWeight(b.id, v)}
+                      handleHtmlProps={{
+                        "aria-label": `${catalog.eventLabel(e)} weight`,
+                      }}
+                      value={settings.weights[e.id] ?? 0}
+                      onChange={(v) => setWeight(e.id, v)}
                     />
                     <div className="small muted center">
-                      {(settings.weights[b.id] ?? 0).toFixed(2)}
+                      {(settings.weights[e.id] ?? 0).toFixed(2)}
                     </div>
                   </td>
                 </tr>
@@ -137,7 +141,7 @@ export function BodiesPage() {
       <Drawer
         isOpen={!!open}
         onClose={() => setOpen(null)}
-        title={open?.name}
+        title={open ? catalog.eventLabel(open) : ""}
         size="min(520px, 100%)"
         className={Classes.DARK}
         icon="trophy"
@@ -146,10 +150,14 @@ export function BodiesPage() {
           <div className={Classes.DRAWER_BODY}>
             <div className="drawer-pad">
               <p>
-                <Tag intent={tierIntent[open.tier]} minimal>
-                  Tier {open.tier} — {TIERS[open.tier]}
-                </Tag>{" "}
-                {<StatusTag status={open.status} />}{" "}
+                {openBody && (
+                  <>
+                    <Tag intent={tierIntent[openBody.tier]} minimal>
+                      Tier {openBody.tier} — {TIERS[openBody.tier]}
+                    </Tag>{" "}
+                    <StatusTag status={catalog.bodyStatus(openBody)} />{" "}
+                  </>
+                )}
                 <span className="muted small">{fmtDate(open.date)}</span>
               </p>
               {open.note && <p className="muted">{open.note}</p>}

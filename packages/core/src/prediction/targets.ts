@@ -1,12 +1,13 @@
-import type { Body, Category } from "../catalog";
+import type { Category } from "../catalog";
 import {
   baseCategoryIdSchema,
   type Cat,
   legacyBaseCategoryId,
   legacyBodyId,
   legacyCategoryId,
+  toEventId,
 } from "../data";
-import type { BodyId, CategoryId } from "../data";
+import type { BodyId, CategoryId, EventId } from "../data";
 
 export type TargetId = "oscars" | "gg" | "bafta" | "sag";
 export interface TargetCat {
@@ -14,14 +15,14 @@ export interface TargetCat {
   readonly label: string;
   readonly base: Cat & CategoryId;
   readonly slots: number;
-  readonly fixedFrom?: BodyId;
+  readonly fixedFrom?: EventId;
 }
 export interface Target {
   readonly id: TargetId;
   readonly name: string;
   readonly date: string;
-  readonly nomBody?: BodyId;
-  readonly winBody: BodyId;
+  readonly nomEvent?: EventId;
+  readonly winEvent: EventId;
   readonly own: readonly BodyId[];
   readonly cats: readonly TargetCat[];
 }
@@ -31,16 +32,7 @@ interface RawCat {
   label: string;
   base: Cat;
   slots: number;
-  fixedFrom?: string;
-}
-interface RawTarget {
-  id: TargetId;
-  name: string;
-  date: string;
-  nomBody?: string;
-  winBody: string;
-  own: string[];
-  cats: readonly TargetCat[];
+  fixedFrom?: EventId;
 }
 
 const tc = (raw: RawCat): TargetCat => ({
@@ -48,18 +40,7 @@ const tc = (raw: RawCat): TargetCat => ({
   label: raw.label,
   base: legacyBaseCategoryId(raw.base),
   slots: raw.slots,
-  ...(raw.fixedFrom !== undefined
-    ? { fixedFrom: legacyBodyId(raw.fixedFrom) }
-    : {}),
-});
-const target = (raw: RawTarget): Target => ({
-  id: raw.id,
-  name: raw.name,
-  date: raw.date,
-  ...(raw.nomBody !== undefined ? { nomBody: legacyBodyId(raw.nomBody) } : {}),
-  winBody: legacyBodyId(raw.winBody),
-  own: raw.own.map((id) => legacyBodyId(id)),
-  cats: raw.cats,
+  ...(raw.fixedFrom !== undefined ? { fixedFrom: raw.fixedFrom } : {}),
 });
 
 const baftaSlots: Partial<Record<string, number>> = {
@@ -76,68 +57,103 @@ const baftaSlots: Partial<Record<string, number>> = {
   doc: 5,
 };
 
+/** Prediction categories for film awards (Oscars, BAFTA): independent of the
+ *  category lists the bodies' events happen to announce. */
+const FILM_TARGET_CATS = [
+  "pic",
+  "dir",
+  "act",
+  "actr",
+  "sact",
+  "sactr",
+  "oscr",
+  "ascr",
+  "intl",
+  "anim",
+  "doc",
+] as const satisfies readonly Cat[];
+
 const GG = "gg";
+const GG_NOMS = toEventId(legacyBodyId(GG), "nominations");
 const GG_CATS: readonly RawCat[] = [
   {
     id: "pic_d",
     label: "Picture — Drama",
     base: "pic",
     slots: 6,
-    fixedFrom: GG,
+    fixedFrom: GG_NOMS,
   },
   {
     id: "pic_mc",
     label: "Picture — Musical/Comedy",
     base: "pic",
     slots: 6,
-    fixedFrom: GG,
+    fixedFrom: GG_NOMS,
   },
-  { id: "dir", label: "Director", base: "dir", slots: 6, fixedFrom: GG },
-  { id: "act_d", label: "Actor — Drama", base: "act", slots: 6, fixedFrom: GG },
+  { id: "dir", label: "Director", base: "dir", slots: 6, fixedFrom: GG_NOMS },
+  {
+    id: "act_d",
+    label: "Actor — Drama",
+    base: "act",
+    slots: 6,
+    fixedFrom: GG_NOMS,
+  },
   {
     id: "actr_d",
     label: "Actress — Drama",
     base: "actr",
     slots: 6,
-    fixedFrom: GG,
+    fixedFrom: GG_NOMS,
   },
   {
     id: "act_mc",
     label: "Actor — Musical/Comedy",
     base: "act",
     slots: 6,
-    fixedFrom: GG,
+    fixedFrom: GG_NOMS,
   },
   {
     id: "actr_mc",
     label: "Actress — Musical/Comedy",
     base: "actr",
     slots: 6,
-    fixedFrom: GG,
+    fixedFrom: GG_NOMS,
   },
   {
     id: "sact",
     label: "Supporting Actor",
     base: "sact",
     slots: 6,
-    fixedFrom: GG,
+    fixedFrom: GG_NOMS,
   },
   {
     id: "sactr",
     label: "Supporting Actress",
     base: "sactr",
     slots: 6,
-    fixedFrom: GG,
+    fixedFrom: GG_NOMS,
   },
-  { id: "scr", label: "Screenplay", base: "oscr", slots: 6, fixedFrom: GG },
+  {
+    id: "scr",
+    label: "Screenplay",
+    base: "oscr",
+    slots: 6,
+    fixedFrom: GG_NOMS,
+  },
   {
     id: "intl",
     label: "Non-English Language",
     base: "intl",
     slots: 6,
-    fixedFrom: GG,
+    fixedFrom: GG_NOMS,
   },
-  { id: "anim", label: "Animated", base: "anim", slots: 6, fixedFrom: GG },
+  {
+    id: "anim",
+    label: "Animated",
+    base: "anim",
+    slots: 6,
+    fixedFrom: GG_NOMS,
+  },
 ];
 
 const SAG_CATS: readonly RawCat[] = [
@@ -163,76 +179,76 @@ const SAG_CATS: readonly RawCat[] = [
   { id: "cast", label: "Cast in a Motion Picture", base: "cast", slots: 5 },
 ];
 
+const event = (body: string, kind: "nominations" | "winners"): EventId =>
+  toEventId(legacyBodyId(body), kind);
+const own = (...ids: string[]): BodyId[] => ids.map(legacyBodyId);
+
 /** Build the prediction targets (Oscars, Globes, BAFTA, Actor Awards) from the
- *  catalog's bodies and categories. Oscar/BAFTA categories are the ones the
- *  corresponding bodies award; the registry also holds non-prediction
- *  categories (Globe splits, `scr`, `cast`). Preserves the prototype's order,
- *  dates, slot counts, labels and own-body exclusions. */
+ *  catalog's categories. Oscar/BAFTA categories are the shared film-award
+ *  list; the registry also holds non-prediction categories (Globe splits,
+ *  `scr`, `cast`). Preserves the prototype's order, dates, slot counts, labels
+ *  and own-body exclusions. */
 export function buildTargets(
-  bodies: readonly Body[],
   categories: readonly Category[],
 ): readonly Target[] {
   const byId = new Map(categories.map((c) => [c.id, c]));
-  const awardCats = (
-    bodyId: string,
+  const filmCats = (
     label: (c: Category) => string,
     slots: (c: Category) => number,
   ): TargetCat[] => {
-    const body = bodies.find((b) => (b.id as string) === bodyId);
     const out: TargetCat[] = [];
-    for (const id of body?.cats ?? []) {
-      const c = byId.get(id);
+    for (const id of FILM_TARGET_CATS) {
+      const c = byId.get(legacyCategoryId(id));
       const base = baseCategoryIdSchema.safeParse(c?.base ?? id);
       if (c === undefined || !base.success) continue;
-      out.push({ id, label: label(c), base: base.data, slots: slots(c) });
+      out.push({ id: c.id, label: label(c), base: base.data, slots: slots(c) });
     }
     return out;
   };
-  const oscarCats = awardCats(
-    "oscar_n",
+  const oscarCats = filmCats(
     (c) => c.label,
     (c) => (c.id === "pic" ? 10 : 5),
   );
-  const baftaCats = awardCats(
-    "bafta_n",
+  const baftaCats = filmCats(
     (c) => (c.id === "intl" ? "Film Not in the English Language" : c.label),
     (c) => baftaSlots[c.id] ?? 5,
   );
   return [
-    target({
+    {
       id: "oscars",
       name: "Academy Awards",
       date: "Noms Jan 21 · Ceremony Mar 14",
-      nomBody: "oscar_n",
-      winBody: "oscar_w",
-      own: ["oscar_n", "oscar_w"],
+      nomEvent: event("oscar", "nominations"),
+      winEvent: event("oscar", "winners"),
+      own: own("oscar"),
       cats: oscarCats,
-    }),
-    target({
+    },
+    {
       id: "gg",
       name: "Golden Globes",
       date: "Ceremony Jan 10",
-      winBody: "gg_w",
-      own: ["gg", "gg_w"],
+      nomEvent: GG_NOMS,
+      winEvent: event("gg", "winners"),
+      own: own("gg"),
       cats: GG_CATS.map(tc),
-    }),
-    target({
+    },
+    {
       id: "bafta",
       name: "BAFTA",
       date: "Noms Jan 19 · Ceremony Feb 21",
-      nomBody: "bafta_n",
-      winBody: "bafta_w",
-      own: ["bafta_n", "bafta_w"],
+      nomEvent: event("bafta", "nominations"),
+      winEvent: event("bafta", "winners"),
+      own: own("bafta"),
       cats: baftaCats,
-    }),
-    target({
+    },
+    {
       id: "sag",
       name: "Actor Awards (SAG)",
       date: "Noms Jan 6 · Ceremony Feb 28",
-      nomBody: "sag_n",
-      winBody: "sag_w",
-      own: ["sag_n", "sag_w"],
+      nomEvent: event("sag", "nominations"),
+      winEvent: event("sag", "winners"),
+      own: own("sag"),
       cats: SAG_CATS.map(tc),
-    }),
+    },
   ];
 }

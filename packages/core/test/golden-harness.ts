@@ -18,27 +18,27 @@ export const { catalog, results, prediction } = services;
  *  lock, a winner lock on a fixed-field (Globes) category, and a fully
  *  locked category (5/5 slots in Oscars Animated). */
 export const SCENARIO_RESULTS: readonly Result[] = [
-  { body: "oscar_n", cat: "pic", type: "nom", film: "odyssey" },
+  { event: "oscar.nominations", cat: "pic", type: "nom", film: "odyssey" },
   {
-    body: "oscar_n",
+    event: "oscar.nominations",
     cat: "act",
     type: "nom",
     film: "odyssey",
     person: "Matt Damon",
   },
   {
-    body: "oscar_w",
+    event: "oscar.winners",
     cat: "dir",
     type: "win",
     film: "bola",
     person: "Javier Calvo & Javier Ambrossi",
   },
-  { body: "gg_w", cat: "pic_d", type: "win", film: "odyssey" },
-  { body: "oscar_n", cat: "anim", type: "nom", film: "wildwood" },
-  { body: "oscar_n", cat: "anim", type: "nom", film: "coyote" },
-  { body: "oscar_n", cat: "anim", type: "nom", film: "ironboy" },
-  { body: "oscar_n", cat: "anim", type: "nom", film: "toystory5" },
-  { body: "oscar_n", cat: "anim", type: "nom", film: "raygunn" },
+  { event: "gg.winners", cat: "pic_d", type: "win", film: "odyssey" },
+  { event: "oscar.nominations", cat: "anim", type: "nom", film: "wildwood" },
+  { event: "oscar.nominations", cat: "anim", type: "nom", film: "coyote" },
+  { event: "oscar.nominations", cat: "anim", type: "nom", film: "ironboy" },
+  { event: "oscar.nominations", cat: "anim", type: "nom", film: "toystory5" },
+  { event: "oscar.nominations", cat: "anim", type: "nom", film: "raygunn" },
 ].map((row) => resultSchema.parse(row));
 
 export interface GoldenVariant {
@@ -103,7 +103,7 @@ function normalizePrediction(p: Prediction) {
     nomP: round9(p.nomP),
     winP: round9(p.winP),
     sources: p.sources.map((s) => ({
-      body: s.body,
+      event: s.event,
       type: s.type,
       cat: s.cat,
       ...(s.note !== undefined ? { note: s.note } : {}),

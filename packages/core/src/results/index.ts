@@ -1,18 +1,11 @@
 import type { CatalogService } from "../catalog";
-import { legacyBodyId, parseResult, tryParseResult } from "../data";
-import type { BodyId, CategoryId, FilmId, ParsedResult } from "../data";
+import { legacyBodyId, parseResult, toEventId, tryParseResult } from "../data";
+import type { CategoryId, EventId, FilmId, ParsedResult } from "../data";
 
 export type Result = Readonly<ParsedResult>;
 export type RType = Result["type"];
 
-const OSCARS_SL = legacyBodyId("oscars_sl");
-
-const NOM_SOURCES = new Map<BodyId, BodyId>([
-  [legacyBodyId("cca_w"), legacyBodyId("cca")],
-  [legacyBodyId("gg_w"), legacyBodyId("gg")],
-  [legacyBodyId("spirit_w"), legacyBodyId("spirit")],
-  [legacyBodyId("london_w"), legacyBodyId("london")],
-]);
+const OSCARS_SL = toEventId(legacyBodyId("oscars_sl"), "winners");
 
 export class ResultsService {
   private readonly shortlists: ReadonlyMap<CategoryId, ReadonlySet<FilmId>>;
@@ -23,7 +16,7 @@ export class ResultsService {
   ) {
     const lists = new Map<CategoryId, Set<FilmId>>();
     for (const r of all) {
-      if (r.body !== OSCARS_SL || r.type !== "list") continue;
+      if (r.event !== OSCARS_SL || r.type !== "list") continue;
       let set = lists.get(r.cat);
       if (!set) {
         set = new Set();
@@ -37,20 +30,20 @@ export class ResultsService {
   /** Filter `effective` — the caller's result set (base, or base + scenario).
    *  Required on purpose: defaulting to `this.all` would silently drop
    *  scenario rows at call sites that forgot to pass them. */
-  byBody(body: BodyId, effective: readonly Result[]): readonly Result[] {
-    return effective.filter((r) => r.body === body);
+  byEvent(event: EventId, effective: readonly Result[]): readonly Result[] {
+    return effective.filter((r) => r.event === event);
   }
 
   byCategory(cat: CategoryId, effective: readonly Result[]): readonly Result[] {
     return effective.filter((r) => r.cat === cat);
   }
 
-  byBodyCategory(
-    body: BodyId,
+  byEventCategory(
+    event: EventId,
     cat: CategoryId,
     effective: readonly Result[],
   ): readonly Result[] {
-    return effective.filter((r) => r.body === body && r.cat === cat);
+    return effective.filter((r) => r.event === event && r.cat === cat);
   }
 
   keyOf(film: FilmId, person?: string): string {
@@ -82,10 +75,15 @@ export class ResultsService {
     return rows;
   }
 
-  /** Nomination results preceding a winner event (cca_w → cca, etc.), used to
-   *  pre-populate What-If picks. Base rows only; [] when unmapped. */
-  nominationsFor(body: BodyId): readonly Result[] {
-    const source = NOM_SOURCES.get(body);
-    return source ? this.byBody(source, this.all) : [];
+  /** Nomination results preceding a winners event (the same body's
+   *  nominations event), used to pre-populate What-If picks. Base rows only;
+   *  [] for non-winners events or bodies with no nominations event. */
+  nominationsFor(event: EventId): readonly Result[] {
+    const resolved = this.catalog.getEvent(event);
+    if (resolved?.kind !== "winners") return [];
+    const nominations = this.catalog.getEvent(
+      toEventId(resolved.body, "nominations"),
+    );
+    return nominations ? this.byEvent(nominations.id, this.all) : [];
   }
 }

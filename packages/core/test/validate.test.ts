@@ -33,10 +33,10 @@ const run = (dir: string) =>
     encoding: "utf8",
   });
 
-/** Writes a self-contained results file for gg_w, a pseudo-body with no
- *  real results file yet, so fixtures don't depend on existing data. */
+/** Writes a self-contained results file for sag, a body with no real
+ *  results file yet, so fixtures don't depend on existing data. */
 const setResults = (dir: string, text: string) =>
-  writeFileSync(join(dir, "results", "gg_w.yaml"), text);
+  writeFileSync(join(dir, "results", "sag.yaml"), text);
 
 describe("validate script", () => {
   it("validates a pristine copy of the data directory", () => {
@@ -50,13 +50,13 @@ describe("validate script", () => {
       fixture((dir) =>
         setResults(
           dir,
-          "winners:\n  pic_d:\n    - { type: win, film: odyssey }\n    - { type: win, film: odyssey, note: Different note }\n",
+          "winners:\n  act:\n    - { type: win, film: odyssey, person: X }\n    - { type: win, film: odyssey, person: X, note: Different note }\n",
         ),
       ),
     );
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
-      "results/gg_w.yaml: winners.pic_d[1]: Duplicate result",
+      "results/sag.yaml: winners.act[1]: Duplicate result",
     );
   });
 
@@ -71,7 +71,7 @@ describe("validate script", () => {
     );
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
-      'results/gg_w.yaml: winners.fake_cat: Unknown category "fake_cat"',
+      'results/sag.yaml: winners.fake_cat: Unknown category "fake_cat"',
     );
   });
 
@@ -80,7 +80,7 @@ describe("validate script", () => {
       fixture((dir) =>
         setResults(
           dir,
-          "winners:\n  actr_mc:\n    - { type: win, film: obsession, person: Inde Navarete }\n",
+          "winners:\n  actr:\n    - { type: win, film: obsession, person: Inde Navarete }\n",
         ),
       ),
     );

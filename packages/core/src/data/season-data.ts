@@ -2,6 +2,7 @@ import { parseDocument } from "yaml";
 import { z } from "zod";
 import type { Body } from "../catalog";
 import type { Result } from "../results";
+import { toEventId } from "./index.ts";
 import type { BodyId, FilmId } from "./index";
 import {
   baseCategoryIdSchema,
@@ -287,17 +288,48 @@ export function parseSeasonData(
   }
 
   for (const { index, value: body } of bodyEntries) {
-    const seen = new Set<string>();
-    body.cats.forEach((cat, j) => {
-      const path: Path = ["bodies", index, "cats", j];
-      if (seen.has(cat)) {
-        add("bodies.yaml", path, `Duplicate category "${cat}"`);
-        return;
+    const seenEvents = new Set<string>();
+    const seenKinds = new Set<string>();
+    body.events.forEach((event, i) => {
+      const eventPath: Path = ["bodies", index, "events", i];
+      if (seenEvents.has(event.id)) {
+        add(
+          "bodies.yaml",
+          [...eventPath, "id"],
+          `Duplicate event ID "${event.id}"`,
+        );
+      } else {
+        seenEvents.add(event.id);
       }
-      seen.add(cat);
-      if (categoriesValue !== undefined && !categoryIds.has(cat)) {
-        add("bodies.yaml", path, `Unknown category "${cat}"`);
+      if (seenKinds.has(event.kind)) {
+        add(
+          "bodies.yaml",
+          [...eventPath, "kind"],
+          `Duplicate ${event.kind} event in body "${body.id}"`,
+        );
+      } else {
+        seenKinds.add(event.kind);
       }
+      const expected = `${body.id}.${event.kind}`;
+      if (event.id !== expected) {
+        add(
+          "bodies.yaml",
+          [...eventPath, "id"],
+          `Event ID "${event.id}" does not match "${expected}"`,
+        );
+      }
+      const seen = new Set<string>();
+      event.cats.forEach((cat, j) => {
+        const path: Path = [...eventPath, "cats", j];
+        if (seen.has(cat)) {
+          add("bodies.yaml", path, `Duplicate category "${cat}"`);
+          return;
+        }
+        seen.add(cat);
+        if (categoriesValue !== undefined && !categoryIds.has(cat)) {
+          add("bodies.yaml", path, `Unknown category "${cat}"`);
+        }
+      });
     });
   }
 
@@ -365,21 +397,46 @@ export function parseSeasonData(
     }
   }
 
-  // Result files: results/<bodyId>.yaml maps to the current pseudo-body id
-  // and groups entries under nominations:/winners:, then category.
+  // Result files: results/<bodyId>.yaml names an award body; its
+  // nominations:/winners: sections resolve to that body's event of the same
+  // kind, then category.
   const bodyById = new Map(bodyEntries.map(({ value }) => [value.id, value]));
+  const shortlistEvent =
+    shortlistBody === undefined
+      ? undefined
+      : bodyById.get(shortlistBody)?.events.find((e) => e.kind === "winners");
+  if (bodiesValue !== undefined && shortlistBody !== undefined) {
+    if (shortlistEvent === undefined) {
+      add(
+        "shortlists.yaml",
+        ["body"],
+        `Body "${shortlistBody}" has no winners event`,
+      );
+    } else {
+      for (const key of ["intl", "doc"] as const) {
+        const listed = key === "intl" ? intlEntries : docEntries;
+        if (
+          listed.length > 0 &&
+          !(shortlistEvent.cats as readonly string[]).includes(key)
+        ) {
+          add(
+            "shortlists.yaml",
+            [key],
+            `Category "${key}" is not listed in event "${shortlistEvent.id}" cats`,
+          );
+        }
+      }
+    }
+  }
   const resultsByBody = new Map<BodyId, Result[]>();
   const resultIdentities = new Set<string>();
   if (shortlistBody !== undefined) {
+    const slEvent = toEventId(shortlistBody, "winners");
     for (const { value: film } of intlEntries) {
-      resultIdentities.add(
-        JSON.stringify([shortlistBody, "intl", "list", film, ""]),
-      );
+      resultIdentities.add(JSON.stringify([slEvent, "intl", "list", film, ""]));
     }
     for (const { value: film } of docEntries) {
-      resultIdentities.add(
-        JSON.stringify([shortlistBody, "doc", "list", film, ""]),
-      );
+      resultIdentities.add(JSON.stringify([slEvent, "doc", "list", film, ""]));
     }
   }
   const spellings = new Map<FilmId, string[]>();
@@ -400,18 +457,23 @@ export function parseSeasonData(
     for (const section of ["nominations", "winners"] as const) {
       const record = parsed[section];
       if (record === undefined) continue;
+      const event = body?.events.find((e) => e.kind === section);
+      if (body !== undefined && event === undefined) {
+        add(file, [section], `Body "${bodyId}" has no ${section} event`);
+        continue;
+      }
       for (const [rawCat, list] of Object.entries(record)) {
         const path: Path = [section, rawCat];
         if (categoriesValue !== undefined && !categoryIds.has(rawCat)) {
           add(file, path, `Unknown category "${rawCat}"`);
         } else if (
-          body !== undefined &&
-          !(body.cats as readonly string[]).includes(rawCat)
+          event !== undefined &&
+          !(event.cats as readonly string[]).includes(rawCat)
         ) {
           add(
             file,
             path,
-            `Category "${rawCat}" is not listed in body "${bodyId}" cats`,
+            `Category "${rawCat}" is not listed in event "${event.id}" cats`,
           );
         }
         const cat = categoryIdSchema.parse(rawCat);
@@ -425,17 +487,19 @@ export function parseSeasonData(
           if (filmsValue !== undefined && !filmIds.has(entry.film)) {
             add(file, [...rowPath, "film"], `Unknown film ID "${entry.film}"`);
           }
-          const identity = JSON.stringify([
-            bodyId,
-            cat,
-            entry.type,
-            entry.film,
-            entry.person ?? "",
-          ]);
-          if (resultIdentities.has(identity)) {
-            add(file, rowPath, `Duplicate result ${identity}`);
-          } else {
-            resultIdentities.add(identity);
+          if (event !== undefined) {
+            const identity = JSON.stringify([
+              event.id,
+              cat,
+              entry.type,
+              entry.film,
+              entry.person ?? "",
+            ]);
+            if (resultIdentities.has(identity)) {
+              add(file, rowPath, `Duplicate result ${identity}`);
+            } else {
+              resultIdentities.add(identity);
+            }
           }
           if (entry.person !== undefined && entry.person !== "") {
             const prior = spellings.get(entry.film) ?? [];
@@ -455,20 +519,22 @@ export function parseSeasonData(
               spellings.set(entry.film, prior);
             }
           }
-          const row: Result = {
-            body: bodyId,
-            cat,
-            type: entry.type,
-            film: entry.film,
-            ...(entry.person !== undefined ? { person: entry.person } : {}),
-            ...(entry.note !== undefined ? { note: entry.note } : {}),
-          };
-          let rows = resultsByBody.get(bodyId);
-          if (rows === undefined) {
-            rows = [];
-            resultsByBody.set(bodyId, rows);
+          if (event !== undefined) {
+            const row: Result = {
+              event: event.id,
+              cat,
+              type: entry.type,
+              film: entry.film,
+              ...(entry.person !== undefined ? { person: entry.person } : {}),
+              ...(entry.note !== undefined ? { note: entry.note } : {}),
+            };
+            let rows = resultsByBody.get(bodyId);
+            if (rows === undefined) {
+              rows = [];
+              resultsByBody.set(bodyId, rows);
+            }
+            rows.push(row);
           }
-          rows.push(row);
         }
       }
     }
@@ -485,16 +551,17 @@ export function parseSeasonData(
 
   const intl = baseCategoryIdSchema.parse("intl");
   const doc = baseCategoryIdSchema.parse("doc");
+  const shortlistEventId = toEventId(shortlistBody, "winners");
   const shortlistResults: Result[] = [
     ...intlEntries.map((entry) => ({
-      body: shortlistBody,
+      event: shortlistEventId,
       cat: intl,
       type: "list" as const,
       film: entry.value,
       note: "Oscar shortlist",
     })),
     ...docEntries.map((entry) => ({
-      body: shortlistBody,
+      event: shortlistEventId,
       cat: doc,
       type: "list" as const,
       film: entry.value,

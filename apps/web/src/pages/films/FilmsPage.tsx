@@ -7,8 +7,14 @@ import {
   SegmentedControl,
   Tag,
 } from "@blueprintjs/core";
-import { CatalogService, type FilmId, PredictionService } from "@grouch/core";
+import {
+  CatalogService,
+  type EventId,
+  type FilmId,
+  PredictionService,
+} from "@grouch/core";
 import { useMemo, useState } from "react";
+import { OSCARS_SL } from "../../data";
 import { useService } from "../../di/ServicesProvider";
 import { ScoreLine, TierStackBar } from "../../shared/charts";
 import { useAppState } from "../../state/app-state";
@@ -25,13 +31,13 @@ export function FilmsPage() {
   const [sort, setSort] = useState<"score" | "wins" | "noms">("score");
   const f = totals.find((t) => t.film === sel) ?? totals[0];
   const film = f ? catalog.getFilm(f.film) : undefined;
-  const rs = results.filter(
-    (r) => r.film === f?.film && r.body !== "oscars_sl",
-  );
+  const rs = results.filter((r) => r.film === f?.film && r.event !== OSCARS_SL);
   const sorted = [...totals].sort((a, b) => b[sort] - a[sort]).slice(0, 40);
-  const sl = results.filter(
-    (r) => r.film === f?.film && r.body === "oscars_sl",
-  );
+  const sl = results.filter((r) => r.film === f?.film && r.event === OSCARS_SL);
+  const eventShort = (id: EventId) => {
+    const e = catalog.getEvent(id);
+    return e ? catalog.eventShortLabel(e) : id;
+  };
 
   return (
     <div className="page grid2 films">
@@ -128,8 +134,8 @@ export function FilmsPage() {
             <div className="scroll-y" style={{ maxHeight: 360 }}>
               {rs
                 .sort((a, b) =>
-                  (catalog.getBody(a.body)?.date ?? "").localeCompare(
-                    catalog.getBody(b.body)?.date ?? "",
+                  (catalog.getEvent(a.event)?.date ?? "").localeCompare(
+                    catalog.getEvent(b.event)?.date ?? "",
                   ),
                 )
                 .map((r, i) => (
@@ -147,7 +153,7 @@ export function FilmsPage() {
                       {r.type}
                     </Tag>
                     <span>
-                      <b>{catalog.getBody(r.body)?.short}</b> ·{" "}
+                      <b>{eventShort(r.event)}</b> ·{" "}
                       {catalog.categoryLabel(
                         catalog.baseCategory(r.cat, r.film),
                       )}

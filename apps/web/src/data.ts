@@ -1,5 +1,5 @@
 // Awards season 2026–27 dataset. Results researched as of Dec 19, 2026.
-import type { CategoryId } from "@grouch/core";
+import { type CategoryId, legacyBodyId, toEventId } from "@grouch/core";
 import { services } from "./di/services";
 
 export type {
@@ -25,3 +25,4 @@ export const filmById = Object.fromEntries(
 export const bodyById = Object.fromEntries(
   BODIES.map((body) => [body.id, body]),
 );
+export const OSCARS_SL = toEventId(legacyBodyId("oscars_sl"), "winners");

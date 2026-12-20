@@ -1,5 +1,6 @@
 import { Card, H4, H5, HTMLTable, Icon, Intent, Tag } from "@blueprintjs/core";
-import { CatalogService } from "@grouch/core";
+import { CatalogService, toEventId } from "@grouch/core";
+import { OSCARS_SL } from "../../data";
 import { useService } from "../../di/ServicesProvider";
 import { useAppState } from "../../state/app-state";
 
@@ -9,8 +10,12 @@ export function FestivalsPage() {
   return (
     <div className="page fest-grid">
       {catalog.festivals.map((f) => {
+        const winnerEvent =
+          f.body === undefined ? undefined : toEventId(f.body, "winners");
         const fr =
-          f.body === undefined ? [] : results.filter((r) => r.body === f.body);
+          winnerEvent === undefined
+            ? []
+            : results.filter((r) => r.event === winnerEvent);
         const pathFilms = [
           ...new Set(
             fr
@@ -18,9 +23,7 @@ export function FestivalsPage() {
               .map((r) => r.film),
           ),
         ];
-        const date =
-          (f.body !== undefined ? catalog.getBody(f.body)?.date : undefined) ??
-          "";
+        const date = (winnerEvent && catalog.getEvent(winnerEvent)?.date) ?? "";
         return (
           <Card key={f.id}>
             <div className="fest-head">
@@ -65,11 +68,11 @@ export function FestivalsPage() {
                       const later = results.filter(
                         (r) =>
                           r.film === fid &&
-                          (catalog.getBody(r.body)?.date ?? "") > date &&
-                          r.body !== "oscars_sl",
+                          (catalog.getEvent(r.event)?.date ?? "") > date &&
+                          r.event !== OSCARS_SL,
                       );
                       const sl = results.some(
-                        (r) => r.film === fid && r.body === "oscars_sl",
+                        (r) => r.film === fid && r.event === OSCARS_SL,
                       );
                       return (
                         <tr key={fid}>

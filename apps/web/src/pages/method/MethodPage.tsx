@@ -10,7 +10,7 @@ export function MethodPage() {
         <ol className="method">
           <li>
             <b>Score.</b> Each contender's score is the sum over every result of{" "}
-            <i>body weight × result value</i>. A win counts 1, a runner-up 0.5
+            <i>event weight × result value</i>. A win counts 1, a runner-up 0.5
             and a list mention (AFI, NBR Top 10, shortlists) 0.4. A nomination
             counts as set below.
           </li>

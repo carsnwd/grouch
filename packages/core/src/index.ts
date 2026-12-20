@@ -2,14 +2,22 @@ export { CalendarService } from "./calendar";
 export type { Clock } from "./calendar";
 export { CatalogService } from "./catalog";
 export type {
+  AwardEvent,
   Body,
   CatalogData,
   Category,
+  EventKind,
+  EventStatus,
   Festival,
   Film,
   Status,
   Tier,
 } from "./catalog";
+export {
+  legacyBodyId,
+  legacyEventId,
+  toEventId,
+} from "./data";
 export type {
   BodyId,
   Cat,
@@ -31,4 +39,5 @@ export type {
 export { ResultsService } from "./results";
 export type { Result, RType } from "./results";
 export { createServices } from "./services";
+export { LEGACY_EVENT_IDS } from "./settings";
 export type { ServiceDeps, Services } from "./services";

@@ -23,6 +23,13 @@ describe("CalendarService", () => {
       { date: "2027-01-11", label: "Oscar nomination voting opens" },
     ]);
     expect(calendar.daysUntil("2027-01-21")).toBe(33);
+    expect(calendar.upcoming()).toEqual(
+      expect.arrayContaining([
+        { date: "2027-02-06", label: "Directors Guild — winner (Date TBA)" },
+        { date: "2027-02-27", label: "Producers Guild — winner" },
+        { date: "2027-03-06", label: "Independent Spirit — winners" },
+      ]),
+    );
   });
 
   it("follows a mutable clock without stale caching", () => {

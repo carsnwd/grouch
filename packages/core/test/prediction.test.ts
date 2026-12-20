@@ -30,12 +30,13 @@ describe("predict() invariants", () => {
       for (const target of prediction.targets) {
         for (const tc of target.cats) {
           const preds = prediction.predict(target.id, tc, v.rows, defaults);
-          const lockNoms = target.nomBody
-            ? results.byBodyCategory(target.nomBody, tc.id, v.rows)
-            : [];
+          const lockNoms =
+            target.nomEvent && !tc.fixedFrom
+              ? results.byEventCategory(target.nomEvent, tc.id, v.rows)
+              : [];
           const lockNomKeys = new Set(lockNoms.map(toKey(tc)));
           const winRow = results
-            .byBodyCategory(target.winBody, tc.id, v.rows)
+            .byEventCategory(target.winEvent, tc.id, v.rows)
             .find((r) => r.type === "win");
           const lockWinKey = winRow ? toKey(tc)(winRow) : undefined;
 
@@ -47,7 +48,11 @@ describe("predict() invariants", () => {
 
           it(`${v.name} ${target.id}.${tc.id}: fixed/locked behavior`, () => {
             if (tc.fixedFrom) {
-              const field = results.byBodyCategory(tc.fixedFrom, tc.id, v.rows);
+              const field = results.byEventCategory(
+                tc.fixedFrom,
+                tc.id,
+                v.rows,
+              );
               expect(new Set(preds.map((p) => p.key))).toEqual(
                 new Set(field.map(toKey(tc))),
               );
@@ -191,10 +196,11 @@ describe("filmTotals film-id safety", () => {
       data: { ...seasonData, films: [film] },
       clock: { today: () => "2026-12-19" },
     }).prediction;
+    const event = body.events[0];
     const totals = svc.filmTotals(
       [
         resultSchema.parse({
-          body: body.id,
+          event: event.id,
           cat: "pic",
           type: "win",
           film: film.id,
@@ -206,8 +212,8 @@ describe("filmTotals film-id safety", () => {
       {
         film: film.id,
         wins: 1,
-        score: body.weight,
-        timeline: [{ date: body.date, score: body.weight }],
+        score: event.weight,
+        timeline: [{ date: event.date, score: event.weight }],
       },
     ]);
   });

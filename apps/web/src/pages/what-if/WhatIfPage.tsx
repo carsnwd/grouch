@@ -36,28 +36,34 @@ export function WhatIfPage() {
   const resultsService = useService(ResultsService);
   const base = resultsService.all;
 
-  const events = catalog.bodies.filter((b) => b.status === "upcoming");
-  const [ev, setEv] = useState<string>(events[0].id);
-  const body = events.find((b) => b.id === ev) ?? events[0];
+  const events = catalog.events
+    .filter((e) => e.status === "upcoming")
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const [ev, setEv] = useState<string>(events[0]?.id ?? "");
+  const event = events.find((e) => e.id === ev) ?? events[0];
   const gg = prediction.getTarget("gg");
   const sag = prediction.getTarget("sag");
   const oscars = prediction.getTarget("oscars");
+  const isSagEvent =
+    ev === sag.nomEvent || ev === sag.winEvent || event?.body === sag.own[0];
 
   const catOpts =
-    ev === "gg_w"
-      ? gg.cats.map((c) => ({ value: c.id, label: c.label }))
-      : ev.startsWith("sag")
-        ? sag.cats.map((c) => ({ value: c.id, label: c.label }))
-        : body.cats.map((c) => ({
-            value: c,
-            label: catalog.categoryLabel(c),
-          }));
+    event === undefined
+      ? []
+      : ev === gg.winEvent
+        ? gg.cats.map((c) => ({ value: c.id, label: c.label }))
+        : isSagEvent
+          ? sag.cats.map((c) => ({ value: c.id, label: c.label }))
+          : event.cats.map((c) => ({
+              value: c,
+              label: catalog.categoryLabel(c),
+            }));
   const [cat, setCat] = useState<CategoryId | undefined>(catOpts[0]?.value);
   useEffect(() => setCat(catOpts[0]?.value), [ev]);
-  const type: "win" | "nom" = ev.endsWith("_n") ? "nom" : "win";
+  const type: "win" | "nom" = event?.kind === "nominations" ? "nom" : "win";
   const target =
     prediction.targets.find(
-      (t) => t.nomBody === body.id || t.winBody === body.id,
+      (t) => t.nomEvent === event?.id || t.winEvent === event?.id,
     ) ?? oscars;
   const tcat =
     cat === undefined
@@ -69,8 +75,7 @@ export function WhatIfPage() {
   const isPerson = catalog.categories.find((c) => c.id === tcat?.base)?.person;
   let options: { key: string; film: FilmId; person?: string; label: string }[] =
     [];
-  options = resultsService
-    .nominationsFor(body.id)
+  options = (event ? resultsService.nominationsFor(event.id) : [])
     .filter((r) => r.cat === cat || catalog.baseCategory(r.cat, r.film) === cat)
     .map((r) => ({
       key: resultsService.keyOf(r.film, r.person),
@@ -98,9 +103,9 @@ export function WhatIfPage() {
 
   const add = () => {
     const o = options.find((x) => x.key === pick);
-    if (!o || cat === undefined) return;
+    if (!o || cat === undefined || event === undefined) return;
     addScenario({
-      body: body.id,
+      event: event.id,
       cat,
       type,
       film: o.film,
@@ -135,7 +140,7 @@ export function WhatIfPage() {
     <div className="page">
       <Callout icon="lab-test" intent={Intent.PRIMARY} className="mb">
         Simulate an upcoming event's outcome, or lock a target show's nominee or
-        winner. The simulated result feeds every model at that body's weight.
+        winner. The simulated result feeds every model at that event's weight.
         Your picks are saved in this browser.
       </Callout>
       <Card className="mb">
@@ -146,9 +151,9 @@ export function WhatIfPage() {
               fill
               value={ev}
               onChange={(e) => setEv(e.currentTarget.value)}
-              options={events.map((b) => ({
-                value: b.id,
-                label: `${fmtDate(b.date)} · ${b.short}`,
+              options={events.map((e) => ({
+                value: e.id,
+                label: `${fmtDate(e.date)} · ${catalog.eventShortLabel(e)}`,
               }))}
             />
           </label>
@@ -219,10 +224,16 @@ export function WhatIfPage() {
                   {r.type}
                 </Tag>
                 <span className="grow">
-                  <b>{catalog.getBody(r.body)?.short}</b> ·{" "}
-                  {r.body === "gg_w"
+                  <b>
+                    {(() => {
+                      const e = catalog.getEvent(r.event);
+                      return e ? catalog.eventShortLabel(e) : r.event;
+                    })()}
+                  </b>{" "}
+                  ·{" "}
+                  {r.event === gg.winEvent
                     ? gg.cats.find((c) => c.id === r.cat)?.label
-                    : r.body.startsWith("sag")
+                    : r.event === sag.nomEvent || r.event === sag.winEvent
                       ? sag.cats.find((c) => c.id === r.cat)?.label
                       : catalog.categoryLabel(r.cat)}{" "}
                   — {r.person ? `${r.person}, ` : ""}

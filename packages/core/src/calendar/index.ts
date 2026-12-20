@@ -21,11 +21,13 @@ export class CalendarService {
   upcoming(): readonly CalendarDate[] {
     const today = this.clock.today();
     return [
-      ...this.catalog.bodies
-        .filter((body) => body.status === "upcoming")
-        .map((body) => ({
-          date: body.date,
-          label: body.name + (body.note ? ` (${body.note})` : ""),
+      ...this.catalog.events
+        .filter((event) => event.status === "upcoming")
+        .map((event) => ({
+          date: event.date,
+          label:
+            (event.calendarLabel ?? this.catalog.eventLabel(event)) +
+            (event.note ? ` (${event.note})` : ""),
         })),
       ...this.extras,
     ]

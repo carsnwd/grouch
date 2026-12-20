@@ -1,4 +1,11 @@
-import type { BodyId, Cat, CategoryId, FestivalId, FilmId } from "../data";
+import type {
+  BodyId,
+  Cat,
+  CategoryId,
+  EventId,
+  FestivalId,
+  FilmId,
+} from "../data";
 
 export interface Film {
   readonly id: FilmId;
@@ -17,18 +24,31 @@ export type Tier = "S" | "A" | "B" | "C" | "D";
 
 export type Status = "announced" | "noms" | "upcoming";
 
+export type EventKind = "nominations" | "winners";
+export type EventStatus = "upcoming" | "announced";
+
+export interface AwardEvent {
+  readonly id: EventId;
+  readonly body: BodyId;
+  readonly kind: EventKind;
+  readonly date: string;
+  readonly status: EventStatus;
+  readonly weight: number;
+  readonly cats: readonly CategoryId[];
+  readonly note?: string;
+  /** Display override for calendar rows; defaults to the event label. */
+  readonly calendarLabel?: string;
+}
+
 export interface Body {
   readonly id: BodyId;
   readonly name: string;
   readonly short: string;
   readonly tier: Tier;
-  readonly weight: number;
-  readonly date: string;
-  readonly status: Status;
   readonly kind: "critics" | "industry" | "festival" | "target" | "honors";
   readonly uk?: boolean;
-  readonly cats: readonly CategoryId[];
   readonly note?: string;
+  readonly events: readonly AwardEvent[];
 }
 
 export interface Category {
