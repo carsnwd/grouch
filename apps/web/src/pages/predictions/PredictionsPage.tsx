@@ -14,7 +14,6 @@ import {
   type Result,
   ResultsService,
   ScenarioService,
-  type TargetId,
 } from "@grouch/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
@@ -24,6 +23,7 @@ import { ProbBar } from "../../shared/charts";
 import { ContenderPicker } from "../../shared/ui/ContenderPicker";
 import { ContenderTitle } from "../../shared/ui/ContenderTitle";
 import { MiniBar } from "../../shared/ui/MiniBar";
+import { useTabNavigation } from "../../state/tab-navigation";
 import "./predictions.css";
 
 export function PredictionsPage() {
@@ -37,12 +37,11 @@ export function PredictionsPage() {
   const catalog = useService(CatalogService);
   const resultsService = useService(ResultsService);
   const base = resultsService.all;
-  const [tid, setTid] = useState<TargetId>("oscars");
+  const {
+    predictionSelection: { targetId: tid, categoryId: cid },
+    selectPrediction,
+  } = useTabNavigation();
   const target = prediction.getTarget(tid);
-  const [cid, setCid] = useState<string>(target.cats[0].id);
-  useEffect(() => {
-    if (!target.cats.find((c) => c.id === cid)) setCid(target.cats[0].id);
-  }, [tid]);
   const tc = target.cats.find((c) => c.id === cid) ?? target.cats[0];
   const preds = useMemo(
     () => prediction.topPredictions(tid, tc, results, settings),
@@ -176,7 +175,7 @@ export function PredictionsPage() {
   }));
   const selectTarget = (value: string) => {
     const next = targetOptions.find((option) => option.value === value);
-    if (next) setTid(next.value);
+    if (next) selectPrediction(next.value, cid);
   };
 
   return (
@@ -202,7 +201,7 @@ export function PredictionsPage() {
         <HTMLSelect
           aria-label="Award category"
           value={tc.id}
-          onChange={(e) => setCid(e.currentTarget.value)}
+          onChange={(e) => selectPrediction(tid, e.currentTarget.value)}
           options={target.cats.map((c) => ({ value: c.id, label: c.label }))}
         />
       </div>

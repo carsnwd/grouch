@@ -19,11 +19,12 @@ import { fmtDate, pct } from "../../shared/format";
 import { ContenderTitle } from "../../shared/ui/ContenderTitle";
 import { MiniBar } from "../../shared/ui/MiniBar";
 import { useTabNavigation } from "../../state/tab-navigation";
+import "./dashboard.css";
 
 export function DashboardPage() {
   const results = useEffectiveResults();
   const settings = useSettings();
-  const { go } = useTabNavigation();
+  const { go, openPrediction } = useTabNavigation();
   const catalog = useService(CatalogService);
   const prediction = useService(PredictionService);
   const calendar = useService(CalendarService);
@@ -55,7 +56,12 @@ export function DashboardPage() {
         }
       >
         <SectionCard padded={false}>
-          <HTMLTable compact striped className="full">
+          <HTMLTable
+            compact
+            striped
+            interactive
+            className="full frontrunners-table"
+          >
             <thead>
               <tr>
                 <th>Category</th>
@@ -70,9 +76,21 @@ export function DashboardPage() {
                   ...prediction.predict("oscars", tc, results, settings),
                 ].sort((a, b) => b.winP - a.winP);
                 const leader = p[0];
+                const openCategory = () => openPrediction("oscars", tc.id);
                 return (
-                  <tr key={tc.id}>
-                    <td className="muted">{tc.label}</td>
+                  <tr key={tc.id} onClick={openCategory}>
+                    <td>
+                      <button
+                        type="button"
+                        className="frontrunner-category"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openCategory();
+                        }}
+                      >
+                        {tc.label}
+                      </button>
+                    </td>
                     <td>
                       {leader ? (
                         <ContenderTitle

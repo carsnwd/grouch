@@ -43,6 +43,8 @@ Grouch is a fully static site with no backend. Deployment to [GitHub Pages](http
 | **Festivals**    | Recaps of Sundance, Berlin, Cannes, Venice, TIFF and NYFF/Telluride, with each prize-winner's path through the season since.                                                                                  |
 | **Method**       | How the model works, plus the controls for the nomination value and cross-category lift.                                                                                                                      |
 
+Select a category in the Dashboard's Oscar frontrunners table to open its Oscar predictions. Predictions remembers your last target and category as you switch tabs.
+
 On screens up to 860px wide, use the navbar's hamburger to switch tabs. The simulated-results tag still opens What-If directly.
 
 Your weight changes and What-If scenario are saved in your browser (`localStorage`). Nothing is sent anywhere.

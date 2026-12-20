@@ -9,7 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import seasonData from "virtual:season-data";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { ServicesProvider } from "../src/di/ServicesProvider";
 
@@ -94,6 +94,58 @@ it("renders all seven tabs with real season data", () => {
     expect(view()).toBeTruthy();
   }
   expect(screen.getByText(/independent fan project/)).toBeTruthy();
+});
+
+it("opens an Oscar category from the Dashboard frontrunner row or label", () => {
+  startApp()();
+  const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  const target = () =>
+    screen.getByRole<HTMLSelectElement>("combobox", { name: "Award target" });
+  const category = () =>
+    screen.getByRole<HTMLSelectElement>("combobox", { name: "Award category" });
+  try {
+    openTab("Predictions");
+    fireEvent.change(target(), { target: { value: "pga" } });
+    openTab("Dashboard");
+    const row = screen.getByRole("row", { name: /Supporting Actress/ });
+    fireEvent.click(within(row).getAllByRole("cell")[1]);
+    expect(target().value).toBe("oscars");
+    expect(category().value).toBe("sactr");
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    openTab("Dashboard");
+    const director = screen.getByRole("button", { name: "Director" });
+    director.focus();
+    expect(document.activeElement).toBe(director);
+    fireEvent.click(director);
+    expect(target().value).toBe("oscars");
+    expect(category().value).toBe("dir");
+  } finally {
+    scrollTo.mockRestore();
+  }
+});
+
+it("keeps the Predictions selection across tabs and only falls back for an unavailable category", () => {
+  startApp()();
+  const target = () =>
+    screen.getByRole<HTMLSelectElement>("combobox", { name: "Award target" });
+  const category = () =>
+    screen.getByRole<HTMLSelectElement>("combobox", { name: "Award category" });
+  openTab("Predictions");
+  fireEvent.change(category(), { target: { value: "sactr" } });
+  fireEvent.change(target(), { target: { value: "bafta" } });
+  expect(category().value).toBe("sactr");
+  openTab("Dashboard");
+  fireEvent.click(screen.getByRole("button", { name: "All predictions" }));
+  expect(target().value).toBe("bafta");
+  expect(category().value).toBe("sactr");
+  openTab("Films");
+  openTab("Predictions");
+  expect(target().value).toBe("bafta");
+  expect(category().value).toBe("sactr");
+  fireEvent.change(target(), { target: { value: "pga" } });
+  expect(category().value).toBe("pic");
+  fireEvent.change(target(), { target: { value: "oscars" } });
+  expect(category().value).toBe("pic");
 });
 
 it("toggles nominee and winner locks from the Predictions table", () => {
