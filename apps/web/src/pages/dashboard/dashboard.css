@@ -1,0 +1,21 @@
+.frontrunners-table tbody tr {
+  cursor: pointer;
+}
+
+.frontrunner-category {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--g-ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--g-ink2);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.frontrunner-category:focus-visible {
+  outline: 2px solid var(--g-gold);
+  outline-offset: 2px;
+}
