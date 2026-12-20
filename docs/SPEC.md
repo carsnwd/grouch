@@ -213,7 +213,7 @@ abstract class Store<S> {
 State is replaced immutably on every change, so snapshot identity changes exactly when state does. No RxJS.
 
 - `SettingsService`: `setWeight(event, w)`, `resetWeights()`, `setNomValue(v)`, `setCrossBlend(b)`.
-- `ScenarioService`: `add(result)`, `remove(index)`, `removeByMatch(result)` (drops every row sharing the result's event, category, type and contender key), `clear()`, and `effectiveResults()`, which returns base results + scenario, memoized per scenario snapshot.
+- `ScenarioService`: `add(result)`, `remove(index)`, `removeByMatch(result)` (drops every row sharing the result's event, category, type and contender key), `has(result)` (whether a row with the same event, category, type and contender key is in the scenario), `clear()`, and `effectiveResults()`, which returns base results + scenario, memoized per scenario snapshot.
 
 Both persist through `KeyValueStore` under one key (§6).
 

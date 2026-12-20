@@ -27,8 +27,10 @@ import "./predictions.css";
 
 export function PredictionsPage() {
   const results = useEffectiveResults();
-  const scenario = useScenario();
-  const { add, removeByMatch } = useService(ScenarioService);
+  // Subscribe so the page re-renders when the scenario snapshot changes;
+  // `has()` below reads service state outside React's tracked snapshot.
+  useScenario();
+  const { add, removeByMatch, has } = useService(ScenarioService);
   const settings = useSettings();
   const prediction = useService(PredictionService);
   const catalog = useService(CatalogService);
@@ -73,16 +75,6 @@ export function PredictionsPage() {
     film: p.film,
     person: isPerson ? p.person : undefined,
   });
-  const isLocked = (row: Result) => {
-    const key = resultsService.keyOf(row.film, row.person);
-    return scenario.some(
-      (x) =>
-        x.event === row.event &&
-        x.cat === row.cat &&
-        x.type === row.type &&
-        resultsService.keyOf(x.film, x.person) === key,
-    );
-  };
   const toggleLock = (row: Result, locked: boolean) => {
     if (locked) removeByMatch(row);
     else add(row);
@@ -151,8 +143,8 @@ export function PredictionsPage() {
                     ? getLock(p, "nom", target.nomEvent)
                     : undefined;
                 const win = getLock(p, "win", target.winEvent);
-                const winLocked = isLocked(win);
-                const nomLocked = nom !== undefined && isLocked(nom);
+                const winLocked = has(win);
+                const nomLocked = nom !== undefined && has(nom);
                 const nomActive = nomLocked || winLocked;
                 const nominationViaWin = winLocked
                   ? "Nominated via win lock"

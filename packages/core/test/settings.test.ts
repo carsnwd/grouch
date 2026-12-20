@@ -269,6 +269,53 @@ describe("ScenarioService", () => {
     expect(save).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledTimes(1);
   });
+
+  it("reports rows matching the event, category, type and contender, ignoring notes", () => {
+    const { results } = compose(fakeStore().store);
+    const row = results.parse({
+      event: OSCAR_WINS,
+      cat: "dir",
+      type: "win",
+      film: "odyssey",
+      person: "Christopher Nolan",
+      note: "stored note",
+    });
+    const decoy = results.parse({
+      event: PGA_NOMS,
+      cat: "pic",
+      type: "nom",
+      film: "ycse",
+    });
+    const scenario = new ScenarioService(results, [row, decoy], vi.fn());
+
+    expect(scenario.has(row)).toBe(true);
+    // A different or absent note does not affect the match.
+    expect(scenario.has({ ...row, note: "changed" })).toBe(true);
+    expect(
+      scenario.has(
+        results.parse({
+          event: OSCAR_WINS,
+          cat: "dir",
+          type: "win",
+          film: "odyssey",
+          person: "Christopher Nolan",
+        }),
+      ),
+    ).toBe(true);
+
+    // Any difference in event, category, type or contender breaks the match.
+    const miss: Result[] = [
+      { ...row, event: PGA_WINS },
+      { ...row, cat: results.parse({ ...row, cat: "pic" }).cat },
+      { ...row, type: "nom" },
+      { ...row, film: results.parse({ ...row, film: "ycse" }).film },
+      { ...row, person: "Other contender" },
+    ];
+    for (const x of miss) expect(scenario.has(x)).toBe(false);
+
+    const empty = new ScenarioService(results, [], vi.fn());
+    expect(empty.has(row)).toBe(false);
+  });
 });
 
 describe("SettingsService persistence", () => {
