@@ -1,0 +1,29 @@
+# Data provenance
+
+Where the season data in [`data/`](../data/) came from and what it's known to miss. The entries below were researched by hand on **Dec 19, 2026** during the prototype phase and ported into YAML without a completeness audit — treat coverage as best-effort, not verified complete.
+
+## Sources
+
+Manually entered from news coverage:
+
+- **Festivals:** Sundance, Berlin, Cannes, Venice, TIFF
+- **Critics and honors:** Gotham winners, NYFCC, NBR (including top lists), Spirit nominations, AFI Top 10, Critics Choice nominations, LAFCA (winners and runners-up), WAFCA, BIFA (partial), Golden Globe nominations, Chicago, London Critics' Circle nominations
+- **Oscar shortlists:** International and Documentary only (Dec 15), in [`data/shortlists.yaml`](../data/shortlists.yaml)
+
+### Regional critics
+
+Regional-critic results come from the AwardsWatch "Who's Won What 2026/2027" tally, which lists only contenders with **two or more wins** — one-off wins are missing from the dataset. The 16 groups:
+
+African American Film Critics Association, Atlanta Film Critics Circle, Austin Film Critics Association, Boston Society of Film Critics, Dallas-Fort Worth Film Critics, Florida Film Critics Circle, Kansas City Film Critics Circle, Las Vegas Film Critics Society, Michigan Movie Critics Guild, New York Film Critics Online, Phoenix Critics Circle, San Diego Film Critics Society, San Francisco Bay Area Film Critics, Seattle Film Critics Society, Southeastern Film Critics Association, Toronto Film Critics Association.
+
+## Known gaps and caveats
+
+- **Tally codes:** the AwardsWatch codes were mapped as `afca` = Austin and `afcc` = Atlanta; this is assumed, not verified.
+- **Critics Choice Best Actress:** only 5 of the 6 nominees were found; see [`data/results/cca.yaml`](../data/results/cca.yaml).
+- **Gotham screenplay:** sources disagree on whether *Possible Love* won original or adapted screenplay; it's stored as the generic `scr` award in [`data/results/gotham.yaml`](../data/results/gotham.yaml).
+- **Craft and society awards untracked:** craft guild/society nominations (Artios, SCL, CDG, MUAHS, Satellite, Astra, etc.) are not tracked. The model covers 11 base categories plus the SAG ensemble (`cast`) and Golden Globes splits.
+- **Dates marked "Date TBA":** the DGA winners event and both WGA events in [`data/bodies.yaml`](../data/bodies.yaml) carry placeholder dates pending confirmation.
+
+## Corrections
+
+Fix data through a PR that cites a source URL for each change. Record the facts (who won what, when) rather than copying article prose. `pnpm validate` checks referential integrity and duplicates and warns about near-duplicate names, but does not check completeness.

@@ -16,7 +16,7 @@
 
 ---
 
-Grouch is a fully static site, deployed to GitHub Pages, with no backend. The live site goes up at **https://carsnwd.github.io/grouch/** once [#2](https://github.com/carsnwd/grouch/issues/2) lands.
+Grouch is a fully static site with no backend. Deployment to [GitHub Pages](https://carsnwd.github.io/grouch/) is tracked in [#2](https://github.com/carsnwd/grouch/issues/2).
 
 > **Grouch is an independent fan project.** It isn't affiliated with the Academy of Motion Picture Arts and Sciences, the HFPA/Golden Globes, BAFTA, SAG-AFTRA or any guild. Predictions are **heuristic estimates** from weighted precursor results, not a trained model (yet; see [Roadmap](#roadmap)).
 
@@ -38,7 +38,7 @@ Grouch is a fully static site, deployed to GitHub Pages, with no backend. The li
 | **Dashboard**    | The season at a glance: the films leading on weighted score (broken down by tier of award body), the current Oscar frontrunner in every category, and a countdown to upcoming announcements.                                                                                              |
 | **Predictions**  | Nomination and win probabilities for every category of each target show. Shows how each contender's odds move under your What-If scenario, and which bodies drive their score. Lock a contender as a nominee or winner straight from the table; announced fields allow winner locks only. |
 | **What-If**      | Simulate results that haven't been announced, e.g. "PGA goes to _The Odyssey_", and watch every prediction recalculate. Lists the biggest movers in each Oscar category.                                                                                                                  |
-| **Award Bodies** | Every festival, critics group, guild and televised show being tracked, with its tier, date and status (upcoming / nominations in / winners in), and a slider to change how much it counts. Click a body to see all its results.                                                           |
+| **Award Bodies** | Browse award bodies by tier and status (upcoming / nominations in / winners in). Each event has its own date and weight slider; select an event to view its results.                                                                                                          |
 | **Films**        | Every film's wins, nominations and weighted score, its score over the season, and where that score comes from.                                                                                                                                                                            |
 | **Festivals**    | Recaps of Sundance, Berlin, Cannes, Venice, TIFF and NYFF/Telluride, with each prize-winner's path through the season since.                                                                                                                                                              |
 | **Method**       | How the model works, plus the controls for the nomination value and cross-category lift.                                                                                                                                                                                                  |
@@ -49,7 +49,7 @@ Your weight changes and What-If scenario are saved in your browser (`localStorag
 
 The full write-up is in the app's **Method** tab. In short:
 
-1. **Score.** Each result adds `body weight × result value`: a win counts 1, runner-up 0.5, a list mention 0.4, and a nomination 0.35 (adjustable). Bodies are tiered: **S** guilds and BAFTA · **A** televised precursors · **B** major critics and honors · **C** festivals and shortlists · **D** regional critics.
+1. **Score.** Each result adds `event weight × result value`: a win counts 1, runner-up 0.5, a list mention 0.4, and a nomination 0.35 (adjustable). Bodies are tiered: **S** guilds and BAFTA · **A** televised precursors · **B** major critics and honors · **C** festivals and shortlists · **D** regional critics.
 2. **Target boosts.** For BAFTA, UK bodies count ×1.6 and British films ×1.25. Festivals count less for SAG and the Globes. A show's own results are excluded when predicting that show.
 3. **Cross-category lift.** A film's strength in Director, acting and Screenplay lifts its Best Picture score, and its Picture strength lifts Director.
 4. **Nominations.** A logistic curve whose threshold is solved so that the expected number of nominees equals the open slots. Already-announced fields (e.g. the Globes) are used as-is, and What-If locks force a nomination.
@@ -58,41 +58,7 @@ The full write-up is in the app's **Method** tab. In short:
 
 ## Roadmap
 
-Work is tracked in [GitHub issues](https://github.com/carsnwd/grouch/issues). Each issue is one PR.
-
-### Now: restructuring the codebase
-
-The app started as a single-file prototype. It's being turned into a maintainable app without changing its behavior. Golden snapshot tests check that every prediction stays the same.
-
-- ✅ Workspace, CI, golden snapshots, domain services in `core`, real clock, and all season data moved to validated YAML (#1, #3–#8)
-- [#2](https://github.com/carsnwd/grouch/issues/2) Deploy to GitHub Pages
-- [#9](https://github.com/carsnwd/grouch/issues/9) Model each award body as a set of **events** (nominations, winners) instead of separate placeholder bodies
-- [#10](https://github.com/carsnwd/grouch/issues/10) Settings service with versioned persistence
-- [#11](https://github.com/carsnwd/grouch/issues/11) Scenario (What-If) service, a thin app shell, and a UI smoke test
-- [#12](https://github.com/carsnwd/grouch/issues/12) Docs rewrite (agent guide, glossary, roadmap, data provenance)
-
-### Next: app improvements
-
-- [#13](https://github.com/carsnwd/grouch/issues/13) Lock buttons show their state, and clicking again unlocks
-- [#14](https://github.com/carsnwd/grouch/issues/14) Remove the Dashboard stats row
-- [#15](https://github.com/carsnwd/grouch/issues/15) More prediction targets: **Critics Choice, DGA, PGA, WGA**
-- [#23](https://github.com/carsnwd/grouch/issues/23) Standardize film IDs as `title-year`
-
-### Then: a fitted statistical model
-
-Replace the hand-set weights with weights **fitted on past seasons**, and keep today's model available as **Manual**. Fitting runs offline, and the browser only uses the fitted numbers. A model change ships only if it beats Manual in a forward-chained backtest, which trains only on past seasons, the way a real forecast would.
-
-- [#16](https://github.com/carsnwd/grouch/issues/16) Tracer: Best Picture end to end (2017–2026 history, conditional logit, backtest, a Fitted/Manual toggle)
-- [#17](https://github.com/carsnwd/grouch/issues/17) Widen to all 11 Oscar categories
-- [#18](https://github.com/carsnwd/grouch/issues/18) Fitted nomination model
-- [#19](https://github.com/carsnwd/grouch/issues/19) Fit the other shows (Globes, BAFTA, SAG, CCA, DGA, PGA, WGA)
-- [#20](https://github.com/carsnwd/grouch/issues/20) Model Report tab: backtest metrics, calibration, biggest misses
-- [#21](https://github.com/carsnwd/grouch/issues/21) Confidence indicator: how much of the season's evidence is in, and probabilities that soften when it's thin
-- [#22](https://github.com/carsnwd/grouch/issues/22) "Why" panel: per-contender breakdown of what drives the number
-
-### Later (parked)
-
-Ideas being considered but not scheduled ([details](https://github.com/carsnwd/grouch/issues/12#issuecomment-7877003751)): correcting for critics groups that tend to vote alike, treating guild snubs as evidence, uncertainty intervals, a Monte Carlo season simulator that ranks upcoming events by how much they'd change the odds, simulating Best Picture's ranked-choice ballot, pundit and prediction-market context, giving recent seasons more weight than old ones, and confidence calibrated against past seasons.
+Work is tracked in [GitHub issues](https://github.com/carsnwd/grouch/issues); each issue is one PR. The full plan lives in [`docs/ROADMAP.md`](docs/ROADMAP.md) — next up is the Claude data-update pipeline, which turns newly announced results into reviewable PRs, followed by a fitted statistical model that must beat today's hand-set weights in a forward-chained backtest.
 
 ## Tech stack
 
@@ -120,6 +86,8 @@ grouch/
 │  ├─ src/catalog/           # films, award bodies, tiers, categories
 │  ├─ src/results/           # results, contender identity, Oscar shortlists
 │  ├─ src/prediction/        # targets, scoring, nomination curve, win probabilities
+│  ├─ src/scenario/          # What-If scenario and locks (stateful)
+│  ├─ src/settings/          # event weights, model settings, persistence (stateful)
 │  ├─ src/calendar/          # upcoming dates and countdowns (injected clock)
 │  ├─ src/data/              # zod schemas and the season-data parser
 │  ├─ scripts/               # pnpm validate
@@ -172,10 +140,12 @@ To record new results:
      act:
        - { type: win, film: whn, person: John Malkovich }
    ```
-3. Update the body's `status` in `data/bodies.yaml`.
-4. Run `pnpm validate`. It names the file and entry for every problem: unknown IDs, duplicate results, categories a body doesn't award. It also **warns** about likely misspellings of a person's name.
+3. In `data/bodies.yaml`, set the matching event's status to `announced` once its results are published. Leave other events unchanged.
+4. Run `pnpm validate`. It names the file and entry for every problem: unknown IDs, duplicate results, categories an event doesn't award. It also **warns** about likely misspellings of a person's name.
 
-Person names must match **exactly** across bodies, or a contender splits in two. Known gaps and sources are tracked in the docs (coming in [#12](https://github.com/carsnwd/grouch/issues/12)).
+Oscar International and Documentary shortlists live in `data/shortlists.yaml`.
+
+Person names must match **exactly** across bodies, or a contender splits in two. Known gaps and sources are tracked in [`docs/DATA-PROVENANCE.md`](docs/DATA-PROVENANCE.md).
 
 ## Contributing
 
@@ -204,9 +174,9 @@ pnpm validate && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test &
 - **`core` stays pure.** No React, no DOM, no `window`, no Node APIs in `packages/core/src`. Environmental things (clock, storage) come in through interfaces. ESLint and the type-checker enforce this.
 - **Import modules through their public index.** Don't reach into another module's internals.
 - **Services are classes with constructor injection,** wired in `createServices()` and looked up in React with `useService(Class)`. No DI library, no decorators.
-- **Model changes need evidence.** Once the fitted model lands, any model change must not worsen forward-chained log loss in `pnpm backtest`.
+- **Model changes need evidence.** Once the fitted model lands, any model change must not worsen log loss in a forward-chained backtest.
 - **Mobile matters.** Check every UI change at 400px.
 - **Data is facts, with sources.** Record results, not copied article text. Don't add scrapers for live sites.
 - **No secrets in the repo.** Ever.
 
-For the architecture in depth, see [`docs/SPEC.md`](docs/SPEC.md).
+For the architecture in depth, see [`docs/SPEC.md`](docs/SPEC.md); domain terms are defined in [`docs/GLOSSARY.md`](docs/GLOSSARY.md), and [`AGENTS.md`](AGENTS.md) is the short orientation for coding agents.
