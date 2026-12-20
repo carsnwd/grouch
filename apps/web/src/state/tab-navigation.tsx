@@ -5,9 +5,7 @@ import {
   useMemo,
   useState,
 } from "react";
-
-type TabId =
-  "dash" | "pred" | "whatif" | "bodies" | "films" | "fest" | "method";
+import type { TabId } from "../tabs";
 
 const TabNavigationContext = createContext<{
   tab: TabId;
