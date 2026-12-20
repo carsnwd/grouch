@@ -1,3 +1,16 @@
+.prediction-odds {
+  min-width: 80px;
+}
+
+.prediction-locks > span[title] {
+  display: inline-block;
+  cursor: not-allowed;
+}
+
+.prediction-locks .bp6-button:disabled {
+  pointer-events: none;
+}
+
 .prediction-target-select {
   display: none;
 }
@@ -10,5 +23,22 @@
   .prediction-target-select {
     display: block;
     flex-basis: 100%;
+  }
+
+  .prediction-odds {
+    min-width: 72px;
+  }
+
+  .prediction-odds .minibar-wrap {
+    gap: 4px;
+  }
+
+  .prediction-odds .minibar-wrap .minibar {
+    min-width: 34px;
+  }
+
+  .prediction-locks .bp6-button {
+    min-width: 32px;
+    min-height: 32px;
   }
 }

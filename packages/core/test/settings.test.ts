@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createServices,
   type EventId,
@@ -6,6 +6,7 @@ import {
   LEGACY_EVENT_IDS,
   legacyBodyId,
   type Result,
+  ScenarioService,
   type Settings,
   toEventId,
 } from "../src";
@@ -238,6 +239,35 @@ describe("ScenarioService", () => {
     expect(scenario.getSnapshot()).toEqual([nomB, nomA2, winB]);
     // The prior snapshot is unchanged.
     expect(withWin).toEqual([nomB, nomA2, winA]);
+  });
+
+  it("removes only rows matching the event, category, type and contender", () => {
+    const { results } = compose(fakeStore().store);
+    const row = results.parse({
+      event: OSCAR_WINS,
+      cat: "dir",
+      type: "win",
+      film: "odyssey",
+      person: "Christopher Nolan",
+    });
+    const others: Result[] = [
+      { ...row, event: PGA_WINS },
+      { ...row, cat: results.parse({ ...row, cat: "pic" }).cat },
+      { ...row, type: "nom" },
+      { ...row, film: results.parse({ ...row, film: "ycse" }).film },
+      { ...row, person: "Other contender" },
+    ];
+    const save = vi.fn();
+    const listener = vi.fn();
+    const scenario = new ScenarioService(results, [row, ...others], save);
+    scenario.subscribe(listener);
+    scenario.removeByMatch({ ...row, note: "ignored" });
+    const snapshot = scenario.getSnapshot();
+    expect(snapshot).toEqual(others);
+    scenario.removeByMatch(row);
+    expect(scenario.getSnapshot()).toBe(snapshot);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 });
 

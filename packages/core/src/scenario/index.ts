@@ -32,6 +32,22 @@ export class ScenarioService extends Store<readonly Result[]> {
       this.setState(snapshot.filter((_, i) => i !== index));
   };
 
+  /** Remove scenario rows with the same event, category, type and contender. */
+  removeByMatch = (row: Result): void => {
+    const snapshot = this.getSnapshot();
+    const key = this.results.keyOf(row.film, row.person);
+    const next = snapshot.filter(
+      (x) =>
+        !(
+          x.event === row.event &&
+          x.cat === row.cat &&
+          x.type === row.type &&
+          this.results.keyOf(x.film, x.person) === key
+        ),
+    );
+    if (next.length !== snapshot.length) this.setState(next);
+  };
+
   clear = (): void => {
     if (this.getSnapshot().length) this.setState([]);
   };

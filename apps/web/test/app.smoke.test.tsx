@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 
 import { createServices, type KeyValueStore } from "@grouch/core";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import seasonData from "virtual:season-data";
 import { afterEach, expect, it } from "vitest";
 import App from "../src/App";
@@ -37,6 +43,18 @@ function openTab(name: string) {
   expect(tab.getAttribute("aria-selected")).toBe("true");
 }
 
+function firstContender() {
+  const [, row] = screen.getAllByRole("row");
+  if (!row) throw new Error("No contenders to lock");
+  const name = within(row).getAllByRole("cell")[0].textContent ?? "";
+  return () =>
+    within(
+      screen.getByRole("row", {
+        name: new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+      }),
+    );
+}
+
 it("renders all seven tabs with real season data", () => {
   startApp()();
   expect(screen.getAllByRole("tab")).toHaveLength(7);
@@ -64,9 +82,66 @@ it("renders all seven tabs with real season data", () => {
   expect(screen.getByText(/independent fan project/)).toBeTruthy();
 });
 
+it("toggles nominee and winner locks from the Predictions table", () => {
+  startApp()();
+  openTab("Predictions");
+
+  const row = firstContender();
+  const cells = () => row().getAllByRole("cell");
+  const baseline = cells().map((c) => c.textContent);
+  const nomCell = () => cells()[1];
+  const winCell = () => cells()[2];
+  const nomButton = () =>
+    row().getByRole("button", { name: "Lock as nominee" });
+  const winButton = () => row().getByRole("button", { name: "Lock as winner" });
+
+  fireEvent.click(nomButton());
+  expect(nomButton().getAttribute("aria-pressed")).toBe("true");
+  expect(nomCell().textContent).toBe("100%");
+
+  fireEvent.click(nomButton());
+  expect(nomButton().getAttribute("aria-pressed")).toBe("false");
+  expect(cells().map((c) => c.textContent)).toEqual(baseline);
+
+  fireEvent.click(winButton());
+  expect(winButton().getAttribute("aria-pressed")).toBe("true");
+  expect(nomButton().getAttribute("aria-pressed")).toBe("true");
+  expect((nomButton() as HTMLButtonElement).disabled).toBe(true);
+  expect(nomButton().getAttribute("aria-description")).toBe(
+    "Nominated via win lock",
+  );
+  expect(nomButton().parentElement?.getAttribute("title")).toBe(
+    "Nominated via win lock",
+  );
+  expect(nomCell().textContent).toBe("100%");
+  expect(winCell().textContent).toBe("100%");
+
+  fireEvent.click(winButton());
+  expect(winButton().getAttribute("aria-pressed")).toBe("false");
+  expect(nomButton().getAttribute("aria-pressed")).toBe("false");
+  expect((nomButton() as HTMLButtonElement).disabled).toBe(false);
+  expect(cells().map((c) => c.textContent)).toEqual(baseline);
+
+  fireEvent.click(nomButton());
+  fireEvent.click(winButton());
+  fireEvent.click(winButton());
+  expect(nomButton().getAttribute("aria-pressed")).toBe("true");
+  expect((nomButton() as HTMLButtonElement).disabled).toBe(false);
+  expect(nomCell().textContent).toBe("100%");
+
+  openTab("What-If");
+  expect(screen.getByText("Your scenario (1)")).toBeTruthy();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Remove simulated result" }),
+  );
+  expect(screen.getByText("No simulated results")).toBeTruthy();
+  openTab("Predictions");
+  expect(nomButton().getAttribute("aria-pressed")).toBe("false");
+});
+
 it("shares What-If picks with Predictions and restores them on reload", () => {
   const renderApp = startApp();
-  const app = renderApp();
+  let app = renderApp();
   openTab("What-If");
   fireEvent.change(screen.getByRole("combobox", { name: /^Event/ }), {
     target: { value: "oscar.winners" },
@@ -74,24 +149,28 @@ it("shares What-If picks with Predictions and restores them on reload", () => {
   fireEvent.click(screen.getByRole("button", { name: "Add win" }));
   expect(screen.getByText("1 simulated")).toBeTruthy();
   openTab("Predictions");
-  expect(screen.getByText("locked win")).toBeTruthy();
+  const lockedWinner = () => {
+    const locked = screen
+      .getAllByRole("button", { name: "Lock as winner" })
+      .filter((b) => b.getAttribute("aria-pressed") === "true");
+    if (locked.length !== 1) throw new Error("Expected one locked winner");
+    return locked[0];
+  };
+  lockedWinner();
+  app.unmount();
+  app = renderApp();
+  openTab("Predictions");
+  fireEvent.click(lockedWinner());
+  openTab("What-If");
+  expect(screen.getByText("No simulated results")).toBeTruthy();
   app.unmount();
   renderApp();
   openTab("Predictions");
-  expect(screen.getByText("locked win")).toBeTruthy();
+  expect(
+    screen
+      .getAllByRole("button", { name: "Lock as winner" })
+      .some((b) => b.getAttribute("aria-pressed") === "true"),
+  ).toBe(false);
   openTab("What-If");
-  fireEvent.click(
-    screen.getByRole("button", { name: "Remove simulated result" }),
-  );
-  expect(screen.getByText("No simulated results")).toBeTruthy();
-  openTab("Predictions");
-  expect(screen.queryByText("locked win")).toBeNull();
-  const [firstLock] = screen.getAllByTitle("Lock as winner");
-  if (!firstLock) throw new Error("No contenders to lock");
-  fireEvent.click(firstLock);
-  expect(screen.getByText("locked win")).toBeTruthy();
-  openTab("What-If");
-  expect(screen.getByText("Your scenario (1)")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Clear" }));
   expect(screen.getByText("No simulated results")).toBeTruthy();
 });
