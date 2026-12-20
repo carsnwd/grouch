@@ -49,6 +49,25 @@ body,
 .brand-sub {
   font-size: 12px;
 }
+.mobile-nav-panel {
+  background: var(--g-panel);
+  border: 1px solid var(--g-line);
+  border-radius: 8px;
+}
+.bp6-dark .mobile-nav-panel .bp6-button {
+  color: var(--g-ink);
+}
+.bp6-dark .mobile-nav-panel .bp6-button[aria-current="page"] {
+  background: rgba(227, 181, 58, 0.09);
+  color: var(--g-gold);
+}
+.bp6-dark .mobile-nav-panel .bp6-button[aria-current="page"] .bp6-icon {
+  color: var(--g-gold);
+}
+.mobile-nav .bp6-button:focus-visible {
+  outline: 2px solid var(--g-gold);
+  outline-offset: -2px;
+}
 .wordmark {
   font-family: "Outfit", sans-serif;
   font-weight: 800;

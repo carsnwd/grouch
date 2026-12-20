@@ -1,5 +1,6 @@
 import { Intent, Navbar, Tag } from "@blueprintjs/core";
 import { useScenario } from "./di/use-scenario";
+import { MobileNavigation } from "./MobileNavigation";
 import { GrouchWordmark } from "./shared/brand";
 import { fmtDate } from "./shared/format";
 import { useTabNavigation } from "./state/tab-navigation";
@@ -34,6 +35,7 @@ export function AppNavbar() {
             {count} simulated
           </Tag>
         )}
+        <MobileNavigation />
       </Navbar.Group>
     </Navbar>
   );

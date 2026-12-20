@@ -13,6 +13,25 @@ body {
   top: 0;
   z-index: 10;
 }
+.mobile-nav {
+  display: none;
+}
+.mobile-nav .mobile-nav-toggle {
+  min-width: 44px;
+  min-height: 44px;
+}
+.mobile-nav-panel {
+  position: absolute;
+  top: 100%;
+  right: 12px;
+  width: min(224px, calc(100% - 24px));
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  padding: 4px;
+}
+.mobile-nav-panel .bp6-button {
+  min-height: 44px;
+}
 .tabbar {
   padding: 0 12px;
   border-bottom: 1px solid #383e47;
@@ -191,6 +210,13 @@ footer {
   min-width: 120px;
 }
 @media (max-width: 860px) {
+  .tabbar {
+    display: none;
+  }
+  .mobile-nav {
+    display: block;
+    margin-left: 8px;
+  }
   .grid2 {
     grid-template-columns: 1fr;
   }
