@@ -1,7 +1,6 @@
-export { prototypeCatalogData } from "./prototype";
 import {
-  baseCategoryIdSchema,
-  categoryIdSchema,
+  legacyBaseCategoryId,
+  legacyCategoryId,
   splitCategorySuffix,
 } from "../data";
 import type { BodyId, CategoryId, FilmId } from "../data";
@@ -16,17 +15,17 @@ export type {
   Tier,
 } from "./types";
 
-const SCR = baseCategoryIdSchema.parse("scr");
-const OSCR = baseCategoryIdSchema.parse("oscr");
-const ASCR = baseCategoryIdSchema.parse("ascr");
+const SCR = legacyBaseCategoryId("scr");
+const OSCR = legacyBaseCategoryId("oscr");
+const ASCR = legacyBaseCategoryId("ascr");
 
 const BASE_CATEGORY_MAP = new Map<CategoryId, CategoryId>([
-  [categoryIdSchema.parse("pic_d"), baseCategoryIdSchema.parse("pic")],
-  [categoryIdSchema.parse("pic_mc"), baseCategoryIdSchema.parse("pic")],
-  [categoryIdSchema.parse("act_d"), baseCategoryIdSchema.parse("act")],
-  [categoryIdSchema.parse("act_mc"), baseCategoryIdSchema.parse("act")],
-  [categoryIdSchema.parse("actr_d"), baseCategoryIdSchema.parse("actr")],
-  [categoryIdSchema.parse("actr_mc"), baseCategoryIdSchema.parse("actr")],
+  [legacyCategoryId("pic_d"), legacyBaseCategoryId("pic")],
+  [legacyCategoryId("pic_mc"), legacyBaseCategoryId("pic")],
+  [legacyCategoryId("act_d"), legacyBaseCategoryId("act")],
+  [legacyCategoryId("act_mc"), legacyBaseCategoryId("act")],
+  [legacyCategoryId("actr_d"), legacyBaseCategoryId("actr")],
+  [legacyCategoryId("actr_mc"), legacyBaseCategoryId("actr")],
 ]);
 
 export class CatalogService {

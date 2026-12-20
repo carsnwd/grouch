@@ -1,6 +1,6 @@
 import type { Body, CatalogService } from "../catalog";
 import type { Cat, FilmId } from "../data";
-import { baseCategoryIdSchema, bodyIdSchema } from "../data";
+import { legacyBaseCategoryId, legacyBodyId } from "../data";
 import type { Result, ResultsService, RType } from "../results";
 import type { Target, TargetCat, TargetId } from "./targets";
 
@@ -24,9 +24,9 @@ export type ModelDeps = {
   resultsService: ResultsService;
 };
 
-const OSCARS_SL = bodyIdSchema.parse("oscars_sl");
-const INTL = baseCategoryIdSchema.parse("intl");
-const DOC = baseCategoryIdSchema.parse("doc");
+const OSCARS_SL = legacyBodyId("oscars_sl");
+const INTL = legacyBaseCategoryId("intl");
+const DOC = legacyBaseCategoryId("doc");
 
 function boost(
   deps: ModelDeps,

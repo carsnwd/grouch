@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { nominationCurve } from "../src/prediction/model";
-import { createServices, prototypeCatalogData } from "../src";
-import { filmIdSchema, resultSchema } from "../src/data";
+import { createServices } from "../src";
+import { filmIdSchema, resultSchema } from "../src/data/schema";
+import { seasonData } from "./season-fixture";
 import type { Result, TargetCat } from "../src";
 import {
   catalog,
@@ -182,12 +183,12 @@ describe("PredictionService memoization", () => {
 describe("filmTotals film-id safety", () => {
   it("handles film ids that collide with object prototype keys", () => {
     const film = {
-      ...prototypeCatalogData.films[0],
+      ...seasonData.films[0],
       id: filmIdSchema.parse("constructor"),
     };
-    const body = prototypeCatalogData.bodies[0];
+    const body = seasonData.bodies[0];
     const svc = createServices({
-      data: { ...prototypeCatalogData, films: [film] },
+      data: { ...seasonData, films: [film] },
       clock: { today: () => "2026-12-19" },
     }).prediction;
     const totals = svc.filmTotals(

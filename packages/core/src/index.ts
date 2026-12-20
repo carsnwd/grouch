@@ -1,4 +1,4 @@
-export { CalendarService, prototypeCalendarExtras } from "./calendar";
+export { CalendarService } from "./calendar";
 export type { Clock } from "./calendar";
 export { CatalogService } from "./catalog";
 export type {
@@ -10,7 +10,14 @@ export type {
   Status,
   Tier,
 } from "./catalog";
-export type { BodyId, Cat, CategoryId, EventId, FilmId } from "./data";
+export type {
+  BodyId,
+  Cat,
+  CategoryId,
+  EventId,
+  FilmId,
+  SeasonData,
+} from "./data";
 export { PredictionService } from "./prediction";
 export type {
   FilmTotal,
@@ -22,8 +29,7 @@ export type {
 } from "./prediction";
 export { ResultsService } from "./results";
 export type { Result, RType } from "./results";
-// Prototype fixtures; web's composition root uses them until the YAML pipeline lands.
-export { prototypeCatalogData } from "./catalog";
-export { prototypeResults } from "./results";
+// Legacy TypeScript result rows until non-shortlist results migrate to YAML.
+export { buildPrototypeResults } from "./results";
 export { createServices } from "./services";
 export type { ServiceDeps, Services } from "./services";

@@ -1,0 +1,33 @@
+- id: pic
+  label: Picture
+  person: false
+- id: dir
+  label: Director
+  person: true
+- id: act
+  label: Actor
+  person: true
+- id: actr
+  label: Actress
+  person: true
+- id: sact
+  label: Supporting Actor
+  person: true
+- id: sactr
+  label: Supporting Actress
+  person: true
+- id: oscr
+  label: Original Screenplay
+  person: false
+- id: ascr
+  label: Adapted Screenplay
+  person: false
+- id: intl
+  label: International Feature
+  person: false
+- id: anim
+  label: Animated Feature
+  person: false
+- id: doc
+  label: Documentary Feature
+  person: false

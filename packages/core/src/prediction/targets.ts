@@ -1,9 +1,9 @@
 import type { Category } from "../catalog";
 import {
-  baseCategoryIdSchema,
-  bodyIdSchema,
   type Cat,
-  categoryIdSchema,
+  legacyBaseCategoryId,
+  legacyBodyId,
+  legacyCategoryId,
 } from "../data";
 import type { BodyId, CategoryId } from "../data";
 
@@ -43,23 +43,21 @@ interface RawTarget {
 }
 
 const tc = (raw: RawCat): TargetCat => ({
-  id: categoryIdSchema.parse(raw.id),
+  id: legacyCategoryId(raw.id),
   label: raw.label,
-  base: baseCategoryIdSchema.parse(raw.base),
+  base: legacyBaseCategoryId(raw.base),
   slots: raw.slots,
   ...(raw.fixedFrom !== undefined
-    ? { fixedFrom: bodyIdSchema.parse(raw.fixedFrom) }
+    ? { fixedFrom: legacyBodyId(raw.fixedFrom) }
     : {}),
 });
 const target = (raw: RawTarget): Target => ({
   id: raw.id,
   name: raw.name,
   date: raw.date,
-  ...(raw.nomBody !== undefined
-    ? { nomBody: bodyIdSchema.parse(raw.nomBody) }
-    : {}),
-  winBody: bodyIdSchema.parse(raw.winBody),
-  own: raw.own.map((id) => bodyIdSchema.parse(id)),
+  ...(raw.nomBody !== undefined ? { nomBody: legacyBodyId(raw.nomBody) } : {}),
+  winBody: legacyBodyId(raw.winBody),
+  own: raw.own.map((id) => legacyBodyId(id)),
   cats: raw.cats,
 });
 

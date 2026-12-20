@@ -17,11 +17,12 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Validate season data
+        run: pnpm validate
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm test
-      - run: pnpm validate
       - run: pnpm build
         env:
           BASE_PATH: /grouch/

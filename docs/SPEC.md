@@ -279,6 +279,8 @@ The model constants (`TYPE_VALUE`, boost multipliers, cross-lift percentages, cu
 
 Moving targets into `targets.yaml` is optional. If it complicates the snapshot work, keep `TARGETS` in `prediction/targets.ts` and note it.
 
+**Current slice.** Only the six simple files have moved: `films.yaml`, `bodies.yaml`, `categories.yaml`, `shortlists.yaml`, `festivals.yaml`, `calendar.yaml`. Bodies still carry their pseudo-body fields (`tier`, `weight`, `date`, `status`); the Body+event remodel (§3.3) hasn't landed. `targets.yaml` and `results/<bodyId>.yaml` are still TypeScript (`prediction/targets.ts`, `results/prototype.ts` via `buildPrototypeResults`). `pnpm validate` (`packages/core/scripts/validate.ts`) is the canonical check for editors; `apps/web/season-data-plugin.ts` parses the same files at build/dev time and full-reloads on YAML edits (see the plugin docs links in that file). Two legacy exceptions are intentional: bodies may list the `cast` category that the prediction catalog omits, and the `nyff` recap row has no award body.
+
 ### 5.2 Schema and validation
 
 - Zod schemas in `core/src/data/schema.ts` parse each file and brand IDs.
