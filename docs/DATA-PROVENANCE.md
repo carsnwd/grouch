@@ -1,18 +1,18 @@
 # Data provenance
 
-Where the season data in [`data/`](../data/) came from and what it's known to miss. The entries below were researched by hand on **Dec 19, 2026** during the prototype phase and ported into YAML without a completeness audit — treat coverage as best-effort, not verified complete.
+Where the season data in [`data/`](../data/) came from and what it's known to miss. Most entries below were researched by hand on **Dec 19, 2026** during the prototype phase and ported into YAML without a completeness audit; later additions come from the event coverage cited in their PRs. Treat coverage as best-effort, not verified complete.
 
 ## Sources
 
 Manually entered from news coverage:
 
 - **Festivals:** Sundance, Berlin, Cannes, Venice, TIFF
-- **Critics and honors:** Gotham winners, NYFCC, NBR (including top lists), Spirit nominations, AFI Top 10, Critics Choice nominations, LAFCA (winners and runners-up), WAFCA, BIFA (partial), Golden Globe nominations, Chicago, London Critics' Circle nominations
+- **Critics and honors:** Gotham winners, NYFCC, NBR (including top lists), Spirit nominations, AFI Top 10, Critics Choice nominations, LAFCA (winners and runners-up), WAFCA, BIFA (partial), Golden Globe nominations, Chicago, London Critics' Circle nominations, Philadelphia Film Critics Circle (winners and runners-up)
 - **Oscar shortlists:** International and Documentary only (Dec 15), in [`data/shortlists.yaml`](../data/shortlists.yaml)
 
 ### Regional critics
 
-Regional-critic results come from the AwardsWatch "Who's Won What 2026/2027" tally, which lists only contenders with **two or more wins** — one-off wins are missing from the dataset. The 16 groups:
+Most regional-critic results come from the AwardsWatch "Who's Won What 2026/2027" tally, which lists only contenders with **two or more wins** — one-off wins are missing from the dataset. The 16 tally groups:
 
 African American Film Critics Association, Atlanta Film Critics Circle, Austin Film Critics Association, Boston Society of Film Critics, Dallas-Fort Worth Film Critics, Florida Film Critics Circle, Kansas City Film Critics Circle, Las Vegas Film Critics Society, Michigan Movie Critics Guild, New York Film Critics Online, Phoenix Critics Circle, San Diego Film Critics Society, San Francisco Bay Area Film Critics, Seattle Film Critics Society, Southeastern Film Critics Association, Toronto Film Critics Association.
 
