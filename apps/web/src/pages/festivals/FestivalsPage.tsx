@@ -1,11 +1,11 @@
 import { Card, H4, H5, HTMLTable, Icon, Intent, Tag } from "@blueprintjs/core";
 import { CatalogService, toEventId } from "@grouch/core";
-import { OSCARS_SL } from "../../data";
+import { OSCARS_SL } from "../../shared/award-events";
 import { useService } from "../../di/ServicesProvider";
-import { useAppState } from "../../state/app-state";
+import { useEffectiveResults } from "../../di/use-scenario";
 
 export function FestivalsPage() {
-  const { results } = useAppState();
+  const results = useEffectiveResults();
   const catalog = useService(CatalogService);
   return (
     <div className="page fest-grid">
