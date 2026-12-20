@@ -1,4 +1,4 @@
-import { buildPrototypeResults, createServices } from "../src";
+import { createServices } from "../src";
 import { resultSchema } from "../src/data/schema";
 import { seasonData } from "./season-fixture";
 import type { FilmTotal, Prediction, Result, Settings, TargetId } from "../src";
@@ -10,7 +10,6 @@ export function round9(n: number): number {
 
 const services = createServices({
   data: seasonData,
-  results: buildPrototypeResults(seasonData.shortlistResults),
   clock: { today: () => "2026-12-19" },
 });
 export const { catalog, results, prediction } = services;

@@ -3,6 +3,7 @@ import { z } from "zod";
 export const filmIdSchema = z.string().min(1).brand<"FilmId">();
 export const bodyIdSchema = z.string().min(1).brand<"BodyId">();
 export const eventIdSchema = z.string().min(1).brand<"EventId">();
+export const festivalIdSchema = z.string().min(1).brand<"FestivalId">();
 const baseCategorySchema = z.enum([
   "pic",
   "dir",
@@ -27,6 +28,15 @@ export const resultSchema = z.object({
   film: filmIdSchema,
   person: z.string().optional(),
   note: z.string().optional(),
+});
+
+export const seasonResultSchema = z.strictObject(
+  resultSchema.pick({ type: true, film: true, person: true, note: true }).shape,
+);
+
+export const resultFileSchema = z.strictObject({
+  nominations: z.record(categoryIdSchema, z.unknown()).optional(),
+  winners: z.record(categoryIdSchema, z.unknown()).optional(),
 });
 
 const text = z.string().min(1);
@@ -55,22 +65,24 @@ export const bodySchema = z.strictObject({
   status: z.enum(["announced", "noms", "upcoming"]),
   kind: z.enum(["critics", "industry", "festival", "target", "honors"]),
   uk: z.boolean().optional(),
-  cats: z.array(baseCategoryIdSchema).optional(),
+  cats: z.array(categoryIdSchema).min(1),
   note: z.string().optional(),
 });
 
 export const categorySchema = z.strictObject({
-  id: baseCategoryIdSchema,
+  id: categoryIdSchema,
   label: text,
   person: z.boolean(),
+  base: baseCategoryIdSchema.optional(),
 });
 
 export const festivalSchema = z.strictObject({
-  id: bodyIdSchema,
+  id: festivalIdSchema,
   name: text,
   when: text,
   top: text,
   topFilm: z.union([z.literal(""), filmIdSchema]),
+  body: bodyIdSchema.optional(),
   blurb: text,
 });
 

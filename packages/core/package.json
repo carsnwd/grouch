@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./season-data": "./src/data/season-data.ts"
+    "./season-data": "./src/data/season-data.ts",
+    "./read-season-files": "./scripts/read-season-files.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json && tsc -p scripts/tsconfig.json",

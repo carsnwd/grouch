@@ -5,12 +5,16 @@ import type { Result } from "../results";
 import type { BodyId, FilmId } from "./index";
 import {
   baseCategoryIdSchema,
+  bodyIdSchema,
   bodySchema,
   calendarSchema,
+  categoryIdSchema,
   categorySchema,
   festivalSchema,
   filmIdSchema,
   filmSchema,
+  resultFileSchema,
+  seasonResultSchema,
   shortlistBodySchema,
   tiersSchema,
 } from "./schema.ts";
@@ -25,8 +29,32 @@ export const seasonFiles = [
   "calendar.yaml",
 ] as const;
 
-export type SeasonFile = (typeof seasonFiles)[number];
+export type ResultFile = `results/${string}.yaml`;
+export type SeasonFile = (typeof seasonFiles)[number] | ResultFile;
 export type SeasonFiles = Partial<Record<SeasonFile, string | Error>>;
+
+export function isResultFile(name: string): name is ResultFile {
+  return /^results\/[^/]+\.yaml$/.test(name);
+}
+
+/** Levenshtein edit distance over NFC code points (standard two-row DP). */
+const editDistance = (a: string, b: string): number => {
+  const from = Array.from(a.normalize("NFC"));
+  const to = Array.from(b.normalize("NFC"));
+  let prev = Array.from({ length: to.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= from.length; i++) {
+    const curr = [i];
+    for (let j = 1; j <= to.length; j++) {
+      curr[j] = Math.min(
+        prev[j] + 1,
+        curr[j - 1] + 1,
+        prev[j - 1] + (from[i - 1] === to[j - 1] ? 0 : 1),
+      );
+    }
+    prev = curr;
+  }
+  return prev[to.length];
+};
 
 type Path = readonly (string | number | symbol)[];
 
@@ -41,7 +69,10 @@ interface Entry<T> {
   readonly value: T;
 }
 
-export function parseSeasonData(files: SeasonFiles): SeasonData {
+export function parseSeasonData(
+  files: SeasonFiles,
+  warn: (message: string) => void = () => {},
+): SeasonData {
   const problems: string[] = [];
 
   const formatPath = (path: Path): string => {
@@ -243,22 +274,28 @@ export function parseSeasonData(files: SeasonFiles): SeasonData {
   );
   indexIds("festivals.yaml", [], "festival", festivalEntries);
 
+  if (categoriesValue !== undefined) {
+    for (const { index, value: category } of categoryEntries) {
+      if (category.base !== undefined && !categoryIds.has(category.base)) {
+        add(
+          "categories.yaml",
+          [index, "base"],
+          `Unknown category ID "${category.base}"`,
+        );
+      }
+    }
+  }
+
   for (const { index, value: body } of bodyEntries) {
     const seen = new Set<string>();
-    body.cats?.forEach((cat, j) => {
+    body.cats.forEach((cat, j) => {
       const path: Path = ["bodies", index, "cats", j];
       if (seen.has(cat)) {
         add("bodies.yaml", path, `Duplicate category "${cat}"`);
         return;
       }
       seen.add(cat);
-      // "cast" is the legacy SAG ensemble category: known to Cat but
-      // intentionally omitted from the prediction catalog.
-      if (
-        categoriesValue !== undefined &&
-        cat !== "cast" &&
-        !categoryIds.has(cat)
-      ) {
+      if (categoriesValue !== undefined && !categoryIds.has(cat)) {
         add("bodies.yaml", path, `Unknown category "${cat}"`);
       }
     });
@@ -297,28 +334,150 @@ export function parseSeasonData(files: SeasonFiles): SeasonData {
   }
 
   for (const { index, value: festival } of festivalEntries) {
-    // nyff is a noncompetitive showcase recap; it has no award body and no
-    // juried top prize, so the empty topFilm sentinel needs no body.
-    const exempt = festival.id === "nyff" && festival.topFilm === "";
-    if (!exempt && bodiesValue !== undefined && !bodyIds.has(festival.id)) {
-      add("festivals.yaml", [index, "id"], `Unknown body ID "${festival.id}"`);
-    }
     if (
-      festival.topFilm !== "" &&
-      filmsValue !== undefined &&
-      !filmIds.has(festival.topFilm)
+      festival.body !== undefined &&
+      bodiesValue !== undefined &&
+      !bodyIds.has(festival.body)
     ) {
       add(
         "festivals.yaml",
-        [index, "topFilm"],
-        `Unknown film ID "${festival.topFilm}"`,
+        [index, "body"],
+        `Unknown body ID "${festival.body}"`,
       );
+    }
+    if (festival.topFilm !== "") {
+      // A juried top prize implies the festival hands out awards through an
+      // award body; noncompetitive recaps (e.g. nyff) leave both empty.
+      if (festival.body === undefined) {
+        add(
+          "festivals.yaml",
+          [index, "topFilm"],
+          `Top film "${festival.topFilm}" requires a body`,
+        );
+      }
+      if (filmsValue !== undefined && !filmIds.has(festival.topFilm)) {
+        add(
+          "festivals.yaml",
+          [index, "topFilm"],
+          `Unknown film ID "${festival.topFilm}"`,
+        );
+      }
+    }
+  }
+
+  // Result files: results/<bodyId>.yaml maps to the current pseudo-body id
+  // and groups entries under nominations:/winners:, then category.
+  const bodyById = new Map(bodyEntries.map(({ value }) => [value.id, value]));
+  const resultsByBody = new Map<BodyId, Result[]>();
+  const resultIdentities = new Set<string>();
+  if (shortlistBody !== undefined) {
+    for (const { value: film } of intlEntries) {
+      resultIdentities.add(
+        JSON.stringify([shortlistBody, "intl", "list", film, ""]),
+      );
+    }
+    for (const { value: film } of docEntries) {
+      resultIdentities.add(
+        JSON.stringify([shortlistBody, "doc", "list", film, ""]),
+      );
+    }
+  }
+  const spellings = new Map<FilmId, string[]>();
+  const warnings: string[] = [];
+
+  for (const file of Object.keys(files).filter(isResultFile).sort()) {
+    const stem = file.slice("results/".length, -".yaml".length);
+    const bodyId = check(file, [], stem, bodyIdSchema);
+    if (bodyId === undefined) continue;
+    const body = bodyById.get(bodyId);
+    if (bodiesValue !== undefined && body === undefined) {
+      add(file, [], `Unknown body ID "${stem}"`);
+    }
+    const value = load(file);
+    if (value === undefined) continue;
+    const parsed = check(file, [], value, resultFileSchema);
+    if (parsed === undefined) continue;
+    for (const section of ["nominations", "winners"] as const) {
+      const record = parsed[section];
+      if (record === undefined) continue;
+      for (const [rawCat, list] of Object.entries(record)) {
+        const path: Path = [section, rawCat];
+        if (categoriesValue !== undefined && !categoryIds.has(rawCat)) {
+          add(file, path, `Unknown category "${rawCat}"`);
+        } else if (
+          body !== undefined &&
+          !(body.cats as readonly string[]).includes(rawCat)
+        ) {
+          add(
+            file,
+            path,
+            `Category "${rawCat}" is not listed in body "${bodyId}" cats`,
+          );
+        }
+        const cat = categoryIdSchema.parse(rawCat);
+        for (const { index, value: entry } of entries(
+          file,
+          path,
+          list,
+          seasonResultSchema,
+        )) {
+          const rowPath: Path = [...path, index];
+          if (filmsValue !== undefined && !filmIds.has(entry.film)) {
+            add(file, [...rowPath, "film"], `Unknown film ID "${entry.film}"`);
+          }
+          const identity = JSON.stringify([
+            bodyId,
+            cat,
+            entry.type,
+            entry.film,
+            entry.person ?? "",
+          ]);
+          if (resultIdentities.has(identity)) {
+            add(file, rowPath, `Duplicate result ${identity}`);
+          } else {
+            resultIdentities.add(identity);
+          }
+          if (entry.person !== undefined && entry.person !== "") {
+            const prior = spellings.get(entry.film) ?? [];
+            if (!prior.includes(entry.person)) {
+              for (const other of prior) {
+                const distance = editDistance(entry.person, other);
+                if (distance >= 1 && distance <= 2) {
+                  warnings.push(
+                    `${file}: ${formatPath([
+                      ...rowPath,
+                      "person",
+                    ])}: Possible misspelling for film "${entry.film}": "${other}" vs "${entry.person}"`,
+                  );
+                }
+              }
+              prior.push(entry.person);
+              spellings.set(entry.film, prior);
+            }
+          }
+          const row: Result = {
+            body: bodyId,
+            cat,
+            type: entry.type,
+            film: entry.film,
+            ...(entry.person !== undefined ? { person: entry.person } : {}),
+            ...(entry.note !== undefined ? { note: entry.note } : {}),
+          };
+          let rows = resultsByBody.get(bodyId);
+          if (rows === undefined) {
+            rows = [];
+            resultsByBody.set(bodyId, rows);
+          }
+          rows.push(row);
+        }
+      }
     }
   }
 
   if (problems.length > 0) {
     throw new Error(`Invalid season data:\n${problems.join("\n")}`);
   }
+  for (const message of warnings) warn(message);
   if (!tiers || !shortlistBody) {
     // Unreachable: every failed check appends to problems.
     throw new Error("Season data validation did not complete");
@@ -343,6 +502,17 @@ export function parseSeasonData(files: SeasonFiles): SeasonData {
     })),
   ];
 
+  // Results follow the data files: bodies in catalog order, each body's
+  // rows in file order grouped by section and category, with the derived
+  // shortlist rows spliced in at the oscars_sl catalog position.
+  const results: Result[] = [];
+  for (const { value: body } of bodyEntries) {
+    if (body.id === shortlistBody) {
+      results.push(...shortlistResults);
+    }
+    results.push(...(resultsByBody.get(body.id) ?? []));
+  }
+
   return {
     films: filmEntries.map((entry) => entry.value),
     bodies: bodyEntries.map((entry) => entry.value),
@@ -351,5 +521,6 @@ export function parseSeasonData(files: SeasonFiles): SeasonData {
     festivals: festivalEntries.map((entry) => entry.value),
     calendarExtras: calendarEntries.map((entry) => entry.value),
     shortlistResults,
+    results,
   };
 }

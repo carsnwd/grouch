@@ -43,7 +43,7 @@ export class PredictionService {
     private readonly catalog: CatalogService,
     results: ResultsService,
   ) {
-    this.targets = buildTargets(catalog.categories);
+    this.targets = buildTargets(catalog.bodies, catalog.categories);
     this.targetIndex = new Map(this.targets.map((t) => [t.id, t]));
     this.deps = { catalog, resultsService: results };
   }

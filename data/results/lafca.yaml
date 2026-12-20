@@ -1,0 +1,30 @@
+winners:
+  pic:
+    - { type: win, film: possible }
+    - { type: runner, film: ycse }
+  dir:
+    - { type: win, film: sudden, person: Ryusuke Hamaguchi }
+    - { type: runner, film: possible, person: Lee Chang-dong }
+  actr:
+    - { type: win, film: possible, person: Jeon Do-yeon }
+    - { type: runner, film: sudden, person: Virginie Efira }
+    - { type: runner, film: debut, person: Julianne Moore }
+  act:
+    - { type: win, film: elsinore, person: Andrew Scott }
+  sactr:
+    - { type: win, film: sudden, person: Tao Okamoto }
+    - { type: win, film: mouse, person: Sophie Okonedo }
+    - { type: runner, film: odyssey, person: Samantha Morton }
+    - { type: runner, film: ycse, person: Amanda Seyfried }
+  scr:
+    - { type: win, film: possible }
+    - { type: runner, film: sudden }
+  doc:
+    - { type: win, film: ycse }
+    - { type: runner, film: harlem }
+  anim:
+    - { type: win, film: ironboy }
+    - { type: runner, film: wildwood }
+  intl:
+    - { type: win, film: gradiva }
+    - { type: runner, film: sudden }

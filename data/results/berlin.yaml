@@ -1,0 +1,33 @@
+winners:
+  pic:
+    - { type: win, film: yellow, note: Golden Bear }
+    - { type: runner, film: salvation, note: Silver Bear Grand Jury Prize }
+    - { type: runner, film: queen, note: Silver Bear Jury Prize }
+  actr:
+    - {
+        type: win,
+        film: rose,
+        person: Sandra Hüller,
+        note: "Silver Bear, Leading Performance",
+      }
+  sactr:
+    - {
+        type: win,
+        film: queen,
+        person: Anna Calder-Marshall,
+        note: "Silver Bear, Supporting Performance (shared)",
+      }
+  sact:
+    - {
+        type: win,
+        film: queen,
+        person: Tom Courtenay,
+        note: "Silver Bear, Supporting Performance (shared)",
+      }
+  dir:
+    - {
+        type: win,
+        film: billevans,
+        person: Grant Gee,
+        note: "Silver Bear, Director",
+      }

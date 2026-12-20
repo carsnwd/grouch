@@ -6,6 +6,19 @@ import films from "../../../data/films.yaml?raw";
 import shortlists from "../../../data/shortlists.yaml?raw";
 import { parseSeasonData, type SeasonFiles } from "../src/data/season-data";
 
+const resultFiles = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>("../../../data/results/*.yaml", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }),
+  ).map(([path, content]) => [
+    `results/${path.slice(path.lastIndexOf("/") + 1)}`,
+    content,
+  ]),
+);
+
 export const rawFiles: SeasonFiles = {
   "films.yaml": films,
   "bodies.yaml": bodies,
@@ -13,6 +26,7 @@ export const rawFiles: SeasonFiles = {
   "shortlists.yaml": shortlists,
   "festivals.yaml": festivals,
   "calendar.yaml": calendar,
+  ...resultFiles,
 };
 
 export const seasonData = parseSeasonData(rawFiles);

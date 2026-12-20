@@ -1,4 +1,3 @@
-export { buildPrototypeResults } from "./prototype";
 import type { CatalogService } from "../catalog";
 import { legacyBodyId, parseResult, tryParseResult } from "../data";
 import type { BodyId, CategoryId, FilmId, ParsedResult } from "../data";

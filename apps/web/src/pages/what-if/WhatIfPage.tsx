@@ -48,7 +48,7 @@ export function WhatIfPage() {
       ? gg.cats.map((c) => ({ value: c.id, label: c.label }))
       : ev.startsWith("sag")
         ? sag.cats.map((c) => ({ value: c.id, label: c.label }))
-        : (body.cats ?? []).map((c) => ({
+        : body.cats.map((c) => ({
             value: c,
             label: catalog.categoryLabel(c),
           }));

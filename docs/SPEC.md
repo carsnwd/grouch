@@ -254,7 +254,7 @@ Components never call `localStorage`, `new Date()` for "today", or construct ser
 data/
 ├─ films.yaml
 ├─ bodies.yaml          # bodies with nested events, tiers, weights, dates, status
-├─ categories.yaml      # CATS + labels + person flag, Globe split categories
+├─ categories.yaml      # full award-category registry + labels + person flag + split bases
 ├─ targets.yaml         # Oscars/GG/BAFTA/SAG, their categories, slots, event refs
 ├─ shortlists.yaml      # OSCAR_SHORTLIST (intl, doc)
 ├─ festivals.yaml       # recap blurbs
@@ -279,15 +279,17 @@ The model constants (`TYPE_VALUE`, boost multipliers, cross-lift percentages, cu
 
 Moving targets into `targets.yaml` is optional. If it complicates the snapshot work, keep `TARGETS` in `prediction/targets.ts` and note it.
 
-**Current slice.** Only the six simple files have moved: `films.yaml`, `bodies.yaml`, `categories.yaml`, `shortlists.yaml`, `festivals.yaml`, `calendar.yaml`. Bodies still carry their pseudo-body fields (`tier`, `weight`, `date`, `status`); the Body+event remodel (§3.3) hasn't landed. `targets.yaml` and `results/<bodyId>.yaml` are still TypeScript (`prediction/targets.ts`, `results/prototype.ts` via `buildPrototypeResults`). `pnpm validate` (`packages/core/scripts/validate.ts`) is the canonical check for editors; `apps/web/season-data-plugin.ts` parses the same files at build/dev time and full-reloads on YAML edits (see the plugin docs links in that file). Two legacy exceptions are intentional: bodies may list the `cast` category that the prediction catalog omits, and the `nyff` recap row has no award body.
+**Current slice.** `films.yaml`, `bodies.yaml`, `categories.yaml`, `shortlists.yaml`, `festivals.yaml`, `calendar.yaml` and `results/<bodyId>.yaml` have all moved; the legacy `results/prototype.ts` result rows are gone. Bodies still carry their pseudo-body fields (`tier`, `weight`, `date`, `status`), and a results file name maps to that pseudo-body id; the Body+event remodel (§3.3) hasn't landed, so `nominations:`/`winners:` sections are only a presentational grouping, not events. `targets.yaml` is still TypeScript (`prediction/targets.ts`). `pnpm validate` (`packages/core/scripts/validate.ts`) is the canonical check for editors; `apps/web/season-data-plugin.ts` parses the same files at build/dev time and full-reloads on YAML edits (see the plugin docs links in that file). `categories.yaml` is the complete award-category registry, not just the prediction/base categories: it also defines `cast`, the combined `scr` screenplay award, and the six Globe split categories (each with a `base` pointer to its base category). Every body must list the award category ids it can produce in `cats`; festival recaps name their award `body` explicitly when they have one (the noncompetitive `nyff` row leaves it out).
 
 ### 5.2 Schema and validation
 
 - Zod schemas in `core/src/data/schema.ts` parse each file and brand IDs.
-- `parseSeasonData(files): SeasonData` parses everything, then checks referential integrity. It throws an aggregated error listing every problem with file and path.
-- Integrity checks (errors): unknown film / body / event / category id; result category not in the event's `cats` (when set); duplicate results (same event, cat, type, film, person); event id not matching `${body}.${kind}`; shortlist film not in `films.yaml`.
+- `parseSeasonData(files, warn): SeasonData` parses everything, then checks referential integrity. It throws an aggregated error listing every problem with file and path, and reports non-fatal warnings through the `warn` callback.
+- Integrity checks (errors): unknown film / body / category id (including a category `base` pointing at an unregistered id and a festival `body` missing from `bodies.yaml`); result category not in the body's required `cats`; a nonempty festival `topFilm` without a `body`; duplicate results (same body, cat, type, film, person — across `nominations:`/`winners:` and against the derived shortlist rows); shortlist film not in `films.yaml`.
+- There are no special-case category ids: `cast`, `scr` and the Globe splits `pic_d`/`pic_mc`/`act_d`/`act_mc`/`actr_d`/`actr_mc` are ordinary registry entries. A split category declares `base` (e.g. `pic_d` → `pic`); bodies that award a split list the split id itself in `cats`. The film-dependent `scr`/`oscr`/`ascr` routing stays runtime logic in `CatalogService.baseCategory`.
+- `SeasonData.results` order is deterministic but data-file defined: bodies in catalog order, each body's rows in file order grouped by `nominations:`/`winners:` section then category. `shortlists.yaml` remains canonical for Oscar shortlists; its rows are derived into `results` at the `oscars_sl` catalog position.
 - Warnings (printed, not fatal): person names within edit distance ≤ 2 of each other for the same film (e.g. "Inde Navarrette" vs "Inde Navarete").
-- `pnpm validate` runs `core/scripts/validate.ts`, which reads `data/` from disk and calls `parseSeasonData`. It exits non-zero on errors.
+- `pnpm validate` runs `core/scripts/validate.ts`, which reads `data/` from disk (or an optional fixture directory argument) and calls `parseSeasonData`. It exits non-zero on errors.
 
 ### 5.3 Loading
 
@@ -313,7 +315,7 @@ Captured **before any logic moves**, from the prototype engine as ported in Phas
   - `predict()` for every target × category, sorted by key, under these settings: (a) defaults; (b) `nomValue: 0.5`; (c) `crossBlend: false`; (d) defaults plus a scenario with a nomination lock, a winner lock, and a full slate of locked noms in one category.
   - `filmTotals()` under (a) and (b).
 - Numbers are rounded to 1e-9 to absorb float-order noise.
-- After Phase 4, the comparison maps legacy body ids in `sources` through `LEGACY_EVENT_IDS`. Contender keys, scores, `nomP`, `winP`, `locked`, `fixed` must match exactly (after rounding).
+- After Phase 4, the comparison maps legacy body ids in `sources` through `LEGACY_EVENT_IDS`. Contender keys, scores, `nomP`, `winP`, `locked`, `fixed` must match exactly (after rounding). Each contender's `sources` compare unordered: source order is not semantic.
 - Goldens are never regenerated in this project. A golden diff means a parity bug.
 
 ### 7.2 Invariants (Vitest, `core`)

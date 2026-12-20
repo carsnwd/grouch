@@ -1,5 +1,6 @@
-import type { Category } from "../catalog";
+import type { Body, Category } from "../catalog";
 import {
+  baseCategoryIdSchema,
   type Cat,
   legacyBaseCategoryId,
   legacyBodyId,
@@ -163,23 +164,40 @@ const SAG_CATS: readonly RawCat[] = [
 ];
 
 /** Build the prediction targets (Oscars, Globes, BAFTA, Actor Awards) from the
- *  catalog's categories. Preserves the prototype's order, dates, slot counts,
- *  labels and own-body exclusions. */
+ *  catalog's bodies and categories. Oscar/BAFTA categories are the ones the
+ *  corresponding bodies award; the registry also holds non-prediction
+ *  categories (Globe splits, `scr`, `cast`). Preserves the prototype's order,
+ *  dates, slot counts, labels and own-body exclusions. */
 export function buildTargets(
+  bodies: readonly Body[],
   categories: readonly Category[],
 ): readonly Target[] {
-  const oscarCats: TargetCat[] = categories.map((c) => ({
-    id: c.id,
-    label: c.label,
-    base: c.id,
-    slots: c.id === "pic" ? 10 : 5,
-  }));
-  const baftaCats: TargetCat[] = categories.map((c) => ({
-    id: c.id,
-    label: c.id === "intl" ? "Film Not in the English Language" : c.label,
-    base: c.id,
-    slots: baftaSlots[c.id] ?? 5,
-  }));
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const awardCats = (
+    bodyId: string,
+    label: (c: Category) => string,
+    slots: (c: Category) => number,
+  ): TargetCat[] => {
+    const body = bodies.find((b) => (b.id as string) === bodyId);
+    const out: TargetCat[] = [];
+    for (const id of body?.cats ?? []) {
+      const c = byId.get(id);
+      const base = baseCategoryIdSchema.safeParse(c?.base ?? id);
+      if (c === undefined || !base.success) continue;
+      out.push({ id, label: label(c), base: base.data, slots: slots(c) });
+    }
+    return out;
+  };
+  const oscarCats = awardCats(
+    "oscar_n",
+    (c) => c.label,
+    (c) => (c.id === "pic" ? 10 : 5),
+  );
+  const baftaCats = awardCats(
+    "bafta_n",
+    (c) => (c.id === "intl" ? "Film Not in the English Language" : c.label),
+    (c) => baftaSlots[c.id] ?? 5,
+  );
   return [
     target({
       id: "oscars",

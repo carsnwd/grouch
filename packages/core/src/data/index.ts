@@ -4,20 +4,22 @@ import type {
   bodyIdSchema,
   categoryIdSchema,
   eventIdSchema,
+  festivalIdSchema,
   filmIdSchema,
   resultSchema,
 } from "./schema";
 
+export { baseCategoryIdSchema } from "./schema";
 export type { SeasonData } from "./season-types";
 export type FilmId = z.output<typeof filmIdSchema>;
 export type BodyId = z.output<typeof bodyIdSchema>;
 export type EventId = z.output<typeof eventIdSchema>;
+export type FestivalId = z.output<typeof festivalIdSchema>;
 export type CategoryId = z.output<typeof categoryIdSchema>;
 export type Cat = z.input<typeof baseCategoryIdSchema>;
 export type ParsedResult = z.output<typeof resultSchema>;
 
-// Legacy TypeScript data and browser scenarios still cross this boundary until
-// results migrate.
+// Browser scenario rows still cross this boundary unvalidated.
 export const legacyBodyId = (id: string): BodyId => id as BodyId;
 export const legacyCategoryId = (id: string): CategoryId => id as CategoryId;
 export const legacyBaseCategoryId = <T extends Cat>(id: T): T & CategoryId =>
@@ -60,16 +62,3 @@ export function parseResult(value: unknown): ParsedResult {
   if (!row) throw new TypeError("Invalid result row");
   return row;
 }
-
-/** Split a grouped category id (e.g. Globes `pic_d`/`pic_mc`) into its base
- *  id and split suffix. The only place the suffix convention is decoded;
- *  branding stays inside this module. */
-export const splitCategorySuffix = (
-  id: CategoryId,
-): { base: CategoryId; suffix: "d" | "mc" | null } => {
-  if (id.endsWith("_d"))
-    return { base: legacyCategoryId(id.slice(0, -2)), suffix: "d" };
-  if (id.endsWith("_mc"))
-    return { base: legacyCategoryId(id.slice(0, -3)), suffix: "mc" };
-  return { base: id, suffix: null };
-};
