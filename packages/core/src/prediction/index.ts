@@ -2,6 +2,7 @@ import type { CatalogService } from "../catalog";
 import type { Result, ResultsService } from "../results";
 import { defaultSettings, type Settings } from "../settings";
 import {
+  eligible,
   type FilmTotal,
   filmTotals as filmTotalsModel,
   type ModelDeps,
@@ -16,6 +17,14 @@ import {
 } from "./targets";
 
 export type { FilmTotal, Prediction } from "./model";
+
+/** A contender that can be locked in a target category. `inScoredField`
+ *  marks membership in the current predict() field, which already includes
+ *  effective locks. */
+export interface ContenderPoolEntry
+  extends Pick<Prediction, "key" | "film" | "person" | "label"> {
+  readonly inScoredField: boolean;
+}
 export type { Settings } from "../settings";
 export type { Target, TargetCat, TargetId } from "./targets";
 
@@ -97,6 +106,88 @@ export class PredictionService {
     return preds;
   }
 
+  /**
+   * Every contender that could be locked in the target category: announced
+   * nominees only for fixed fields (returned in announced order), known
+   * film|person pairs from any result in the base category for person
+   * categories, or all eligible catalog films otherwise. Non-fixed pools
+   * sort announced entries first — the nominations preceding `announcedFor`
+   * in `announcedCategory` — then alphabetically by label.
+   */
+  contenderPool(
+    id: TargetId,
+    cat: TargetCat,
+    results: readonly Result[],
+    {
+      settings = this.defaultSettings(),
+      announcedFor = this.getTarget(id).winEvent,
+      announcedCategory = cat.id,
+    }: {
+      settings?: Settings;
+      announcedFor?: Result["event"];
+      announcedCategory?: Result["cat"];
+    } = {},
+  ): readonly ContenderPoolEntry[] {
+    const scored = new Set(
+      this.predict(id, cat, results, settings).map((p) => p.key),
+    );
+    const people = this.catalog.getCategory(cat.base)?.person;
+    const { resultsService } = this.deps;
+    const pool = new Map<string, ContenderPoolEntry>();
+    const add = (film: Result["film"], person?: string) => {
+      const key = resultsService.keyOf(film, person);
+      pool.set(key, {
+        key,
+        film,
+        person,
+        label: resultsService.labelOf(film, person),
+        inScoredField: scored.has(key),
+      });
+    };
+    if (cat.fixedFrom) {
+      for (const r of resultsService
+        .byEventCategory(cat.fixedFrom, cat.id, results)
+        .filter((r) => r.type === "nom")) {
+        add(r.film, people ? r.person : undefined);
+      }
+      return [...pool.values()];
+    }
+    if (people) {
+      for (const r of results) {
+        if (
+          r.person &&
+          this.catalog.baseCategory(r.cat, r.film) === cat.base &&
+          this.catalog.getFilm(r.film) &&
+          eligible(this.deps, id, cat.base, r.film)
+        )
+          add(r.film, r.person);
+      }
+    } else {
+      for (const film of this.catalog.films) {
+        if (eligible(this.deps, id, cat.base, film.id)) add(film.id);
+      }
+    }
+    const announced = new Set(
+      resultsService
+        .nominationsFor(announcedFor)
+        .filter(
+          (r) =>
+            r.cat === announcedCategory ||
+            this.catalog.baseCategory(r.cat, r.film) === announcedCategory,
+        )
+        .map((r) =>
+          resultsService.keyOf(r.film, people ? r.person : undefined),
+        ),
+    );
+    return [...pool.values()].sort(
+      (a, b) =>
+        Number(announced.has(b.key)) - Number(announced.has(a.key)) ||
+        a.label.localeCompare(b.label),
+    );
+  }
+
+  /** Top contenders by nomination then win probability; locked rows stay
+   *  visible even when they sort beyond `limit`. */
   topPredictions(
     id: TargetId,
     cat: TargetCat,
@@ -106,7 +197,7 @@ export class PredictionService {
   ): readonly Prediction[] {
     return [...this.predict(id, cat, results, settings)]
       .sort((a, b) => b.nomP - a.nomP || b.winP - a.winP)
-      .slice(0, limit);
+      .filter((p, i) => i < limit || p.locked !== undefined);
   }
 
   filmTotals(

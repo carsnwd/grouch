@@ -189,7 +189,7 @@ function blended(
   return [...base.values()];
 }
 
-function eligible(
+export function eligible(
   deps: ModelDeps,
   target: TargetId,
   cat: Cat,
@@ -284,22 +284,36 @@ export function predict(
   )?.person;
   const toKey = (r: Result) =>
     resultsService.keyOf(r.film, isPerson ? r.person : undefined);
+  // A lock can only force in a real, eligible contender: person categories
+  // require a named person (no free-text people).
+  const canLock = (r: Result) =>
+    deps.catalog.getFilm(r.film) !== undefined &&
+    eligible(deps, target.id, tc.base, r.film) &&
+    (!isPerson || !!r.person);
 
   // Fixed field (already-announced nominees, e.g. Golden Globes)
   let fixedKeys: string[] | null = null;
   let fixedRows: readonly Result[] = [];
   if (tc.fixedFrom) {
-    fixedRows = resultsService.byEventCategory(tc.fixedFrom, tc.id, results);
+    fixedRows = resultsService
+      .byEventCategory(tc.fixedFrom, tc.id, results)
+      .filter((r) => r.type === "nom");
     fixedKeys = fixedRows.map(toKey);
   }
   // Scenario locks (a fixed field is already announced, not a lock)
   const lockNomRows =
     target.nomEvent && !tc.fixedFrom
-      ? resultsService.byEventCategory(target.nomEvent, tc.id, results)
+      ? resultsService
+          .byEventCategory(target.nomEvent, tc.id, results)
+          .filter(canLock)
       : [];
   const lockWinRow = resultsService
     .byEventCategory(target.winEvent, tc.id, results)
-    .find((r) => r.type === "win");
+    .find(
+      (r) =>
+        r.type === "win" &&
+        (fixedKeys ? fixedKeys.includes(toKey(r)) : canLock(r)),
+    );
   const lockNoms = lockNomRows.map(toKey);
   const lockWin = lockWinRow ? toKey(lockWinRow) : undefined;
 
