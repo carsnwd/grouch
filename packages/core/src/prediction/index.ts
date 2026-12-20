@@ -186,6 +186,38 @@ export class PredictionService {
     );
   }
 
+  /**
+   * Picker options for a simulated event, including unmodeled precursor events.
+   * The target fallback avoids applying Oscar shortlists to non-target
+   * ceremonies.
+   */
+  eventContenderPool(
+    event: Result["event"],
+    category: Result["cat"],
+    results: readonly Result[],
+    settings: Settings,
+  ): readonly ContenderPoolEntry[] {
+    const target = this.targets.find(
+      (t) => t.nomEvent === event || t.winEvent === event,
+    );
+    const fallback = this.getTarget(
+      category === "intl" || category === "doc" ? "bafta" : "oscars",
+    );
+    const model = target ?? fallback;
+    const cat =
+      model.cats.find((c) => c.id === category) ??
+      (!target
+        ? model.cats.find((c) => c.id === this.catalog.baseCategory(category))
+        : undefined);
+    return cat
+      ? this.contenderPool(model.id, cat, results, {
+          settings,
+          announcedFor: event,
+          announcedCategory: category,
+        })
+      : [];
+  }
+
   /** Top contenders by nomination then win probability; locked rows stay
    *  visible even when they sort beyond `limit`. */
   topPredictions(

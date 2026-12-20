@@ -1,3 +1,20 @@
+.prediction-table-column {
+  min-width: 0;
+}
+
+.prediction-picker {
+  margin-bottom: 10px;
+}
+
+.prediction-picker-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0;
+  border: none;
+  min-inline-size: 0;
+}
+
 .prediction-odds {
   min-width: 80px;
 }

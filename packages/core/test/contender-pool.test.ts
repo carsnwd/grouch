@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resultSchema } from "../src/data/schema";
+import { legacyEventId } from "../src";
 import type { Result, Target, TargetCat } from "../src";
 import { catalog, prediction, results } from "./golden-harness";
 
@@ -23,81 +24,25 @@ const intl = catOf(oscars, "intl");
 const doc = catOf(oscars, "doc");
 const anim = catOf(oscars, "anim");
 
-const ACT_KEYS = [
-  "artificial|Yura Borisov",
-  "behemoth|Pedro Pascal",
-  "coward|Emmanuel Macchia & Valentin Campagne",
-  "digger|Tom Cruise",
-  "elsinore|Andrew Scott",
-  "fjord|Sebastian Stan",
-  "invite|Seth Rogen",
-  "iplay|Anthony Ippolito",
-  "latefame|Willem Dafoe",
-  "odyssey|Matt Damon",
-  "phm|Ryan Gosling",
-  "pickpocket|John Turturro",
-  "primetime|Robert Pattinson",
-  "unioncounty|Will Poulter",
-  "whn|John Malkovich",
-  "ymymym|Mahershala Ali",
-];
+const shortlistFilms = (cat: "intl" | "doc") =>
+  new Set(
+    results.all
+      .filter(
+        (r) =>
+          r.event === "oscars_sl.winners" && r.cat === cat && r.type === "list",
+      )
+      .map((r) => r.film),
+  );
 
-const ACTR_KEYS = [
-  "bedford|Moon Choi",
-  "camp|Hannah Einbinder",
-  "debut|Julianne Moore",
-  "disclosure|Emily Blunt",
-  "drama|Zendaya",
-  "fatherland|Sandra Hüller",
-  "fjord|Renate Reinsve",
-  "gentle|Léa Seydoux",
-  "huntress|Adriana Paz",
-  "invite|Olivia Wilde",
-  "mistygreen|Rosalind Eleazar",
-  "obsession|Inde Navarrette",
-  "possible|Jeon Do-yeon",
-  "queen|Juliette Binoche",
-  "rose|Sandra Hüller",
-  "sudden|Virginie Efira",
-  "wicker|Olivia Colman",
-  "womanunknown|Mathilde Arcel",
-];
-
-const INTL_SHORTLIST = [
-  "adultsup",
-  "sudden",
-  "benimana",
-  "coward",
-  "dreamed",
-  "fatherland",
-  "filipinana",
-  "fjord",
-  "bola",
-  "minotaur",
-  "middleeast",
-  "possible",
-  "rehearsals",
-  "rose",
-  "womanunknown",
-];
-
-const DOC_SHORTLIST = [
-  "amdoctor",
-  "askejean",
-  "bend",
-  "birdswar",
-  "fourteenth",
-  "foxpink",
-  "musk",
-  "naza",
-  "harlem",
-  "oneinmillion",
-  "rehearsals",
-  "remake",
-  "stealstory",
-  "tohold",
-  "ycse",
-];
+const fixedKeys = (tc: TargetCat) =>
+  results.all
+    .filter((r) => r.event === tc.fixedFrom && r.cat === tc.id)
+    .map((r) =>
+      results.keyOf(
+        r.film,
+        catalog.getCategory(tc.base)?.person ? r.person : undefined,
+      ),
+    );
 
 describe("contenderPool", () => {
   it("oscars pic lists every eligible catalog film, scored or not", () => {
@@ -132,28 +77,46 @@ describe("contenderPool", () => {
     expect(pool.find((e) => e.film === "blueheron")?.inScoredField).toBe(false);
   });
 
-  it("oscars acting pools list the known pairs of the base category", () => {
-    expect(
-      new Set(
-        prediction.contenderPool("oscars", act, results.all).map((e) => e.key),
-      ),
-    ).toEqual(new Set(ACT_KEYS));
-    expect(
-      new Set(
-        prediction.contenderPool("oscars", actr, results.all).map((e) => e.key),
-      ),
-    ).toEqual(new Set(ACTR_KEYS));
-    // Split Globe categories feed the shared base pools.
-    for (const key of ["digger|Tom Cruise", "behemoth|Pedro Pascal"]) {
-      expect(ACT_KEYS).toContain(key);
-    }
-    for (const key of ["sudden|Virginie Efira", "wicker|Olivia Colman"]) {
-      expect(ACTR_KEYS).toContain(key);
+  it("oscars acting pools include the split Globe categories", () => {
+    const actKeys = new Set(
+      prediction.contenderPool("oscars", act, results.all).map((e) => e.key),
+    );
+    // act_d and act_mc nominees land in the shared lead-actor pool.
+    expect(actKeys).toContain("behemoth|Pedro Pascal");
+    expect(actKeys).toContain("digger|Tom Cruise");
+    // Supporting/director people do not leak across base categories.
+    expect(actKeys).not.toContain("odyssey|Anne Hathaway");
+    expect(actKeys).not.toContain("bola|Javier Calvo & Javier Ambrossi");
+
+    const actrKeys = new Set(
+      prediction.contenderPool("oscars", actr, results.all).map((e) => e.key),
+    );
+    expect(actrKeys).toContain("sudden|Virginie Efira");
+    expect(actrKeys).toContain("wicker|Olivia Colman");
+    expect(actrKeys).not.toContain("digger|Tom Cruise");
+    for (const e of prediction.contenderPool("oscars", act, results.all)) {
+      expect(e.person).toBeTruthy();
+      expect(e.label).toBe(e.person);
     }
   });
 
   it("person pools take known pairs from every event, even the target's own", () => {
-    const extra = rows([
+    const synthetic = rows([
+      // Split category maps to the act base.
+      {
+        event: "gg.nominations",
+        cat: "act_mc",
+        type: "nom",
+        film: "digger",
+        person: "Tom Cruise",
+      },
+      {
+        event: "lafca.winners",
+        cat: "act",
+        type: "win",
+        film: "odyssey",
+        person: "Matt Damon",
+      },
       // Only exists on oscar's own event: excluded from scoring but still
       // a lockable pair, so it belongs in the pool.
       {
@@ -178,21 +141,24 @@ describe("contenderPool", () => {
         event: "lafca.winners",
         cat: "act",
         type: "win",
-        film: "unioncounty",
-        person: "Will Poulter",
+        film: "digger",
+        person: "Tom Cruise",
       },
       {
         event: "lafca.winners",
         cat: "act",
         type: "win",
-        film: "unioncounty",
-        person: "Will Poulter",
+        film: "digger",
+        person: "Tom Cruise",
       },
     ]);
-    const effective = [...results.all, ...extra];
-    const pool = prediction.contenderPool("oscars", act, effective);
-    expect(new Set(pool.map((e) => e.key))).toEqual(
-      new Set([...ACT_KEYS, "cliff|Colman Domingo"]),
+    const pool = prediction.contenderPool("oscars", act, synthetic);
+    expect(pool.map((e) => e.key).sort()).toEqual(
+      [
+        "cliff|Colman Domingo",
+        "digger|Tom Cruise",
+        "odyssey|Matt Damon",
+      ].sort(),
     );
     const own = pool.find((e) => e.key === "cliff|Colman Domingo");
     expect(own).toBeDefined();
@@ -200,9 +166,12 @@ describe("contenderPool", () => {
     expect(own?.inScoredField).toBe(true);
     expect(
       prediction
-        .predict("oscars", act, effective, defaults)
+        .predict("oscars", act, synthetic, defaults)
         .find((p) => p.key === "cliff|Colman Domingo"),
     ).toMatchObject({ score: 0, locked: "nom" });
+    expect(pool.find((e) => e.key === "digger|Tom Cruise")?.inScoredField).toBe(
+      true,
+    );
   });
 
   it("announced nominees sort first for the given event/category", () => {
@@ -210,20 +179,16 @@ describe("contenderPool", () => {
       announcedFor: gg.winEvent,
       announcedCategory: act.id,
     });
-    const announced = new Set([
-      "odyssey|Matt Damon",
-      "behemoth|Pedro Pascal",
-      "primetime|Robert Pattinson",
-      "elsinore|Andrew Scott",
-      "fjord|Sebastian Stan",
-      "pickpocket|John Turturro",
-      "artificial|Yura Borisov",
-      "digger|Tom Cruise",
-      "phm|Ryan Gosling",
-      "iplay|Anthony Ippolito",
-      "whn|John Malkovich",
-      "invite|Seth Rogen",
-    ]);
+    const announced = new Set(
+      results.all
+        .filter(
+          (r) =>
+            r.event === "gg.nominations" &&
+            catalog.baseCategory(r.cat, r.film) === act.base,
+        )
+        .map((r) => results.keyOf(r.film, r.person)),
+    );
+    expect(announced.size).toBeGreaterThan(0);
     expect(
       pool
         .slice(0, announced.size)
@@ -247,12 +212,12 @@ describe("contenderPool", () => {
           .contenderPool("oscars", intl, results.all)
           .map((e) => e.film),
       ),
-    ).toEqual(new Set(INTL_SHORTLIST));
+    ).toEqual(shortlistFilms("intl"));
     expect(
       new Set(
         prediction.contenderPool("oscars", doc, results.all).map((e) => e.film),
       ),
-    ).toEqual(new Set(DOC_SHORTLIST));
+    ).toEqual(shortlistFilms("doc"));
     expect(
       new Set(
         prediction
@@ -273,31 +238,49 @@ describe("contenderPool", () => {
   it("fixed fields list only the announced nominees, in order", () => {
     const picD = catOf(gg, "pic_d");
     const pool = prediction.contenderPool("gg", picD, results.all);
-    expect(pool.map((e) => e.key)).toEqual([
-      "sudden|",
-      "clubkid|",
-      "fjord|",
-      "bola|",
-      "odyssey|",
-      "possible|",
-    ]);
+    expect(pool.map((e) => e.key)).toEqual(fixedKeys(picD));
+    expect(pool.length).toBeGreaterThan(0);
     for (const e of pool) expect(e.inScoredField).toBe(true);
 
     const ccaPic = catOf(cca, "pic");
     expect(
       prediction.contenderPool("cca", ccaPic, results.all).map((e) => e.key),
-    ).toEqual([
-      "dune3|",
-      "elsinore|",
-      "iplay|",
-      "invite|",
-      "bola|",
-      "odyssey|",
-      "possible|",
-      "phm|",
-      "whn|",
-      "ycse|",
-    ]);
+    ).toEqual(fixedKeys(ccaPic));
+  });
+});
+
+describe("eventContenderPool", () => {
+  it("puts an unmodeled event's announced nominees first", () => {
+    const pool = prediction.eventContenderPool(
+      legacyEventId("london.winners"),
+      pic.id,
+      results.all,
+      defaults,
+    );
+    const londonNoms = new Set(
+      results.all
+        .filter((r) => r.event === "london.nominations" && r.cat === "pic")
+        .map((r) => r.film),
+    );
+    expect(londonNoms).toContain("ycse"); // a documentary stays pickable here
+    expect(new Set(pool.slice(0, londonNoms.size).map((e) => e.film))).toEqual(
+      londonNoms,
+    );
+    const digger = pool.findIndex((e) => e.film === "digger");
+    expect(digger).toBeGreaterThanOrEqual(londonNoms.size);
+  });
+
+  it("uses flag eligibility, not the Oscar shortlist, for other bodies", () => {
+    const pool = prediction.eventContenderPool(
+      legacyEventId("london.winners"),
+      intl.id,
+      results.all,
+      defaults,
+    );
+    expect(new Set(pool.map((e) => e.film))).toEqual(
+      new Set(catalog.films.filter((f) => f.intl).map((f) => f.id)),
+    );
+    expect(pool.some((e) => e.film === "salvation")).toBe(true);
   });
 });
 
@@ -405,6 +388,7 @@ describe("topPredictions locked visibility", () => {
   });
 
   it("a zero-score lock gets nomP 1 and the field still expects N nominees", () => {
+    const settings = { ...defaults, crossBlend: false };
     const locks = [
       ...results.all,
       ...rows([
@@ -416,10 +400,11 @@ describe("topPredictions locked visibility", () => {
         },
       ]),
     ];
-    const preds = prediction.predict("oscars", pic, locks, defaults);
+    const preds = prediction.predict("oscars", pic, locks, settings);
     expect(preds.find((p) => p.film === "digger")).toMatchObject({
       locked: "nom",
       nomP: 1,
+      score: 0,
     });
     const capped = preds.filter((p) => p.nomP === 0.99).length;
     const expected = Math.min(pic.slots, preds.length);

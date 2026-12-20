@@ -13,21 +13,21 @@ import {
 import {
   CatalogService,
   type CategoryId,
-  type FilmId,
   PredictionService,
   ResultsService,
   ScenarioService,
 } from "@grouch/core";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
 import { useEffectiveResults, useScenario } from "../../di/use-scenario";
 import { useSettings } from "../../di/use-settings";
 import { fmtDate, pct } from "../../shared/format";
+import { ContenderPicker } from "../../shared/ui/ContenderPicker";
 
 export function WhatIfPage() {
   const results = useEffectiveResults();
   const scenario = useScenario();
-  const { add, remove, clear } = useService(ScenarioService);
+  const { add, remove, clear, has } = useService(ScenarioService);
   const settings = useSettings();
   const prediction = useService(PredictionService);
   const catalog = useService(CatalogService);
@@ -57,53 +57,29 @@ export function WhatIfPage() {
   const [cat, setCat] = useState<CategoryId | undefined>(catOpts[0]?.value);
   useEffect(() => setCat(catOpts[0]?.value), [ev]);
   const type: "win" | "nom" = event?.kind === "nominations" ? "nom" : "win";
-  const tcat =
-    cat === undefined
-      ? undefined
-      : ((target ?? oscars).cats.find((c) => c.id === cat) ??
-        (cat === "cast"
-          ? sag.cats.find((c) => c.id === cat)
-          : oscars.cats.find((c) => c.id === catalog.baseCategory(cat))));
-  const isPerson = catalog.categories.find((c) => c.id === tcat?.base)?.person;
-  let options: { key: string; film: FilmId; person?: string; label: string }[] =
-    [];
-  options = (event ? resultsService.nominationsFor(event.id) : [])
-    .filter((r) => r.cat === cat || catalog.baseCategory(r.cat, r.film) === cat)
-    .map((r) => ({
-      key: resultsService.keyOf(r.film, r.person),
-      film: r.film,
-      person: r.person,
-      label: r.person
-        ? `${r.person} — ${catalog.getFilm(r.film)?.title}`
-        : (catalog.getFilm(r.film)?.title ?? r.film),
-    }));
-  if (!options.length && tcat) {
-    options = [
-      ...prediction.predict((target ?? oscars).id, tcat, results, settings),
-    ]
-      .sort((a, b) => b.nomP - a.nomP)
-      .slice(0, 15)
-      .map((p) => ({
-        key: p.key,
-        film: p.film,
-        person: p.person,
-        label: p.person
-          ? `${p.person} — ${catalog.getFilm(p.film)?.title}`
-          : (catalog.getFilm(p.film)?.title ?? p.film),
-      }));
-  }
-  const [pick, setPick] = useState<string>("");
-  useEffect(() => setPick(options[0]?.key ?? ""), [ev, cat, options.length]);
+  const pool = useMemo(
+    () =>
+      event && cat
+        ? prediction.eventContenderPool(event.id, cat, results, settings)
+        : [],
+    [prediction, event?.id, cat, results, settings],
+  );
+  const [pickedKey, setPickedKey] = useState<string>();
+  const picked = pool.find((p) => p.key === pickedKey) ?? null;
+  useEffect(() => setPickedKey(undefined), [ev, cat]);
+  const addRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (pickedKey) addRef.current?.focus();
+  }, [pickedKey]);
 
   const addPick = () => {
-    const o = options.find((x) => x.key === pick);
-    if (!o || cat === undefined || event === undefined) return;
+    if (!picked || cat === undefined || event === undefined) return;
     add({
       event: event.id,
       cat,
       type,
-      film: o.film,
-      person: isPerson ? o.person : undefined,
+      film: picked.film,
+      person: picked.person,
     });
   };
 
@@ -165,21 +141,46 @@ export function WhatIfPage() {
               options={catOpts}
             />
           </label>
-          <label>
-            {type === "nom" ? "Nominee" : "Winner"}
-            <HTMLSelect
-              fill
-              value={pick}
-              onChange={(e) => setPick(e.currentTarget.value)}
-              options={options.map((o) => ({ value: o.key, label: o.label }))}
+          <div className="whatif-contender-field">
+            <label htmlFor="whatif-contender">
+              {type === "nom" ? "Nominee" : "Winner"}
+            </label>
+            <ContenderPicker
+              key={`${event?.id}:${cat}`}
+              items={pool}
+              selected={picked}
+              onSelect={(item) => {
+                if (item.key === pickedKey) addRef.current?.focus();
+                else setPickedKey(item.key);
+              }}
+              placeholder={
+                type === "nom" ? "Search nominees…" : "Search winners…"
+              }
+              inputId="whatif-contender"
+              lockStatus={(item) =>
+                event !== undefined &&
+                cat !== undefined &&
+                has({
+                  event: event.id,
+                  cat,
+                  type,
+                  film: item.film,
+                  person: item.person,
+                })
+                  ? type === "nom"
+                    ? "Locked nominee"
+                    : "Locked winner"
+                  : undefined
+              }
             />
-          </label>
+          </div>
           <Button
             intent={Intent.PRIMARY}
             icon="add"
             text={type === "nom" ? "Add nomination" : "Add win"}
             onClick={addPick}
-            disabled={!pick || cat === undefined}
+            disabled={!picked || cat === undefined}
+            ref={addRef}
           />
         </div>
       </Card>
