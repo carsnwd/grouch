@@ -24,7 +24,7 @@ Every item must be true. Reviews have caught each of these failing:
    ```
 
    `format:check` covers Markdown too, so run `pnpm format` after editing docs or tables.
-3. **Golden snapshots are untouched** (`packages/core/test/golden/`). Change how they're compared if you must, never the files themselves.
+3. **Golden inputs and snapshots are untouched.** Never edit the frozen YAML in `packages/core/test/golden/data/` or the golden JSON beside it. Put season data updates only in the top-level `data/` directory.
 4. **UI changes have screenshots** at desktop width and 400px, saved to `.worktrees/<branch>-artifacts/` and attached to the PR. Include every state the issue names, such as menu open and closed.
 5. **The commit or PR description says what changed, why, and how you verified it.** Include the issue's acceptance criteria as a checklist, and call out anything that behaves differently from before.
 6. **Scope matches the issue.** Unrelated fixes go in their own commit or PR.
@@ -43,8 +43,6 @@ Every item must be true. Reviews have caught each of these failing:
 ## Edit season data
 
 Edit YAML in `data/`, grouped by body and event. Follow the [data editing steps](README.md#updating-season-data), run `pnpm validate`, and include source URLs with data changes. Use the [spec](docs/SPEC.md) for architecture and invariants, the [glossary](docs/GLOSSARY.md) for domain names, and [data provenance](docs/DATA-PROVENANCE.md) for coverage and known gaps.
-
-Never edit the frozen YAML in `packages/core/test/golden/data/` or the golden JSON snapshots beside it. Season updates belong only in the top-level `data/` directory.
 
 ## Brand & theme
 

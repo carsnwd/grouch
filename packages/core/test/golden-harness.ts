@@ -1,3 +1,5 @@
+// Only golden.test.ts may import this harness; all other tests use live fixtures.
+
 import { createServices } from "../src";
 import { parseSeasonData } from "../src/data/season-data";
 import { SCENARIO_RESULTS } from "./scenario-fixture";
