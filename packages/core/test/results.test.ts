@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createServices } from "../src";
+import { createServices, toEventId } from "../src";
 import {
   bodyIdSchema,
   categoryIdSchema,
+  eventIdSchema,
   filmIdSchema,
   resultSchema,
 } from "../src/data/schema";
@@ -11,9 +12,9 @@ import { seasonData } from "./season-fixture";
 
 const parse = resultSchema.parse.bind(resultSchema);
 const rows = [
-  parse({ body: "a_body", cat: "pic", type: "win", film: "odyssey" }),
-  parse({ body: "a_body", cat: "dir", type: "nom", film: "bola" }),
-  parse({ body: "b_body", cat: "pic", type: "nom", film: "ycse" }),
+  parse({ event: "a_body.winners", cat: "pic", type: "win", film: "odyssey" }),
+  parse({ event: "a_body.winners", cat: "dir", type: "nom", film: "bola" }),
+  parse({ event: "b_body.winners", cat: "pic", type: "nom", film: "ycse" }),
 ];
 
 const { results: svc } = createServices({
@@ -23,25 +24,25 @@ const { results: svc } = createServices({
 });
 
 describe("ResultsService", () => {
-  it("filters by body, category and their intersection", () => {
-    const aBody = bodyIdSchema.parse("a_body");
-    const bBody = bodyIdSchema.parse("b_body");
-    expect(svc.byBody(aBody, rows)).toHaveLength(2);
-    expect(svc.byBody(bBody, rows)).toHaveLength(1);
+  it("filters by event, category and their intersection", () => {
+    const aEvent = eventIdSchema.parse("a_body.winners");
+    const bEvent = eventIdSchema.parse("b_body.winners");
+    expect(svc.byEvent(aEvent, rows)).toHaveLength(2);
+    expect(svc.byEvent(bEvent, rows)).toHaveLength(1);
     const pic = categoryIdSchema.parse("pic");
     expect(svc.byCategory(pic, rows)).toHaveLength(2);
-    expect(svc.byBodyCategory(aBody, pic, rows)).toHaveLength(1);
-    expect(svc.byBodyCategory(aBody, pic, rows)[0].film).toBe("odyssey");
-    expect(svc.byBodyCategory(bBody, pic, rows)[0].film).toBe("ycse");
+    expect(svc.byEventCategory(aEvent, pic, rows)).toHaveLength(1);
+    expect(svc.byEventCategory(aEvent, pic, rows)[0].film).toBe("odyssey");
+    expect(svc.byEventCategory(bEvent, pic, rows)[0].film).toBe("ycse");
   });
 
   it("keeps base rows intact when effective rows are passed", () => {
     const pic = categoryIdSchema.parse("pic");
-    const aBody = bodyIdSchema.parse("a_body");
+    const aEvent = eventIdSchema.parse("a_body.winners");
     expect(svc.all).toHaveLength(3);
-    expect(svc.byBody(aBody, [])).toHaveLength(0);
+    expect(svc.byEvent(aEvent, [])).toHaveLength(0);
     expect(svc.byCategory(pic, [rows[0]])).toEqual([rows[0]]);
-    expect(svc.byBodyCategory(aBody, pic, [rows[0], rows[2]])).toEqual([
+    expect(svc.byEventCategory(aEvent, pic, [rows[0], rows[2]])).toEqual([
       rows[0],
     ]);
   });
@@ -77,7 +78,12 @@ describe("ResultsService", () => {
       data: seasonData,
       results: [
         ...prototype.all,
-        parse({ body: "oscars_sl", cat: "intl", type: "list", film: "ycse" }),
+        parse({
+          event: "oscars_sl.winners",
+          cat: "intl",
+          type: "list",
+          film: "ycse",
+        }),
       ],
       clock: { today: () => "2026-12-19" },
     });
@@ -91,22 +97,35 @@ describe("ResultsService", () => {
 
   it("parses one untrusted row into a Result and throws on invalid data", () => {
     const parsed = svc.parse({
-      body: "a_body",
+      event: "a_body.winners",
       cat: "pic",
       type: "win",
       film: "odyssey",
     });
     expect(parsed).toEqual(rows[0]);
-    expect(() => svc.parse({ body: "x" })).toThrow();
+    expect(() => svc.parse({ event: "x" })).toThrow();
+    expect(() =>
+      svc.parse({
+        event: "a_body.other",
+        cat: "pic",
+        type: "win",
+        film: "odyssey",
+      }),
+    ).toThrow();
   });
 
   it("parseStored keeps the valid subset in order and rejects non-arrays", () => {
-    const bad = { body: "not-a-result" };
+    const bad = { event: "not-a-result" };
     expect(
       svc.parseStored([
-        { body: "a_body", cat: "pic", type: "win", film: "odyssey" },
+        {
+          event: "a_body.winners",
+          cat: "pic",
+          type: "win",
+          film: "odyssey",
+        },
         bad,
-        { body: "b_body", cat: "pic", type: "nom", film: "ycse" },
+        { event: "b_body.winners", cat: "pic", type: "nom", film: "ycse" },
       ]),
     ).toEqual([rows[0], rows[2]]);
     expect(svc.parseStored("not-an-array")).toEqual([]);
@@ -117,7 +136,7 @@ describe("ResultsService", () => {
     expect(
       svc.parseStored([
         {
-          body: "a_body",
+          event: "a_body.winners",
           cat: "pic",
           type: "win",
           film: "odyssey",
@@ -127,7 +146,7 @@ describe("ResultsService", () => {
       ]),
     ).toEqual([
       {
-        body: "a_body",
+        event: "a_body.winners",
         cat: "pic",
         type: "win",
         film: "odyssey",
@@ -137,21 +156,73 @@ describe("ResultsService", () => {
   });
 
   it("parseStored rejects malformed rows", () => {
-    const valid = { body: "a_body", cat: "pic", type: "win", film: "odyssey" };
+    const valid = {
+      event: "a_body.winners",
+      cat: "pic",
+      type: "win",
+      film: "odyssey",
+    };
     expect(svc.parseStored([{ ...valid, person: 5 }])).toEqual([]);
     expect(svc.parseStored([{ ...valid, note: null }])).toEqual([]);
-    expect(svc.parseStored([{ ...valid, body: "" }])).toEqual([]);
+    expect(svc.parseStored([{ ...valid, event: "" }])).toEqual([]);
+    expect(svc.parseStored([{ ...valid, event: "a_body" }])).toEqual([]);
     expect(svc.parseStored([{ ...valid, cat: undefined }])).toEqual([]);
     expect(svc.parseStored([{ ...valid, type: "bogus" }])).toEqual([]);
     expect(svc.parseStored(["not-an-object"])).toEqual([]);
   });
 
-  it("nominationsFor maps winner events to their nomination bodies", () => {
-    const cca = prototype.byBody(bodyIdSchema.parse("cca"), prototype.all);
-    expect(cca.length).toBeGreaterThan(0);
-    expect(prototype.nominationsFor(bodyIdSchema.parse("cca_w"))).toEqual(cca);
+  it("nominationsFor returns a show's announced nominations for its winners event", () => {
+    for (const body of ["cca", "gg", "spirit", "london"] as const) {
+      const nominations = toEventId(bodyIdSchema.parse(body), "nominations");
+      const winners = toEventId(bodyIdSchema.parse(body), "winners");
+      const announced = prototype.byEvent(nominations, prototype.all);
+      expect(announced.length).toBeGreaterThan(0);
+      expect(prototype.nominationsFor(winners)).toEqual(announced);
+    }
+    // Static representatives of each show's announced field.
     expect(
-      prototype.nominationsFor(bodyIdSchema.parse("unmapped_body")),
+      prototype.nominationsFor(eventIdSchema.parse("cca.winners")),
+    ).toContainEqual({
+      event: "cca.nominations",
+      cat: "pic",
+      type: "nom",
+      film: "odyssey",
+    });
+    expect(
+      prototype.nominationsFor(eventIdSchema.parse("gg.winners")),
+    ).toContainEqual({
+      event: "gg.nominations",
+      cat: "pic_d",
+      type: "nom",
+      film: "sudden",
+    });
+    expect(
+      prototype.nominationsFor(eventIdSchema.parse("spirit.winners")),
+    ).toContainEqual({
+      event: "spirit.nominations",
+      cat: "pic",
+      type: "nom",
+      film: "invite",
+    });
+    expect(
+      prototype.nominationsFor(eventIdSchema.parse("london.winners")),
+    ).toContainEqual({
+      event: "london.nominations",
+      cat: "pic",
+      type: "nom",
+      film: "odyssey",
+    });
+  });
+
+  it("nominationsFor is empty for non-winners events and missing nominations events", () => {
+    expect(
+      prototype.nominationsFor(eventIdSchema.parse("cca.nominations")),
+    ).toEqual([]);
+    expect(
+      prototype.nominationsFor(eventIdSchema.parse("sag.winners")),
+    ).toEqual([]);
+    expect(
+      prototype.nominationsFor(eventIdSchema.parse("unmapped_body.winners")),
     ).toEqual([]);
   });
 });

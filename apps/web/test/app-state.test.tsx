@@ -41,9 +41,19 @@ describe("AppStateProvider/useAppState", () => {
   it("renders the context value into consumer markup", () => {
     const state = fakeState({
       results: [
-        { body: "nyfcc", cat: "picture", type: "win", film: "odyssey" },
-        { body: "lafca", cat: "picture", type: "win", film: "odyssey" },
-        { body: "nbr", cat: "list", type: "list", film: "odyssey" },
+        {
+          event: "nyfcc.winners",
+          cat: "picture",
+          type: "win",
+          film: "odyssey",
+        },
+        {
+          event: "lafca.winners",
+          cat: "picture",
+          type: "win",
+          film: "odyssey",
+        },
+        { event: "nbr.winners", cat: "list", type: "list", film: "odyssey" },
       ].map((row) => resultsService.parse(row)),
     });
     expect(

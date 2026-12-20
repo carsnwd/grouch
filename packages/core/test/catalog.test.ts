@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createServices } from "../src";
-import { categoryIdSchema, filmIdSchema } from "../src/data/schema";
+import {
+  bodyIdSchema,
+  categoryIdSchema,
+  eventIdSchema,
+  filmIdSchema,
+} from "../src/data/schema";
 import { seasonData } from "./season-fixture";
 
 const { catalog } = createServices({
@@ -65,5 +70,68 @@ describe("CatalogService", () => {
     expect(catalog.categoryGroupLabel(categoryIdSchema.parse(cat))).toBe(
       expected,
     );
+  });
+
+  it("flattens nested events and indexes them by id", () => {
+    expect(catalog.events).toHaveLength(50);
+    const pgaNoms = catalog.getEvent(eventIdSchema.parse("pga.nominations"));
+    expect(pgaNoms).toMatchObject({
+      body: "pga",
+      kind: "nominations",
+      date: "2027-01-08",
+      status: "upcoming",
+      weight: 6,
+    });
+    // A body's events carry independent weights (PGA noms 6 vs winners 10).
+    expect(catalog.getEvent(eventIdSchema.parse("pga.winners"))?.weight).toBe(
+      10,
+    );
+    expect(
+      catalog.getEvent(eventIdSchema.parse("pga.nominations.winners")),
+    ).toBeUndefined();
+  });
+
+  it("derives body status from its events", () => {
+    const status = (id: string) => {
+      const body = catalog.getBody(bodyIdSchema.parse(id));
+      if (!body) throw new Error(`missing body ${id}`);
+      return catalog.bodyStatus(body);
+    };
+    expect(status("nyfcc")).toBe("announced");
+    expect(status("cca")).toBe("noms");
+    expect(status("gg")).toBe("noms");
+    expect(status("sag")).toBe("upcoming");
+    expect(status("oscars_sl")).toBe("announced");
+  });
+
+  const mustEvent = (id: string) => {
+    const event = catalog.getEvent(eventIdSchema.parse(id));
+    if (!event) throw new Error(`missing event ${id}`);
+    return event;
+  };
+
+  it("labels single-announcement events with the body name and short", () => {
+    const nyfcc = mustEvent("nyfcc.winners");
+    expect(catalog.eventLabel(nyfcc)).toBe("New York Film Critics Circle");
+    expect(catalog.eventShortLabel(nyfcc)).toBe("NYFCC");
+    const sl = mustEvent("oscars_sl.winners");
+    expect(catalog.eventLabel(sl)).toBe("Oscar Shortlists");
+    expect(catalog.eventShortLabel(sl)).toBe("Shortlist");
+  });
+
+  it("labels paired events with a kind suffix", () => {
+    const sagNoms = mustEvent("sag.nominations");
+    expect(catalog.eventLabel(sagNoms)).toBe(
+      "Actor Awards (SAG) — nominations",
+    );
+    expect(catalog.eventShortLabel(sagNoms)).toBe("Actor Awards (N)");
+    const pgaWin = mustEvent("pga.winners");
+    expect(catalog.eventLabel(pgaWin)).toBe("Producers Guild — winners");
+    expect(catalog.eventShortLabel(pgaWin)).toBe("PGA (W)");
+    const ccaNoms = mustEvent("cca.nominations");
+    expect(catalog.eventLabel(ccaNoms)).toBe(
+      "Critics Choice Awards — nominations",
+    );
+    expect(catalog.eventShortLabel(ccaNoms)).toBe("CCA (N)");
   });
 });

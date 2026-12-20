@@ -56,10 +56,10 @@ export function PredictionsPage() {
   const isPerson = catalog.categories.find((c) => c.id === tc.base)?.person;
 
   const lock = (p: Prediction, type: "nom" | "win") => {
-    const body = type === "nom" ? target.nomBody : target.winBody;
-    if (!body) return;
+    const event = type === "nom" ? target.nomEvent : target.winEvent;
+    if (!event) return;
     addScenario({
-      body,
+      event,
       cat: tc.id,
       type,
       film: p.film,
@@ -147,7 +147,7 @@ export function PredictionsPage() {
                       )}
                     </td>
                     <td className="nowrap">
-                      {!fixed && target.nomBody && (
+                      {!fixed && target.nomEvent && (
                         <Button
                           small
                           minimal
@@ -178,7 +178,10 @@ export function PredictionsPage() {
               <b>Why {preds[0].label} leads:</b>{" "}
               {preds[0].sources
                 .filter((s) => s.type === "win")
-                .map((s) => catalog.getBody(s.body)?.short)
+                .map((s) => {
+                  const e = catalog.getEvent(s.event);
+                  return e ? catalog.eventShortLabel(e) : s.event;
+                })
                 .filter((v, i, a) => a.indexOf(v) === i)
                 .join(", ") || "nominations only so far"}
               .

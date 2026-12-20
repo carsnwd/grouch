@@ -1,5 +1,6 @@
 import { Classes, Intent, Navbar, Tab, Tabs, Tag } from "@blueprintjs/core";
 import {
+  CatalogService,
   PredictionService,
   type Result,
   ResultsService,
@@ -17,6 +18,7 @@ import { WhatIfPage } from "./pages/what-if/WhatIfPage";
 import { GrouchWordmark } from "./shared/brand";
 import { fmtDate } from "./shared/format";
 import { type AppState, AppStateProvider } from "./state/app-state";
+import { loadPersisted } from "./state/persistence";
 import { TabNavigationProvider } from "./state/tab-navigation";
 
 const LS_KEY = "awards-tracker-v1";
@@ -28,7 +30,7 @@ interface Persist {
   crossBlend?: boolean;
   scenario?: unknown;
 }
-function load(): Persist {
+function load(): unknown {
   try {
     return JSON.parse(localStorage.getItem(LS_KEY) || "{}");
   } catch {
@@ -46,17 +48,22 @@ function save(p: Persist) {
 export default function App() {
   const prediction = useService(PredictionService);
   const resultsService = useService(ResultsService);
+  const catalog = useService(CatalogService);
   const persisted = useMemo(load, []);
+  const loaded = useMemo(
+    () => loadPersisted(persisted, catalog, resultsService),
+    [persisted, catalog, resultsService],
+  );
   const [settings, setSettings] = useState<Settings>(() => {
     const d = prediction.defaultSettings();
     return {
-      weights: { ...d.weights, ...(persisted.weights ?? {}) },
-      nomValue: persisted.nomValue ?? d.nomValue,
-      crossBlend: persisted.crossBlend ?? d.crossBlend,
+      weights: { ...d.weights, ...loaded.weights },
+      nomValue: loaded.nomValue ?? d.nomValue,
+      crossBlend: loaded.crossBlend ?? d.crossBlend,
     };
   });
-  const [scenario, setScenario] = useState<readonly Result[]>(() =>
-    resultsService.parseStored(persisted.scenario),
+  const [scenario, setScenario] = useState<readonly Result[]>(
+    () => loaded.scenario,
   );
   const [tab, setTab] = useState("dash");
   useEffect(() => save({ ...settings, scenario }), [settings, scenario]);
@@ -68,9 +75,9 @@ export default function App() {
   const addScenario = useCallback(
     (r: Result) => {
       setScenario((s) => {
-        // a winner/nominee lock replaces an earlier pick for the same body+category+contender
+        // a winner/nominee lock replaces an earlier pick for the same event+category+contender
         const same = (x: Result) =>
-          x.body === r.body &&
+          x.event === r.event &&
           x.cat === r.cat &&
           (r.type === "win"
             ? x.type === "win"

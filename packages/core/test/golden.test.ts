@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LEGACY_EVENT_IDS } from "../src";
 import type { FilmTotal, TargetId } from "../src";
 import filmTotalsDefaultsJson from "./golden/film-totals-defaults.json";
 import filmTotalsNomValueJson from "./golden/film-totals-nom-value-0.5.json";
@@ -15,7 +16,14 @@ import {
   prediction,
 } from "./golden-harness";
 
-type PredictGolden = Record<TargetId, Record<string, NormalizedPrediction[]>>;
+/** Frozen snapshots still carry pre-remodel `body` pseudo-ids in `sources`;
+ *  they map through LEGACY_EVENT_IDS before comparison. */
+type FrozenPrediction = Omit<NormalizedPrediction, "sources"> & {
+  sources: readonly (Omit<NormalizedPrediction["sources"][number], "event"> & {
+    body: string;
+  })[];
+};
+type PredictGolden = Record<TargetId, Record<string, FrozenPrediction[]>>;
 
 const PREDICT_GOLDENS = {
   "predict-defaults": predictDefaultsJson,
@@ -32,10 +40,20 @@ const FILM_TOTAL_GOLDENS = {
 type Source = NormalizedPrediction["sources"][number];
 
 const bySourceKey = (a: Source, b: Source) => {
-  const ka = `${a.body}${a.cat}${a.type}${a.note ?? ""}`;
-  const kb = `${b.body}${b.cat}${b.type}${b.note ?? ""}`;
+  const ka = `${a.event}${a.cat}${a.type}${a.note ?? ""}`;
+  const kb = `${b.event}${b.cat}${b.type}${b.note ?? ""}`;
   return ka < kb ? -1 : ka > kb ? 1 : 0;
 };
+
+/** Map a frozen row's legacy `body` sources to canonical event ids. */
+const toNormalized = (row: FrozenPrediction): NormalizedPrediction => ({
+  ...row,
+  sources: row.sources.map(({ body, ...source }) => {
+    const event = LEGACY_EVENT_IDS[body];
+    if (!event) throw new Error(`Unmapped golden source: ${body}`);
+    return { ...source, event };
+  }),
+});
 
 /** Source order is not semantic: results order only reorders each
  *  contender's `sources`, so both sides compare with sources sorted. */
@@ -60,7 +78,7 @@ describe("predict() golden snapshots", () => {
         for (const tc of target.cats) {
           it(`${target.id}.${tc.id} matches golden`, () => {
             expect(actual[target.id][tc.id].map(unorderedSources)).toEqual(
-              golden[target.id][tc.id].map(unorderedSources),
+              golden[target.id][tc.id].map(toNormalized).map(unorderedSources),
             );
           });
         }

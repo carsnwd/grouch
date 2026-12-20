@@ -1,10 +1,10 @@
 import type { Body, CatalogService } from "../catalog";
-import type { Cat, FilmId } from "../data";
-import { legacyBaseCategoryId, legacyBodyId } from "../data";
+import type { Cat, EventId, FilmId } from "../data";
+import { legacyBaseCategoryId, legacyBodyId, toEventId } from "../data";
 import type { Result, ResultsService, RType } from "../results";
 import type { Target, TargetCat, TargetId } from "./targets";
 
-type Source = Pick<Result, "body" | "type" | "cat" | "note">;
+type Source = Pick<Result, "event" | "type" | "cat" | "note">;
 
 export const TYPE_VALUE: Record<RType, number> = {
   win: 1,
@@ -14,7 +14,7 @@ export const TYPE_VALUE: Record<RType, number> = {
 };
 
 export interface Settings {
-  readonly weights: Readonly<Partial<Record<string, number>>>;
+  readonly weights: Readonly<Partial<Record<EventId, number>>>;
   readonly nomValue: number;
   readonly crossBlend: boolean;
 }
@@ -24,7 +24,7 @@ export type ModelDeps = {
   resultsService: ResultsService;
 };
 
-const OSCARS_SL = legacyBodyId("oscars_sl");
+const OSCARS_SL = toEventId(legacyBodyId("oscars_sl"), "winners");
 const INTL = legacyBaseCategoryId("intl");
 const DOC = legacyBaseCategoryId("doc");
 
@@ -66,8 +66,10 @@ export function scoreCategory(
   const own = target ? target.own : [];
   const m = new Map<string, Contender>();
   const add = (res: Result, k: string, scale = 1) => {
-    if (own.includes(res.body)) return;
-    const w = s.weights[res.body] ?? 0;
+    const event = deps.catalog.getEvent(res.event);
+    const body = event && deps.catalog.getBody(event.body);
+    if (event && own.includes(event.body)) return;
+    const w = s.weights[res.event] ?? 0;
     const v = res.type === "nom" ? s.nomValue : TYPE_VALUE[res.type];
     let c = m.get(k);
     if (!c) {
@@ -82,21 +84,12 @@ export function scoreCategory(
       };
       m.set(k, c);
     }
-    c.score +=
-      w *
-      v *
-      boost(
-        deps,
-        target?.id ?? null,
-        deps.catalog.getBody(res.body),
-        res.film,
-      ) *
-      scale;
+    c.score += w * v * boost(deps, target?.id ?? null, body, res.film) * scale;
     if (scale === 1) {
       if (res.type === "win") c.wins++;
       else c.noms++;
       c.sources.push({
-        body: res.body,
+        event: res.event,
         type: res.type,
         cat: res.cat,
         note: res.note,
@@ -301,15 +294,16 @@ export function predict(
   let fixedKeys: string[] | null = null;
   let fixedRows: readonly Result[] = [];
   if (tc.fixedFrom) {
-    fixedRows = resultsService.byBodyCategory(tc.fixedFrom, tc.id, results);
+    fixedRows = resultsService.byEventCategory(tc.fixedFrom, tc.id, results);
     fixedKeys = fixedRows.map(toKey);
   }
-  // Scenario locks
-  const lockNomRows = target.nomBody
-    ? resultsService.byBodyCategory(target.nomBody, tc.id, results)
-    : [];
+  // Scenario locks (a fixed field is already announced, not a lock)
+  const lockNomRows =
+    target.nomEvent && !tc.fixedFrom
+      ? resultsService.byEventCategory(target.nomEvent, tc.id, results)
+      : [];
   const lockWinRow = resultsService
-    .byBodyCategory(target.winBody, tc.id, results)
+    .byEventCategory(target.winEvent, tc.id, results)
     .find((r) => r.type === "win");
   const lockNoms = lockNomRows.map(toKey);
   const lockWin = lockWinRow ? toKey(lockWinRow) : undefined;
@@ -426,13 +420,14 @@ export function filmTotals(
   const totals = new Map<FilmId, FilmTotalWork>();
   const events: { film: FilmId; date: string; v: number }[] = [];
   for (const r of results) {
-    if (r.body === OSCARS_SL) continue;
-    const b = catalog.getBody(r.body);
-    if (!b) continue;
+    if (r.event === OSCARS_SL) continue;
+    const event = catalog.getEvent(r.event);
+    const b = event && catalog.getBody(event.body);
+    if (!event || !b) continue;
     const f = catalog.getFilm(r.film);
     if (!f) continue;
     const v =
-      (s.weights[r.body] ?? 0) *
+      (s.weights[r.event] ?? 0) *
       (r.type === "nom" ? s.nomValue : TYPE_VALUE[r.type]);
     let x = totals.get(r.film);
     if (!x) {
@@ -451,7 +446,7 @@ export function filmTotals(
     else x.noms++;
     x.score += v;
     x.byTier[b.tier] = (x.byTier[b.tier] ?? 0) + v;
-    events.push({ film: r.film, date: b.date, v });
+    events.push({ film: r.film, date: event.date, v });
   }
   events.sort((a, b) => a.date.localeCompare(b.date));
   for (const e of events) {

@@ -2,7 +2,10 @@ import { z } from "zod";
 
 export const filmIdSchema = z.string().min(1).brand<"FilmId">();
 export const bodyIdSchema = z.string().min(1).brand<"BodyId">();
-export const eventIdSchema = z.string().min(1).brand<"EventId">();
+export const eventIdSchema = z
+  .string()
+  .regex(/\.(nominations|winners)$/)
+  .brand<"EventId">();
 export const festivalIdSchema = z.string().min(1).brand<"FestivalId">();
 const baseCategorySchema = z.enum([
   "pic",
@@ -22,7 +25,7 @@ const baseCategorySchema = z.enum([
 export const baseCategoryIdSchema = baseCategorySchema.brand<"CategoryId">();
 export const categoryIdSchema = z.string().min(1).brand<"CategoryId">();
 export const resultSchema = z.object({
-  body: bodyIdSchema,
+  event: eventIdSchema,
   cat: categoryIdSchema,
   type: z.enum(["win", "nom", "runner", "list"]),
   film: filmIdSchema,
@@ -55,19 +58,32 @@ export const filmSchema = z.strictObject({
   fest: z.string().optional(),
 });
 
-export const bodySchema = z.strictObject({
-  id: bodyIdSchema,
-  name: text,
-  short: text,
-  tier,
-  weight: z.number().nonnegative(),
+export const eventSchema = z.strictObject({
+  id: eventIdSchema,
+  kind: z.enum(["nominations", "winners"]),
   date: z.iso.date(),
-  status: z.enum(["announced", "noms", "upcoming"]),
-  kind: z.enum(["critics", "industry", "festival", "target", "honors"]),
-  uk: z.boolean().optional(),
+  status: z.enum(["upcoming", "announced"]),
+  weight: z.number().nonnegative(),
   cats: z.array(categoryIdSchema).min(1),
   note: z.string().optional(),
+  calendarLabel: text.optional(),
 });
+
+export const bodySchema = z
+  .strictObject({
+    id: bodyIdSchema,
+    name: text,
+    short: text,
+    tier,
+    kind: z.enum(["critics", "industry", "festival", "target", "honors"]),
+    uk: z.boolean().optional(),
+    note: z.string().optional(),
+    events: z.array(eventSchema).min(1),
+  })
+  .transform((body) => ({
+    ...body,
+    events: body.events.map((event) => ({ ...event, body: body.id })),
+  }));
 
 export const categorySchema = z.strictObject({
   id: categoryIdSchema,

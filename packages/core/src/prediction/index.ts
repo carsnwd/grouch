@@ -43,7 +43,7 @@ export class PredictionService {
     private readonly catalog: CatalogService,
     results: ResultsService,
   ) {
-    this.targets = buildTargets(catalog.bodies, catalog.categories);
+    this.targets = buildTargets(catalog.categories);
     this.targetIndex = new Map(this.targets.map((t) => [t.id, t]));
     this.deps = { catalog, resultsService: results };
   }
@@ -57,7 +57,7 @@ export class PredictionService {
   defaultSettings(): Settings {
     return {
       weights: Object.fromEntries(
-        this.catalog.bodies.map((b) => [b.id, b.weight]),
+        this.catalog.events.map((e) => [e.id, e.weight]),
       ),
       nomValue: TYPE_VALUE.nom,
       crossBlend: true,

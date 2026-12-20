@@ -19,7 +19,9 @@ describe("smoke", () => {
   });
 
   it("yields Oscar shortlist rows through the composed services", () => {
-    const rows = services.results.all.filter((row) => row.body === "oscars_sl");
+    const rows = services.results.all.filter(
+      (row) => row.event === "oscars_sl.winners",
+    );
     expect(rows).toHaveLength(30);
     const intl = rows.find((row) => row.cat === "intl");
     expect(intl).toBeDefined();
@@ -31,7 +33,7 @@ describe("smoke", () => {
   it("serves the YAML results through the composed services", () => {
     expect(services.results.all).toEqual(seasonData.results);
     expect(services.results.all).toContainEqual({
-      body: "afca",
+      event: "afca.winners",
       cat: "pic",
       type: "win",
       film: "ycse",

@@ -35,11 +35,12 @@ export function DashboardPage() {
     ...f.byTier,
   }));
   const announced = catalog.bodies.filter(
-    (body) => body.status !== "upcoming",
+    (body) => catalog.bodyStatus(body) !== "upcoming",
   ).length;
   const upcoming = calendar.upcoming().slice(0, 8);
   const oscar = prediction.getTarget("oscars");
-  const nominationDate = oscar.nomBody && catalog.getBody(oscar.nomBody)?.date;
+  const nominationDate =
+    oscar.nomEvent && catalog.getEvent(oscar.nomEvent)?.date;
 
   return (
     <div className="page">
@@ -132,9 +133,9 @@ export function DashboardPage() {
           <SectionCard>
             <TierStackBar data={top} height={340} tiers={catalog.tiers} />
             <p className="muted small">
-              Each result counts as body weight × result value (win 1, runner-up
-              0.5, list mention 0.4, nomination {settings.nomValue}). Segments
-              show which tier of awards the score came from.
+              Each result counts as event weight × result value (win 1,
+              runner-up 0.5, list mention 0.4, nomination {settings.nomValue}).
+              Segments show which tier of awards the score came from.
             </p>
           </SectionCard>
         </Section>
