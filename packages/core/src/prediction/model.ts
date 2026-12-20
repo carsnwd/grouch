@@ -3,6 +3,7 @@ import type { Cat, FilmId } from "../data";
 import { legacyBaseCategoryId, legacyBodyId, toEventId } from "../data";
 import type { Result, ResultsService, RType } from "../results";
 import { DEFAULT_NOM_VALUE, type Settings } from "../settings";
+import { eventRelevanceMultiplier } from "./coverage";
 import type { Target, TargetCat, TargetId } from "./targets";
 
 type Source = Pick<Result, "event" | "type" | "cat" | "note">;
@@ -29,14 +30,9 @@ function boost(
   body: Body | undefined,
   film: FilmId,
 ): number {
-  let m = 1;
+  let m = eventRelevanceMultiplier(target, body);
   if (!body) return m;
-  if (target === "bafta") {
-    if (body.uk) m *= 1.6;
-    if (deps.catalog.getFilm(film)?.brit) m *= 1.25;
-  }
-  if (target === "sag" && body.kind === "festival") m *= 0.6;
-  if (target === "gg" && body.kind === "festival") m *= 0.8;
+  if (target === "bafta" && deps.catalog.getFilm(film)?.brit) m *= 1.25;
   return m;
 }
 
@@ -57,6 +53,7 @@ export function scoreCategory(
   results: readonly Result[],
   s: Settings,
   target: Target | null,
+  castFilms?: readonly FilmId[],
 ): Map<string, Contender> {
   const own = target ? target.own : [];
   const m = new Map<string, Contender>();
@@ -98,7 +95,10 @@ export function scoreCategory(
     const acting = actingCats.map((c) =>
       scoreCategory(deps, c, results, s, target),
     );
-    const films = new Set<FilmId>();
+    // `castFilms` seeds the proxy field (e.g. the central field) so that a
+    // picture-only event still contributes to films whose acting evidence
+    // lives elsewhere.
+    const films = new Set<FilmId>(castFilms);
     for (const mm of acting) {
       for (const c of mm.values()) {
         films.add(c.film);
@@ -241,8 +241,9 @@ export function winProbabilities(
   nomP: readonly number[],
   top: number,
   lockWin: string | undefined,
+  temperatureFactor = 1,
 ): number[] {
-  const tau = Math.max(0.45, 0.2 * top);
+  const tau = Math.max(0.45, 0.2 * top) / temperatureFactor;
   let w = cands.map((c, i) => nomP[i] * Math.exp((c.score - top) / tau));
   if (lockWin) w = cands.map((c) => (c.key === lockWin ? 1 : 0));
   const tw = w.reduce((a, b) => a + b, 0) || 1;
@@ -262,22 +263,60 @@ export interface Prediction {
   readonly sources: readonly Source[];
 }
 
-export function predict(
+/** The pre-lock scored field for a target category: blended scores filtered
+ *  to eligible films. The Globes' combined screenplay merges both
+ *  screenplay bases. */
+export function categoryContenders(
   deps: ModelDeps,
   target: Target,
   tc: TargetCat,
   results: readonly Result[],
   s: Settings,
-): Prediction[] {
-  const { resultsService } = deps;
-  let cands = (
+  castFilms?: readonly FilmId[],
+): Contender[] {
+  return (
     target.id === "gg" && tc.id === "scr"
       ? [
           ...blended(deps, "oscr", results, s, target),
           ...blended(deps, "ascr", results, s, target),
         ]
-      : blended(deps, tc.base, results, s, target)
+      : castFilms && tc.base === "cast"
+        ? [
+            ...scoreCategory(
+              deps,
+              tc.base,
+              results,
+              s,
+              target,
+              castFilms,
+            ).values(),
+          ]
+        : blended(deps, tc.base, results, s, target)
   ).filter((c) => eligible(deps, target.id, tc.base, c.film));
+}
+
+export interface ScoredField {
+  /** Contenders sorted by score descending — the central display order. */
+  readonly cands: readonly Contender[];
+  /** The field is a fixed announced slate (nomP is 1 for everyone). */
+  readonly fixed: boolean;
+  /** Effective locked-nomination keys (already in field order). */
+  readonly lockNoms: readonly string[];
+  readonly lockWin: string | undefined;
+}
+
+/** Scored field plus effective locks: announced fixed slates and scenario
+ *  nomination/winner locks are forced into the field with a zero-score
+ *  basis when they are not already scored. */
+export function fieldCandidates(
+  deps: ModelDeps,
+  target: Target,
+  tc: TargetCat,
+  results: readonly Result[],
+  s: Settings,
+): ScoredField {
+  const { resultsService } = deps;
+  let cands = categoryContenders(deps, target, tc, results, s);
 
   const isPerson = deps.catalog.categories.find(
     (c) => c.id === tc.base,
@@ -338,15 +377,30 @@ export function predict(
   if (keys) cands = cands.filter((c) => keys.includes(c.key));
 
   cands.sort((a, b) => b.score - a.score);
-  const N = tc.slots;
-  const top = Math.max(cands[0]?.score ?? 1, 0.5);
+  return { cands, fixed: !!fixedKeys, lockNoms, lockWin };
+}
+
+/** Post-lock probabilities for a scored field, shared by the central
+ *  predict() path and confidence draws. `temperatureFactor < 1` flattens
+ *  both curves for thin evidence; `1` keeps the authored arithmetic. */
+export function fieldProbabilities(
+  cands: readonly Pick<Contender, "key" | "score">[],
+  slots: number,
+  fixed: boolean,
+  lockNoms: readonly string[],
+  lockWin: string | undefined,
+  temperatureFactor: number,
+): { nomP: number[]; winP: number[] } {
+  const N = slots;
+  let top = 0.5;
+  for (const c of cands) if (c.score > top) top = c.score;
 
   // Nomination probabilities
   let nomP: number[];
-  if (fixedKeys) nomP = cands.map(() => 1);
+  if (fixed) nomP = cands.map(() => 1);
   else {
     const n = cands.length;
-    const scale = Math.max(0.35, 0.08 * top);
+    const scale = Math.max(0.35, 0.08 * top) / temperatureFactor;
     const locked = new Set(lockNoms);
     if (lockWin) locked.add(lockWin);
     const lockedCount = cands.filter((c) => locked.has(c.key)).length;
@@ -357,11 +411,23 @@ export function predict(
       .filter((i) => i >= 0);
     nomP = cands.map(() => 0);
     if (!full && want > 0 && free.length) {
-      if (free.length <= want)
+      if (free.length <= want) {
+        // Underfilled field: shrink score ratios about the open-field
+        // average as evidence thins, preserving the factor-1 path exactly.
+        const mean =
+          temperatureFactor === 1
+            ? 0
+            : free.reduce((sum, i) => sum + cands[i].score / top, 0) /
+              free.length;
         free.forEach((i) => {
-          nomP[i] = Math.min(0.97, 0.55 + 0.45 * (cands[i].score / top));
+          const relative = cands[i].score / top;
+          const adjusted =
+            temperatureFactor === 1
+              ? relative
+              : mean + temperatureFactor * (relative - mean);
+          nomP[i] = Math.min(0.97, 0.55 + 0.45 * adjusted);
         });
-      else {
+      } else {
         const curve = nominationCurve(
           free.map((i) => cands[i].score),
           want,
@@ -379,7 +445,29 @@ export function predict(
   }
 
   // Win probabilities
-  const w = winProbabilities(cands, nomP, top, lockWin);
+  const winP = winProbabilities(cands, nomP, top, lockWin, temperatureFactor);
+  return { nomP, winP };
+}
+
+export function predict(
+  deps: ModelDeps,
+  target: Target,
+  tc: TargetCat,
+  results: readonly Result[],
+  s: Settings,
+  temperatureFactor = 1,
+): Prediction[] {
+  const { resultsService } = deps;
+  const field = fieldCandidates(deps, target, tc, results, s);
+  const { cands, fixed, lockNoms, lockWin } = field;
+  const { nomP, winP } = fieldProbabilities(
+    cands,
+    tc.slots,
+    fixed,
+    lockNoms,
+    lockWin,
+    temperatureFactor,
+  );
 
   return cands.map((c, i) => ({
     key: c.key,
@@ -388,9 +476,9 @@ export function predict(
     label: resultsService.labelOf(c.film, c.person),
     score: c.score,
     nomP: nomP[i],
-    winP: w[i],
+    winP: winP[i],
     sources: c.sources,
-    fixed: !!fixedKeys,
+    fixed,
     locked:
       lockWin === c.key ? "win" : lockNoms.includes(c.key) ? "nom" : undefined,
   }));

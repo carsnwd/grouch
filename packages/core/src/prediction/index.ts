@@ -1,6 +1,8 @@
 import type { CatalogService } from "../catalog";
 import type { Result, ResultsService } from "../results";
-import { defaultSettings, type Settings } from "../settings";
+import { CONFIDENCE_CONFIG, defaultSettings, type Settings } from "../settings";
+import { computeConfidence, type PredictionConfidence } from "./confidence";
+import { type EvidenceCoverage, evidenceCoverage } from "./coverage";
 import {
   eligible,
   type FilmTotal,
@@ -16,6 +18,11 @@ import {
   type TargetId,
 } from "./targets";
 
+export type {
+  ConfidenceLabel,
+  PredictionConfidence,
+} from "./confidence";
+export type { EvidenceCoverage } from "./coverage";
 export type { FilmTotal, Prediction } from "./model";
 
 /** A contender that can be locked in a target category. `inScoredField`
@@ -30,6 +37,11 @@ export type { Target, TargetCat, TargetId } from "./targets";
 
 type Memo = {
   predictions: Map<TargetId, WeakMap<TargetCat, readonly Prediction[]>>;
+  coverage: Map<TargetId, WeakMap<TargetCat, EvidenceCoverage>>;
+  confidence: Map<
+    TargetId,
+    WeakMap<TargetCat, Map<number, PredictionConfidence>>
+  >;
   filmTotals?: readonly FilmTotal[];
 };
 
@@ -75,10 +87,114 @@ export class PredictionService {
     }
     let memo = bySettings.get(settings);
     if (!memo) {
-      memo = { predictions: new Map() };
+      memo = {
+        predictions: new Map(),
+        coverage: new Map(),
+        confidence: new Map(),
+      };
       bySettings.set(settings, memo);
     }
     return memo;
+  }
+
+  /** Evidence coverage for a target category: injected base results are the
+   *  "real" set, `results` is the caller's effective set (base or base +
+   *  scenario). */
+  coverage(
+    id: TargetId,
+    cat: TargetCat,
+    results: readonly Result[],
+    settings: Settings,
+  ): EvidenceCoverage {
+    const memo = this.memoize(results, settings);
+    let byCat = memo.coverage.get(id);
+    if (!byCat) {
+      byCat = new WeakMap();
+      memo.coverage.set(id, byCat);
+    }
+    const cached = byCat.get(cat);
+    if (cached) return cached;
+    const cov = evidenceCoverage(
+      this.deps.catalog,
+      this.getTarget(id),
+      cat,
+      this.deps.resultsService.all,
+      results,
+      settings,
+    );
+    byCat.set(cat, cov);
+    return cov;
+  }
+
+  /** Reported evidence share across all of a target's categories from real
+   *  results only; 0 when no evidence is scheduled at all. */
+  seasonCoverage(id: TargetId, settings: Settings): number {
+    const target = this.getTarget(id);
+    const real = this.deps.resultsService.all;
+    let reported = 0;
+    let scheduled = 0;
+    for (const cat of target.cats) {
+      const cov = this.coverage(id, cat, real, settings);
+      reported += cov.reportedWeight;
+      scheduled += cov.scheduledWeight;
+    }
+    return scheduled === 0 ? 0 : reported / scheduled;
+  }
+
+  /** Coverage-driven temperature: full coverage keeps the authored curves,
+   *  no coverage flattens them toward the configured floor. */
+  private temperatureFactor(
+    id: TargetId,
+    cat: TargetCat,
+    results: readonly Result[],
+    settings: Settings,
+  ): number {
+    if (!settings.temperProbabilities) return 1;
+    return (
+      CONFIDENCE_CONFIG.coverageFloor +
+      (1 - CONFIDENCE_CONFIG.coverageFloor) *
+        this.coverage(id, cat, results, settings).real
+    );
+  }
+
+  /** Seeded stability analysis over `results` (the effective set): hold
+   *  rate for the central win leader, per-contender win-probability bands,
+   *  decisiveness, gap and a coverage-aware label. */
+  confidence(
+    id: TargetId,
+    cat: TargetCat,
+    results: readonly Result[],
+    settings: Settings,
+    seed: number = CONFIDENCE_CONFIG.seed,
+  ): PredictionConfidence {
+    const memo = this.memoize(results, settings);
+    let byCat = memo.confidence.get(id);
+    if (!byCat) {
+      byCat = new WeakMap();
+      memo.confidence.set(id, byCat);
+    }
+    let bySeed = byCat.get(cat);
+    if (!bySeed) {
+      bySeed = new Map();
+      byCat.set(cat, bySeed);
+    }
+    const cached = bySeed.get(seed);
+    if (cached) return cached;
+    const target = this.getTarget(id);
+    const real = this.coverage(id, cat, results, settings).real;
+    const conf = computeConfidence(
+      this.deps,
+      target,
+      cat,
+      results,
+      settings,
+      this.predict(id, cat, results, settings),
+      real,
+      this.temperatureFactor(id, cat, results, settings),
+      seed,
+    );
+    bySeed.set(seed, conf);
+    return conf;
   }
 
   predict(
@@ -101,6 +217,7 @@ export class PredictionService {
       cat,
       results,
       settings,
+      this.temperatureFactor(id, cat, results, settings),
     );
     byCat.set(cat, preds);
     return preds;

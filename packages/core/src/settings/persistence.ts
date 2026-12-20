@@ -2,7 +2,7 @@ import type { CatalogService } from "../catalog";
 import type { EventId } from "../data";
 import type { Result, ResultsService } from "../results";
 import type { KeyValueStore } from "../shared";
-import { defaultSettings, type Settings } from "./defaults";
+import { CONFIDENCE_CONFIG, defaultSettings, type Settings } from "./defaults";
 import { LEGACY_EVENT_IDS } from "./legacy-event-ids";
 
 const STORAGE_KEY = "grouch-v1";
@@ -17,6 +17,8 @@ interface NormalizedState {
   weights: Settings["weights"];
   nomValue?: number;
   crossBlend?: boolean;
+  temperProbabilities?: boolean;
+  stabilitySigma?: number;
   scenario: readonly Result[];
 }
 
@@ -67,6 +69,17 @@ function normalize(
   if (typeof raw.crossBlend === "boolean") {
     out.crossBlend = raw.crossBlend;
   }
+  if (typeof raw.temperProbabilities === "boolean") {
+    out.temperProbabilities = raw.temperProbabilities;
+  }
+  if (
+    typeof raw.stabilitySigma === "number" &&
+    Number.isFinite(raw.stabilitySigma) &&
+    raw.stabilitySigma >= 0 &&
+    raw.stabilitySigma <= CONFIDENCE_CONFIG.maxSigma
+  ) {
+    out.stabilitySigma = raw.stabilitySigma;
+  }
 
   const scenario = Array.isArray(raw.scenario)
     ? raw.scenario.flatMap((row) => {
@@ -112,6 +125,8 @@ const merged = (
     weights: { ...defaults.weights, ...n.weights },
     nomValue: n.nomValue ?? defaults.nomValue,
     crossBlend: n.crossBlend ?? defaults.crossBlend,
+    temperProbabilities: n.temperProbabilities ?? defaults.temperProbabilities,
+    stabilitySigma: n.stabilitySigma ?? defaults.stabilitySigma,
   },
   scenario: n.scenario,
   ...rest,
