@@ -16,13 +16,16 @@ export const DEFAULT_NOM_VALUE = 0.35;
 export const CONFIDENCE_CONFIG = {
   draws: 300,
   seed: 20261219,
-  defaultSigma: 0.35,
+  defaultSigma: 0.5,
   maxSigma: 1,
   coverageFloor: 0.4,
-  lowCoverage: 0.35,
-  lowHoldRate: 0.55,
+  lowCoverage: 0.3,
+  lowHoldRate: 0.6,
+  /** Leader's win probability minus the runner-up's. */
+  lowGap: 0.1,
   highCoverage: 0.6,
-  highHoldRate: 0.8,
+  highHoldRate: 0.85,
+  highGap: 0.3,
 } as const;
 
 export function defaultSettings(catalog: CatalogService): Settings {

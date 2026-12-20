@@ -15,7 +15,7 @@ bodies:
         kind: winners
         date: 2026-01-30
         status: announced
-        weight: 1.5
+        weight: 1
         cats:
           - pic
           - intl
@@ -30,7 +30,7 @@ bodies:
         kind: winners
         date: 2026-02-21
         status: announced
-        weight: 1.5
+        weight: 1
         cats:
           - pic
           - dir
@@ -82,7 +82,7 @@ bodies:
         kind: winners
         date: 2026-09-20
         status: announced
-        weight: 5.25
+        weight: 3.5
         cats:
           - pic
           - doc
@@ -200,7 +200,7 @@ bodies:
         kind: winners
         date: 2026-12-03
         status: announced
-        weight: 5.5
+        weight: 3.5
         note: List-based honor
         cats:
           - pic
@@ -255,7 +255,7 @@ bodies:
         kind: winners
         date: 2026-12-06
         status: announced
-        weight: 2
+        weight: 1.5
         cats:
           - pic
           - dir
@@ -276,7 +276,7 @@ bodies:
         kind: winners
         date: 2026-12-06
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -314,7 +314,7 @@ bodies:
         kind: nominations
         date: 2026-12-07
         status: announced
-        weight: 6
+        weight: 4.5
         note: Ceremony Jan 10, 2027
         cats:
           - pic_d
@@ -333,7 +333,7 @@ bodies:
         kind: winners
         date: 2027-01-10
         status: upcoming
-        weight: 7
+        weight: 5.5
         cats:
           - pic_d
           - pic_mc
@@ -357,7 +357,7 @@ bodies:
         kind: winners
         date: 2026-12-10
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -433,7 +433,7 @@ bodies:
         kind: winners
         date: 2026-12-09
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - intl
   - id: afcc
@@ -446,7 +446,7 @@ bodies:
         kind: winners
         date: 2026-12-02
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -469,7 +469,7 @@ bodies:
         kind: winners
         date: 2026-12-17
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -492,7 +492,7 @@ bodies:
         kind: winners
         date: 2026-12-13
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - act
@@ -511,7 +511,7 @@ bodies:
         kind: winners
         date: 2026-12-15
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -532,7 +532,7 @@ bodies:
         kind: winners
         date: 2026-12-17
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - dir
           - sactr
@@ -549,7 +549,7 @@ bodies:
         kind: winners
         date: 2026-12-06
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -567,7 +567,7 @@ bodies:
         kind: winners
         date: 2026-12-18
         status: announced
-        weight: 0.75
+        weight: 0.25
         cats:
           - pic
           - dir
@@ -589,7 +589,7 @@ bodies:
         kind: winners
         date: 2026-12-07
         status: announced
-        weight: 0.75
+        weight: 0.25
         cats:
           - pic
           - dir
@@ -608,7 +608,7 @@ bodies:
         kind: winners
         date: 2026-12-14
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -630,7 +630,7 @@ bodies:
         kind: winners
         date: 2026-12-19
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -652,7 +652,7 @@ bodies:
         kind: winners
         date: 2026-12-19
         status: announced
-        weight: 0.75
+        weight: 0.25
         cats:
           - pic
           - dir
@@ -674,7 +674,7 @@ bodies:
         kind: winners
         date: 2026-12-15
         status: announced
-        weight: 0.75
+        weight: 0.25
         cats:
           - pic
           - act
@@ -694,7 +694,7 @@ bodies:
         kind: winners
         date: 2026-12-13
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -715,7 +715,7 @@ bodies:
         kind: winners
         date: 2026-12-14
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -737,7 +737,7 @@ bodies:
         kind: winners
         date: 2026-12-15
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -760,7 +760,7 @@ bodies:
         kind: winners
         date: 2026-12-13
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -779,7 +779,7 @@ bodies:
         kind: nominations
         date: 2027-01-06
         status: upcoming
-        weight: 6
+        weight: 7
         cats:
           - act
           - actr
@@ -807,7 +807,7 @@ bodies:
         kind: nominations
         date: 2027-01-07
         status: upcoming
-        weight: 6
+        weight: 7
         cats:
           - dir
       - id: dga.winners
@@ -829,7 +829,7 @@ bodies:
         kind: nominations
         date: 2027-01-08
         status: upcoming
-        weight: 6
+        weight: 7
         cats:
           - pic
           - anim
@@ -854,7 +854,7 @@ bodies:
         kind: nominations
         date: 2027-01-15
         status: upcoming
-        weight: 5
+        weight: 4
         note: Date TBA
         cats:
           - oscr
@@ -863,7 +863,7 @@ bodies:
         kind: winners
         date: 2027-02-14
         status: upcoming
-        weight: 8
+        weight: 6
         note: Date TBA
         cats:
           - oscr
