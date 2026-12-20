@@ -1,19 +1,18 @@
-export { prototypeResults } from "./prototype";
-import type { z } from "zod";
+export { buildPrototypeResults } from "./prototype";
 import type { CatalogService } from "../catalog";
-import { bodyIdSchema, resultSchema } from "../data";
-import type { BodyId, CategoryId, FilmId } from "../data";
+import { legacyBodyId, parseResult, tryParseResult } from "../data";
+import type { BodyId, CategoryId, FilmId, ParsedResult } from "../data";
 
-export type Result = Readonly<z.infer<typeof resultSchema>>;
+export type Result = Readonly<ParsedResult>;
 export type RType = Result["type"];
 
-const OSCARS_SL = bodyIdSchema.parse("oscars_sl");
+const OSCARS_SL = legacyBodyId("oscars_sl");
 
 const NOM_SOURCES = new Map<BodyId, BodyId>([
-  [bodyIdSchema.parse("cca_w"), bodyIdSchema.parse("cca")],
-  [bodyIdSchema.parse("gg_w"), bodyIdSchema.parse("gg")],
-  [bodyIdSchema.parse("spirit_w"), bodyIdSchema.parse("spirit")],
-  [bodyIdSchema.parse("london_w"), bodyIdSchema.parse("london")],
+  [legacyBodyId("cca_w"), legacyBodyId("cca")],
+  [legacyBodyId("gg_w"), legacyBodyId("gg")],
+  [legacyBodyId("spirit_w"), legacyBodyId("spirit")],
+  [legacyBodyId("london_w"), legacyBodyId("london")],
 ]);
 
 export class ResultsService {
@@ -67,9 +66,9 @@ export class ResultsService {
     return this.shortlists.get(cat)?.has(film) ?? false;
   }
 
-  /** Parse one untrusted row into a Result; throws ZodError on invalid data. */
+  /** Parse one untrusted row into a Result; throws on invalid data. */
   parse(value: unknown): Result {
-    return resultSchema.parse(value);
+    return parseResult(value);
   }
 
   /** Validate persisted rows (e.g. a stored scenario): returns the valid
@@ -78,8 +77,8 @@ export class ResultsService {
     if (!Array.isArray(value)) return [];
     const rows: Result[] = [];
     for (const row of value) {
-      const parsed = resultSchema.safeParse(row);
-      if (parsed.success) rows.push(parsed.data);
+      const parsed = tryParseResult(row);
+      if (parsed) rows.push(parsed);
     }
     return rows;
   }

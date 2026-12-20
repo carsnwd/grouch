@@ -1,10 +1,9 @@
 import {
+  buildPrototypeResults,
   type Clock,
   createServices,
-  prototypeCalendarExtras,
-  prototypeCatalogData,
-  prototypeResults,
 } from "@grouch/core";
+import seasonData from "virtual:season-data";
 
 export const systemClock: Clock = {
   today() {
@@ -16,8 +15,7 @@ export const systemClock: Clock = {
 };
 
 export const services = createServices({
-  data: prototypeCatalogData,
-  results: prototypeResults,
+  data: seasonData,
+  results: buildPrototypeResults(seasonData.shortlistResults),
   clock: systemClock,
-  calendarExtras: prototypeCalendarExtras,
 });

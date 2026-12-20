@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createServices, prototypeCatalogData } from "../src";
-import { categoryIdSchema, filmIdSchema } from "../src/data";
+import { createServices } from "../src";
+import { categoryIdSchema, filmIdSchema } from "../src/data/schema";
+import { seasonData } from "./season-fixture";
 
 const { catalog } = createServices({
-  data: prototypeCatalogData,
+  data: seasonData,
   clock: { today: () => "2026-12-19" },
 });
 

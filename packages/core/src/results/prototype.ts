@@ -1,6 +1,6 @@
 // Prototype results fixture relocated from the legacy web data.ts.
-// Row data and order preserved verbatim; IDs are branded via resultSchema.
-import { resultSchema } from "../data";
+// Row data and order preserved verbatim; IDs are branded via parseResult.
+import { parseResult } from "../data";
 import type { Result, RType } from "./index";
 
 const out: Result[] = [];
@@ -12,7 +12,7 @@ const r = (
   person?: string,
   note?: string,
 ) => {
-  out.push(resultSchema.parse({ body, cat, type, film, person, note }));
+  out.push(parseResult({ body, cat, type, film, person, note }));
 };
 const noms = (body: string, cat: string, list: [string, string?][]) =>
   list.forEach(([f, p]) => {
@@ -620,48 +620,9 @@ r("cfca", "doc", "win", "ycse");
 r("cfca", "anim", "win", "wildwood");
 
 // ---- Oscar shortlists (Dec 15)
-const OSCAR_SHORTLIST: Record<string, string[]> = {
-  intl: [
-    "adultsup",
-    "sudden",
-    "benimana",
-    "coward",
-    "dreamed",
-    "fatherland",
-    "filipinana",
-    "fjord",
-    "bola",
-    "minotaur",
-    "middleeast",
-    "possible",
-    "rehearsals",
-    "rose",
-    "womanunknown",
-  ],
-  doc: [
-    "amdoctor",
-    "askejean",
-    "bend",
-    "birdswar",
-    "fourteenth",
-    "foxpink",
-    "musk",
-    "naza",
-    "harlem",
-    "oneinmillion",
-    "rehearsals",
-    "remake",
-    "stealstory",
-    "tohold",
-    "ycse",
-  ],
-};
-OSCAR_SHORTLIST.intl.forEach((f) => {
-  r("oscars_sl", "intl", "list", f, undefined, "Oscar shortlist");
-});
-OSCAR_SHORTLIST.doc.forEach((f) => {
-  r("oscars_sl", "doc", "list", f, undefined, "Oscar shortlist");
-});
+// Parsed shortlist rows are injected at this position to preserve the
+// original result order.
+const shortlistStart = out.length;
 
 // ---- London Critics' Circle nominations
 noms("london", "pic", [
@@ -798,4 +759,12 @@ T(
 );
 T("anim", "coyote", undefined, "MMCG SFBAFCC");
 
-export const prototypeResults: readonly Result[] = out;
+export function buildPrototypeResults(
+  shortlistResults: readonly Result[],
+): readonly Result[] {
+  return [
+    ...out.slice(0, shortlistStart),
+    ...shortlistResults,
+    ...out.slice(shortlistStart),
+  ];
+}

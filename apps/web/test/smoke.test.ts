@@ -1,8 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { FILMS } from "../src/data";
+import seasonData from "virtual:season-data";
+import { services } from "../src/di/services";
 
 describe("smoke", () => {
-  it("loads prototype data", () => {
-    expect(FILMS.length).toBeGreaterThan(0);
+  it("loads real season data through the virtual module", () => {
+    expect(seasonData.films.length).toBeGreaterThan(0);
+    expect(seasonData.calendarExtras.length).toBeGreaterThan(0);
+  });
+
+  it("serves catalog data through the composed services", () => {
+    const odyssey = seasonData.films.find(
+      (film) => film.title === "The Odyssey",
+    );
+    expect(odyssey).toBeDefined();
+    expect(odyssey && services.catalog.getFilm(odyssey.id)?.title).toBe(
+      "The Odyssey",
+    );
+  });
+
+  it("yields Oscar shortlist rows through the composed services", () => {
+    const rows = services.results.all.filter((row) => row.body === "oscars_sl");
+    expect(rows).toHaveLength(30);
+    const intl = rows.find((row) => row.cat === "intl");
+    expect(intl).toBeDefined();
+    expect(
+      intl && services.results.isOnOscarShortlist(intl.cat, intl.film),
+    ).toBe(true);
   });
 });

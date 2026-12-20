@@ -1,13 +1,9 @@
 import { describe, expect, it } from "vitest";
-import {
-  createServices,
-  prototypeCalendarExtras,
-  prototypeCatalogData,
-} from "../src";
+import { createServices } from "../src";
+import { seasonData } from "./season-fixture";
 
 const { calendar } = createServices({
-  data: prototypeCatalogData,
-  calendarExtras: prototypeCalendarExtras,
+  data: seasonData,
   clock: { today: () => "2026-12-19" },
 });
 
@@ -32,8 +28,7 @@ describe("CalendarService", () => {
   it("follows a mutable clock without stale caching", () => {
     let today = "2027-01-07";
     const { calendar } = createServices({
-      data: prototypeCatalogData,
-      calendarExtras: prototypeCalendarExtras,
+      data: seasonData,
       clock: { today: () => today },
     });
     expect(calendar.upcoming().slice(0, 2)).toEqual([

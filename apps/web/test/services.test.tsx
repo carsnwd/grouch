@@ -3,17 +3,15 @@ import {
   CatalogService,
   createServices,
   PredictionService,
-  prototypeCatalogData,
   ResultsService,
 } from "@grouch/core";
+import seasonData from "virtual:season-data";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { ServicesProvider, useService } from "../src/di/ServicesProvider";
 
-const odyssey = prototypeCatalogData.films.find(
-  (f) => f.title === "The Odyssey",
-);
-if (!odyssey) throw new Error("prototype fixture missing The Odyssey");
+const odyssey = seasonData.films.find((f) => f.title === "The Odyssey");
+if (!odyssey) throw new Error("season fixture missing The Odyssey");
 const odysseyId = odyssey.id;
 
 const clock = { today: () => "2026-12-19" };
@@ -46,7 +44,7 @@ function MissingProviderConsumer() {
 
 describe("ServicesProvider/useService", () => {
   it("resolves the supplied service and infers its type from the class", () => {
-    const services = createServices({ data: prototypeCatalogData, clock });
+    const services = createServices({ data: seasonData, clock });
     expect(
       renderToStaticMarkup(
         <ServicesProvider services={services}>
@@ -64,7 +62,7 @@ describe("ServicesProvider/useService", () => {
     expect(() =>
       renderToStaticMarkup(
         <ServicesProvider
-          services={createServices({ data: prototypeCatalogData, clock })}
+          services={createServices({ data: seasonData, clock })}
         >
           <UnregisteredConsumer />
         </ServicesProvider>,

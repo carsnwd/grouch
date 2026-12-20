@@ -1,4 +1,5 @@
-import { createServices, prototypeCatalogData } from "@grouch/core";
+import { createServices } from "@grouch/core";
+import seasonData from "virtual:season-data";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -8,7 +9,7 @@ import {
 } from "../src/state/app-state";
 
 const { results: resultsService } = createServices({
-  data: prototypeCatalogData,
+  data: seasonData,
   clock: { today: () => "2026-12-19" },
 });
 

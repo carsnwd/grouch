@@ -1,7 +1,5 @@
 import type { CatalogService } from "../catalog";
 
-export { prototypeCalendarExtras } from "./prototype";
-
 export interface Clock {
   /** Current calendar date in YYYY-MM-DD format. */
   today(): string;

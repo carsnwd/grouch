@@ -3,7 +3,8 @@
   "compilerOptions": {
     "lib": ["ES2021"],
     "types": [],
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true
   },
   "include": ["src", "test"]
 }

@@ -1,0 +1,18 @@
+import bodies from "../../../data/bodies.yaml?raw";
+import calendar from "../../../data/calendar.yaml?raw";
+import categories from "../../../data/categories.yaml?raw";
+import festivals from "../../../data/festivals.yaml?raw";
+import films from "../../../data/films.yaml?raw";
+import shortlists from "../../../data/shortlists.yaml?raw";
+import { parseSeasonData, type SeasonFiles } from "../src/data/season-data";
+
+export const rawFiles: SeasonFiles = {
+  "films.yaml": films,
+  "bodies.yaml": bodies,
+  "categories.yaml": categories,
+  "shortlists.yaml": shortlists,
+  "festivals.yaml": festivals,
+  "calendar.yaml": calendar,
+};
+
+export const seasonData = parseSeasonData(rawFiles);

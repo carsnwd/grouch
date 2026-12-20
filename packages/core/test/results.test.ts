@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createServices, prototypeCatalogData } from "../src";
+import { createServices } from "../src";
 import {
   bodyIdSchema,
   categoryIdSchema,
   filmIdSchema,
   resultSchema,
-} from "../src/data";
+} from "../src/data/schema";
 import { results as prototype } from "./golden-harness";
+import { seasonData } from "./season-fixture";
 
 const parse = resultSchema.parse.bind(resultSchema);
 const rows = [
@@ -16,7 +17,7 @@ const rows = [
 ];
 
 const { results: svc } = createServices({
-  data: prototypeCatalogData,
+  data: seasonData,
   results: rows,
   clock: { today: () => "2026-12-19" },
 });
@@ -73,7 +74,7 @@ describe("ResultsService", () => {
     // A scenario/effective row cannot add to the base shortlist: the lookup
     // is derived from the service's own `all` rows only.
     const { results: scoped } = createServices({
-      data: prototypeCatalogData,
+      data: seasonData,
       results: [
         ...prototype.all,
         parse({ body: "oscars_sl", cat: "intl", type: "list", film: "ycse" }),
@@ -110,6 +111,39 @@ describe("ResultsService", () => {
     ).toEqual([rows[0], rows[2]]);
     expect(svc.parseStored("not-an-array")).toEqual([]);
     expect(svc.parseStored([bad, { cat: 7 }])).toEqual([]);
+  });
+
+  it("parseStored keeps normal input while dropping unknown fields", () => {
+    expect(
+      svc.parseStored([
+        {
+          body: "a_body",
+          cat: "pic",
+          type: "win",
+          film: "odyssey",
+          person: "Someone",
+          bogus: "extra",
+        },
+      ]),
+    ).toEqual([
+      {
+        body: "a_body",
+        cat: "pic",
+        type: "win",
+        film: "odyssey",
+        person: "Someone",
+      },
+    ]);
+  });
+
+  it("parseStored rejects malformed rows", () => {
+    const valid = { body: "a_body", cat: "pic", type: "win", film: "odyssey" };
+    expect(svc.parseStored([{ ...valid, person: 5 }])).toEqual([]);
+    expect(svc.parseStored([{ ...valid, note: null }])).toEqual([]);
+    expect(svc.parseStored([{ ...valid, body: "" }])).toEqual([]);
+    expect(svc.parseStored([{ ...valid, cat: undefined }])).toEqual([]);
+    expect(svc.parseStored([{ ...valid, type: "bogus" }])).toEqual([]);
+    expect(svc.parseStored(["not-an-object"])).toEqual([]);
   });
 
   it("nominationsFor maps winner events to their nomination bodies", () => {
