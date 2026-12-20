@@ -6,11 +6,11 @@ winners:
     - { type: win, film: sudden, person: Ryusuke Hamaguchi }
     - { type: runner, film: possible, person: Lee Chang-dong }
   actr:
-    - { type: win, film: possible, person: Jeon Do-yeon, order: 206 }
-    - { type: runner, film: sudden, person: Virginie Efira, order: 208 }
-    - { type: runner, film: debut, person: Julianne Moore, order: 209 }
+    - { type: win, film: possible, person: Jeon Do-yeon }
+    - { type: runner, film: sudden, person: Virginie Efira }
+    - { type: runner, film: debut, person: Julianne Moore }
   act:
-    - { type: win, film: elsinore, person: Andrew Scott, order: 207 }
+    - { type: win, film: elsinore, person: Andrew Scott }
   sactr:
     - { type: win, film: sudden, person: Tao Okamoto }
     - { type: win, film: mouse, person: Sophie Okonedo }

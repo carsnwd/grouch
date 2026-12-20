@@ -1,19 +1,19 @@
 winners:
   pic:
-    - { type: win, film: odyssey, order: 440 }
+    - { type: win, film: odyssey }
   dir:
-    - { type: win, film: odyssey, person: Christopher Nolan, order: 446 }
+    - { type: win, film: odyssey, person: Christopher Nolan }
   act:
-    - { type: win, film: whn, person: John Malkovich, order: 459 }
+    - { type: win, film: whn, person: John Malkovich }
   actr:
-    - { type: win, film: debut, person: Julianne Moore, order: 473 }
+    - { type: win, film: debut, person: Julianne Moore }
   sact:
-    - { type: win, film: debut, person: Paul Giamatti, order: 485 }
+    - { type: win, film: debut, person: Paul Giamatti }
   scr:
-    - { type: win, film: whn, order: 519 }
+    - { type: win, film: whn }
   intl:
-    - { type: win, film: sudden, order: 523 }
+    - { type: win, film: sudden }
   doc:
-    - { type: win, film: ycse, order: 539 }
+    - { type: win, film: ycse }
   anim:
-    - { type: win, film: wildwood, order: 551 }
+    - { type: win, film: wildwood }

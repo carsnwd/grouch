@@ -37,17 +37,6 @@ export function isResultFile(name: string): name is ResultFile {
   return /^results\/[^/]+\.yaml$/.test(name);
 }
 
-/** Golden Globes split category ids, valid only for the gg/gg_w bodies and
- *  mapped to their base catalog category for validation. */
-const globeBase = new Map<string, string>([
-  ["pic_d", "pic"],
-  ["pic_mc", "pic"],
-  ["act_d", "act"],
-  ["act_mc", "act"],
-  ["actr_d", "actr"],
-  ["actr_mc", "actr"],
-]);
-
 /** Levenshtein edit distance over NFC code points (standard two-row DP). */
 const editDistance = (a: string, b: string): number => {
   const from = Array.from(a.normalize("NFC"));
@@ -285,24 +274,28 @@ export function parseSeasonData(
   );
   indexIds("festivals.yaml", [], "festival", festivalEntries);
 
-  // "cast" is the legacy SAG ensemble category and "scr" a combined
-  // screenplay award: both known to Cat but omitted from the prediction
-  // catalog; scr is known while the catalog has either screenplay category.
-  const knownCatalogCat = (cat: string): boolean =>
-    cat === "cast" ||
-    (cat === "scr" && (categoryIds.has("oscr") || categoryIds.has("ascr"))) ||
-    categoryIds.has(cat);
+  if (categoriesValue !== undefined) {
+    for (const { index, value: category } of categoryEntries) {
+      if (category.base !== undefined && !categoryIds.has(category.base)) {
+        add(
+          "categories.yaml",
+          [index, "base"],
+          `Unknown category ID "${category.base}"`,
+        );
+      }
+    }
+  }
 
   for (const { index, value: body } of bodyEntries) {
     const seen = new Set<string>();
-    body.cats?.forEach((cat, j) => {
+    body.cats.forEach((cat, j) => {
       const path: Path = ["bodies", index, "cats", j];
       if (seen.has(cat)) {
         add("bodies.yaml", path, `Duplicate category "${cat}"`);
         return;
       }
       seen.add(cat);
-      if (categoriesValue !== undefined && !knownCatalogCat(cat)) {
+      if (categoriesValue !== undefined && !categoryIds.has(cat)) {
         add("bodies.yaml", path, `Unknown category "${cat}"`);
       }
     });
@@ -341,29 +334,41 @@ export function parseSeasonData(
   }
 
   for (const { index, value: festival } of festivalEntries) {
-    // nyff is a noncompetitive showcase recap; it has no award body and no
-    // juried top prize, so the empty topFilm sentinel needs no body.
-    const exempt = festival.id === "nyff" && festival.topFilm === "";
-    if (!exempt && bodiesValue !== undefined && !bodyIds.has(festival.id)) {
-      add("festivals.yaml", [index, "id"], `Unknown body ID "${festival.id}"`);
-    }
     if (
-      festival.topFilm !== "" &&
-      filmsValue !== undefined &&
-      !filmIds.has(festival.topFilm)
+      festival.body !== undefined &&
+      bodiesValue !== undefined &&
+      !bodyIds.has(festival.body)
     ) {
       add(
         "festivals.yaml",
-        [index, "topFilm"],
-        `Unknown film ID "${festival.topFilm}"`,
+        [index, "body"],
+        `Unknown body ID "${festival.body}"`,
       );
+    }
+    if (festival.topFilm !== "") {
+      // A juried top prize implies the festival hands out awards through an
+      // award body; noncompetitive recaps (e.g. nyff) leave both empty.
+      if (festival.body === undefined) {
+        add(
+          "festivals.yaml",
+          [index, "topFilm"],
+          `Top film "${festival.topFilm}" requires a body`,
+        );
+      }
+      if (filmsValue !== undefined && !filmIds.has(festival.topFilm)) {
+        add(
+          "festivals.yaml",
+          [index, "topFilm"],
+          `Unknown film ID "${festival.topFilm}"`,
+        );
+      }
     }
   }
 
   // Result files: results/<bodyId>.yaml maps to the current pseudo-body id
   // and groups entries under nominations:/winners:, then category.
   const bodyById = new Map(bodyEntries.map(({ value }) => [value.id, value]));
-  const resultsByBody = new Map<BodyId, { row: Result; order?: number }[]>();
+  const resultsByBody = new Map<BodyId, Result[]>();
   const resultIdentities = new Set<string>();
   if (shortlistBody !== undefined) {
     for (const { value: film } of intlEntries) {
@@ -377,30 +382,8 @@ export function parseSeasonData(
       );
     }
   }
-  const seenOrders = new Set<number>();
   const spellings = new Map<FilmId, string[]>();
   const warnings: string[] = [];
-
-  const knownResultCategory = (body: BodyId, cat: string): boolean => {
-    if (knownCatalogCat(cat)) return true;
-    const base = globeBase.get(cat);
-    return (
-      base !== undefined &&
-      (body === "gg" || body === "gg_w") &&
-      categoryIds.has(base)
-    );
-  };
-
-  const listedCategory = (body: Body, cat: string): boolean => {
-    if (body.cats === undefined) return true;
-    const cats: readonly string[] = body.cats;
-    if (cat === "scr") {
-      return (
-        cats.includes("scr") || cats.includes("oscr") || cats.includes("ascr")
-      );
-    }
-    return cats.includes(globeBase.get(cat) ?? cat);
-  };
 
   for (const file of Object.keys(files).filter(isResultFile).sort()) {
     const stem = file.slice("results/".length, -".yaml".length);
@@ -419,12 +402,12 @@ export function parseSeasonData(
       if (record === undefined) continue;
       for (const [rawCat, list] of Object.entries(record)) {
         const path: Path = [section, rawCat];
-        if (
-          categoriesValue !== undefined &&
-          !knownResultCategory(bodyId, rawCat)
-        ) {
+        if (categoriesValue !== undefined && !categoryIds.has(rawCat)) {
           add(file, path, `Unknown category "${rawCat}"`);
-        } else if (body !== undefined && !listedCategory(body, rawCat)) {
+        } else if (
+          body !== undefined &&
+          !(body.cats as readonly string[]).includes(rawCat)
+        ) {
           add(
             file,
             path,
@@ -453,17 +436,6 @@ export function parseSeasonData(
             add(file, rowPath, `Duplicate result ${identity}`);
           } else {
             resultIdentities.add(identity);
-          }
-          if (entry.order !== undefined) {
-            if (seenOrders.has(entry.order)) {
-              add(
-                file,
-                [...rowPath, "order"],
-                `Duplicate order ${entry.order}`,
-              );
-            } else {
-              seenOrders.add(entry.order);
-            }
           }
           if (entry.person !== undefined && entry.person !== "") {
             const prior = spellings.get(entry.film) ?? [];
@@ -496,9 +468,7 @@ export function parseSeasonData(
             rows = [];
             resultsByBody.set(bodyId, rows);
           }
-          rows.push(
-            entry.order === undefined ? { row } : { row, order: entry.order },
-          );
+          rows.push(row);
         }
       }
     }
@@ -532,26 +502,16 @@ export function parseSeasonData(
     })),
   ];
 
-  const flattened: { row: Result; order?: number }[] = [];
+  // Results follow the data files: bodies in catalog order, each body's
+  // rows in file order grouped by section and category, with the derived
+  // shortlist rows spliced in at the oscars_sl catalog position.
+  const results: Result[] = [];
   for (const { value: body } of bodyEntries) {
     if (body.id === shortlistBody) {
-      for (const row of shortlistResults) flattened.push({ row });
+      results.push(...shortlistResults);
     }
-    for (const entry of resultsByBody.get(body.id) ?? []) {
-      flattened.push(entry);
-    }
+    results.push(...(resultsByBody.get(body.id) ?? []));
   }
-  // Ranked slots exist because the legacy data baked a cross-body/source
-  // order (NBR's win/Top-list split, LAFCA's interleaved acting rows, the
-  // regional critics block) that grouping by file and category would lose;
-  // unranked rows keep file order and new data needs no order.
-  const ordered = flattened
-    .filter((entry) => entry.order !== undefined)
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  let i = 0;
-  const results = flattened.map(
-    (entry) => (entry.order === undefined ? entry : ordered[i++]).row,
-  );
 
   return {
     films: filmEntries.map((entry) => entry.value),

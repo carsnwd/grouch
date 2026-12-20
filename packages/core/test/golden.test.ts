@@ -29,6 +29,21 @@ const FILM_TOTAL_GOLDENS = {
   "film-totals-nom-value-0.5": filmTotalsNomValueJson,
 } as unknown as Record<string, FilmTotal[]>;
 
+type Source = NormalizedPrediction["sources"][number];
+
+const bySourceKey = (a: Source, b: Source) => {
+  const ka = `${a.body}${a.cat}${a.type}${a.note ?? ""}`;
+  const kb = `${b.body}${b.cat}${b.type}${b.note ?? ""}`;
+  return ka < kb ? -1 : ka > kb ? 1 : 0;
+};
+
+/** Source order is not semantic: results order only reorders each
+ *  contender's `sources`, so both sides compare with sources sorted. */
+const unorderedSources = (row: NormalizedPrediction): NormalizedPrediction => ({
+  ...row,
+  sources: [...row.sources].sort(bySourceKey),
+});
+
 describe("predict() golden snapshots", () => {
   for (const v of predictVariants()) {
     describe(v.name, () => {
@@ -44,7 +59,9 @@ describe("predict() golden snapshots", () => {
       for (const target of prediction.targets) {
         for (const tc of target.cats) {
           it(`${target.id}.${tc.id} matches golden`, () => {
-            expect(actual[target.id][tc.id]).toEqual(golden[target.id][tc.id]);
+            expect(actual[target.id][tc.id].map(unorderedSources)).toEqual(
+              golden[target.id][tc.id].map(unorderedSources),
+            );
           });
         }
       }

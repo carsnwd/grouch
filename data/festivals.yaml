@@ -3,30 +3,35 @@
   when: Jan 22–Feb 1, 2026
   top: Josephine
   topFilm: josephine
+  body: sundance
   blurb: Beth de Araújo's Josephine took both the U.S. Dramatic Grand Jury Prize and the Audience Award. The Invite premiered here and went on to win the Gotham for Best Feature.
 - id: berlin
   name: Berlinale
   when: Feb 12–22, 2026
   top: Yellow Letters
   topFilm: yellow
+  body: berlin
   blurb: İlker Çatak's Yellow Letters won the Golden Bear. Queen at Sea won the Jury Prize and both supporting-performance bears, and Sandra Hüller won lead performance for Rose.
 - id: cannes
   name: Cannes
   when: May 12–23, 2026
   top: Fjord
   topFilm: fjord
+  body: cannes
   blurb: Cristian Mungiu's Fjord won the Palme d'Or, Neon's seventh in a row. Minotaur took the Grand Prix, La Bola Negra and Fatherland shared Best Director, and All of a Sudden's two leads shared Best Actress.
 - id: venice
   name: Venice
   when: Sep 2–12, 2026
   top: Woman Unknown
   topFilm: womanunknown
+  body: venice
   blurb: May el-Toukhy's Woman Unknown won the Golden Lion. Possible Love took the Grand Jury Prize, and John Malkovich won the Volpi Cup for Wild Horse Nine, which launched his critics' sweep.
 - id: tiff
   name: TIFF
   when: Sep 10–20, 2026
   top: La Bola Negra
   topFilm: bola
+  body: tiff
   blurb: La Bola Negra won the People's Choice Award, with I Play Rocky and Being Heumann as runners-up. Elsinore won the International People's Choice Award.
 - id: nyff
   name: NYFF / Telluride

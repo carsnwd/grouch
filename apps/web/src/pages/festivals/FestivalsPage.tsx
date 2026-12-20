@@ -9,7 +9,8 @@ export function FestivalsPage() {
   return (
     <div className="page fest-grid">
       {catalog.festivals.map((f) => {
-        const fr = results.filter((r) => r.body === f.id);
+        const fr =
+          f.body === undefined ? [] : results.filter((r) => r.body === f.body);
         const pathFilms = [
           ...new Set(
             fr
@@ -17,7 +18,9 @@ export function FestivalsPage() {
               .map((r) => r.film),
           ),
         ];
-        const date = catalog.getBody(f.id)?.date ?? "";
+        const date =
+          (f.body !== undefined ? catalog.getBody(f.body)?.date : undefined) ??
+          "";
         return (
           <Card key={f.id}>
             <div className="fest-head">

@@ -1,21 +1,16 @@
 winners:
   pic:
-    - { type: win, film: ycse, order: 438 }
+    - { type: win, film: ycse }
   dir:
-    - {
-        type: win,
-        film: ycse,
-        person: Nathan Fielder & Lance Oppenheim,
-        order: 455,
-      }
+    - { type: win, film: ycse, person: Nathan Fielder & Lance Oppenheim }
   act:
-    - { type: win, film: whn, person: John Malkovich, order: 466 }
-    - { type: win, film: elsinore, person: Andrew Scott, order: 470 }
+    - { type: win, film: whn, person: John Malkovich }
+    - { type: win, film: elsinore, person: Andrew Scott }
   sactr:
-    - { type: win, film: ycse, person: Amanda Seyfried, order: 496 }
+    - { type: win, film: ycse, person: Amanda Seyfried }
   oscr:
-    - { type: win, film: debut, order: 509 }
+    - { type: win, film: debut }
   ascr:
-    - { type: win, film: invite, order: 515 }
+    - { type: win, film: invite }
   intl:
-    - { type: win, film: minotaur, order: 535 }
+    - { type: win, film: minotaur }

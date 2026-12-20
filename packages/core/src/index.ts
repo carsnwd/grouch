@@ -15,6 +15,7 @@ export type {
   Cat,
   CategoryId,
   EventId,
+  FestivalId,
   FilmId,
   SeasonData,
 } from "./data";

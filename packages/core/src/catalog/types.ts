@@ -1,4 +1,4 @@
-import type { BodyId, Cat, CategoryId, FilmId } from "../data";
+import type { BodyId, Cat, CategoryId, FestivalId, FilmId } from "../data";
 
 export interface Film {
   readonly id: FilmId;
@@ -27,22 +27,24 @@ export interface Body {
   readonly status: Status;
   readonly kind: "critics" | "industry" | "festival" | "target" | "honors";
   readonly uk?: boolean;
-  readonly cats?: readonly (Cat & CategoryId)[];
+  readonly cats: readonly CategoryId[];
   readonly note?: string;
 }
 
 export interface Category {
-  readonly id: Cat & CategoryId;
+  readonly id: CategoryId;
   readonly label: string;
   readonly person: boolean;
+  readonly base?: Cat & CategoryId;
 }
 
 export interface Festival {
-  readonly id: BodyId;
+  readonly id: FestivalId;
   readonly name: string;
   readonly when: string;
   readonly top: string;
   readonly topFilm: FilmId | "";
+  readonly body?: BodyId;
   readonly blurb: string;
 }
 

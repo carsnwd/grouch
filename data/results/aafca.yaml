@@ -1,3 +1,3 @@
 winners:
   intl:
-    - { type: win, film: possible, order: 526 }
+    - { type: win, film: possible }

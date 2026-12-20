@@ -31,6 +31,7 @@ describe("CatalogService", () => {
     ["act_mc", "act"],
     ["actr_d", "actr"],
     ["actr_mc", "actr"],
+    ["cast", "cast"],
     ["festival-special", "festival-special"],
   ])("maps %s to %s", (cat, expected) => {
     expect(

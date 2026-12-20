@@ -13,6 +13,10 @@ bodies:
     date: 2026-01-30
     status: announced
     kind: festival
+    cats:
+      - pic
+      - intl
+      - doc
   - id: berlin
     name: Berlin International Film Festival
     short: Berlinale
@@ -21,6 +25,12 @@ bodies:
     date: 2026-02-21
     status: announced
     kind: festival
+    cats:
+      - pic
+      - dir
+      - actr
+      - sact
+      - sactr
   - id: cannes
     name: Cannes Film Festival
     short: Cannes
@@ -29,6 +39,13 @@ bodies:
     date: 2026-05-23
     status: announced
     kind: festival
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sactr
+      - intl
   - id: venice
     name: Venice Film Festival
     short: Venice
@@ -37,6 +54,12 @@ bodies:
     date: 2026-09-12
     status: announced
     kind: festival
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - doc
   - id: tiff
     name: TIFF People's Choice Award
     short: TIFF PCA
@@ -45,6 +68,9 @@ bodies:
     date: 2026-09-20
     status: announced
     kind: festival
+    cats:
+      - pic
+      - doc
   - id: gotham
     name: Gotham Awards
     short: Gotham
@@ -53,6 +79,16 @@ bodies:
     date: 2026-11-30
     status: announced
     kind: honors
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - scr
+      - intl
+      - doc
   - id: nyfcc
     name: New York Film Critics Circle
     short: NYFCC
@@ -61,6 +97,17 @@ bodies:
     date: 2026-12-01
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - scr
+      - intl
+      - doc
+      - anim
   - id: nbr
     name: National Board of Review
     short: NBR
@@ -69,6 +116,18 @@ bodies:
     date: 2026-12-02
     status: announced
     kind: honors
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - oscr
+      - ascr
+      - intl
+      - doc
+      - anim
   - id: spirit
     name: Independent Spirit Awards
     short: Spirit
@@ -85,10 +144,9 @@ bodies:
       - actr
       - sact
       - sactr
-      - oscr
+      - scr
       - intl
       - doc
-      - scr
   - id: afi
     name: AFI Awards Top 10
     short: AFI
@@ -98,6 +156,8 @@ bodies:
     status: announced
     kind: honors
     note: List-based honor
+    cats:
+      - pic
   - id: cca
     name: Critics Choice Awards
     short: CCA
@@ -127,6 +187,16 @@ bodies:
     date: 2026-12-06
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sactr
+      - scr
+      - intl
+      - doc
+      - anim
   - id: wafca
     name: Washington DC Area Film Critics
     short: WAFCA
@@ -135,6 +205,18 @@ bodies:
     date: 2026-12-06
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - oscr
+      - ascr
+      - intl
+      - doc
+      - anim
   - id: bifa
     name: British Independent Film Awards
     short: BIFA
@@ -144,6 +226,9 @@ bodies:
     status: announced
     kind: honors
     uk: true
+    cats:
+      - pic
+      - intl
   - id: gg
     name: Golden Globes
     short: Globes
@@ -153,6 +238,19 @@ bodies:
     status: noms
     kind: target
     note: Ceremony Jan 10, 2027
+    cats:
+      - pic_d
+      - pic_mc
+      - dir
+      - act_d
+      - actr_d
+      - act_mc
+      - actr_mc
+      - sact
+      - sactr
+      - scr
+      - intl
+      - anim
   - id: cfca
     name: Chicago Film Critics Association
     short: CFCA
@@ -161,6 +259,18 @@ bodies:
     date: 2026-12-10
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - oscr
+      - ascr
+      - intl
+      - doc
+      - anim
   - id: oscars_sl
     name: Oscar Shortlists
     short: Shortlist
@@ -170,6 +280,9 @@ bodies:
     status: announced
     kind: industry
     note: International & Documentary 15-film lists
+    cats:
+      - intl
+      - doc
   - id: london
     name: London Critics' Circle
     short: London Critics
@@ -187,9 +300,9 @@ bodies:
       - actr
       - sact
       - sactr
+      - scr
       - intl
       - doc
-      - scr
   - id: aafca
     name: African American Film Critics Association
     short: AAFCA
@@ -198,6 +311,8 @@ bodies:
     date: 2026-12-09
     status: announced
     kind: critics
+    cats:
+      - intl
   - id: afcc
     name: Atlanta Film Critics Circle
     short: Atlanta
@@ -206,6 +321,18 @@ bodies:
     date: 2026-12-02
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - oscr
+      - ascr
+      - intl
+      - doc
+      - anim
   - id: afca
     name: Austin Film Critics Association
     short: Austin
@@ -214,6 +341,18 @@ bodies:
     date: 2026-12-17
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - oscr
+      - ascr
+      - intl
+      - doc
+      - anim
   - id: bsfc
     name: Boston Society of Film Critics
     short: Boston
@@ -222,6 +361,14 @@ bodies:
     date: 2026-12-13
     status: announced
     kind: critics
+    cats:
+      - pic
+      - act
+      - sactr
+      - ascr
+      - intl
+      - doc
+      - anim
   - id: dfwfca
     name: Dallas-Fort Worth Film Critics
     short: DFW
@@ -230,6 +377,16 @@ bodies:
     date: 2026-12-15
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - scr
+      - intl
+      - doc
+      - anim
   - id: ffcc
     name: Florida Film Critics Circle
     short: Florida
@@ -238,6 +395,12 @@ bodies:
     date: 2026-12-17
     status: announced
     kind: critics
+    cats:
+      - dir
+      - sactr
+      - ascr
+      - intl
+      - anim
   - id: kcfcc
     name: Kansas City Film Critics Circle
     short: Kansas City
@@ -246,6 +409,13 @@ bodies:
     date: 2026-12-06
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - sact
+      - doc
+      - anim
   - id: lvfcs
     name: Las Vegas Film Critics Society
     short: Las Vegas
@@ -254,6 +424,17 @@ bodies:
     date: 2026-12-18
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - oscr
+      - ascr
+      - intl
+      - doc
+      - anim
   - id: mmcg
     name: Michigan Movie Critics Guild
     short: Michigan
@@ -262,6 +443,14 @@ bodies:
     date: 2026-12-07
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - anim
   - id: nyfco
     name: New York Film Critics Online
     short: NYFCO
@@ -270,6 +459,17 @@ bodies:
     date: 2026-12-14
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - scr
+      - intl
+      - doc
+      - anim
   - id: pcc
     name: Phoenix Critics Circle
     short: Phoenix
@@ -278,6 +478,17 @@ bodies:
     date: 2026-12-19
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - scr
+      - intl
+      - doc
+      - anim
   - id: sdfcs
     name: San Diego Film Critics Society
     short: San Diego
@@ -286,6 +497,15 @@ bodies:
     date: 2026-12-15
     status: announced
     kind: critics
+    cats:
+      - pic
+      - act
+      - sactr
+      - oscr
+      - ascr
+      - intl
+      - doc
+      - anim
   - id: sfbafcc
     name: San Francisco Bay Area Film Critics
     short: SF Bay Area
@@ -294,6 +514,16 @@ bodies:
     date: 2026-12-13
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - intl
+      - doc
+      - anim
   - id: sfcs
     name: Seattle Film Critics Society
     short: Seattle
@@ -302,6 +532,17 @@ bodies:
     date: 2026-12-14
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - scr
+      - intl
+      - doc
+      - anim
   - id: sefca
     name: Southeastern Film Critics Association
     short: Southeastern
@@ -310,6 +551,18 @@ bodies:
     date: 2026-12-15
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - actr
+      - sact
+      - sactr
+      - oscr
+      - ascr
+      - intl
+      - doc
+      - anim
   - id: tfca
     name: Toronto Film Critics Association
     short: Toronto
@@ -318,6 +571,14 @@ bodies:
     date: 2026-12-13
     status: announced
     kind: critics
+    cats:
+      - pic
+      - dir
+      - act
+      - sactr
+      - oscr
+      - ascr
+      - intl
   - id: cca_w
     name: Critics Choice Awards — winners
     short: CCA (W)
@@ -383,17 +644,18 @@ bodies:
     status: upcoming
     kind: target
     cats:
-      - pic
+      - pic_d
+      - pic_mc
       - dir
-      - act
-      - actr
+      - act_d
+      - actr_d
+      - act_mc
+      - actr_mc
       - sact
       - sactr
-      - oscr
-      - ascr
+      - scr
       - intl
       - anim
-      - doc
   - id: wga_n
     name: Writers Guild — nominations
     short: WGA (N)
@@ -474,6 +736,7 @@ bodies:
       - actr
       - sact
       - sactr
+      - scr
       - intl
       - doc
   - id: wga_w
@@ -550,7 +813,7 @@ bodies:
       - actr
       - sact
       - sactr
-      - oscr
+      - scr
       - intl
       - doc
   - id: oscar_w
