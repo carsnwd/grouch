@@ -620,6 +620,28 @@ bodies:
           - intl
           - doc
           - anim
+  - id: pfcc
+    name: Philadelphia Film Critics Circle
+    short: Philadelphia
+    tier: D
+    kind: critics
+    events:
+      - id: pfcc.winners
+        kind: winners
+        date: 2026-12-19
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - doc
+          - anim
   - id: pcc
     name: Phoenix Critics Circle
     short: Phoenix
