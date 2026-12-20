@@ -7,8 +7,13 @@ import {
   filmIdSchema,
   resultSchema,
 } from "../src/data/schema";
-import { results as prototype } from "./golden-harness";
 import { seasonData, unavailableStore } from "./season-fixture";
+
+const { results } = createServices({
+  data: seasonData,
+  clock: { today: () => "2026-12-19" },
+  store: unavailableStore,
+});
 
 const parse = resultSchema.parse.bind(resultSchema);
 const rows = [
@@ -64,13 +69,13 @@ describe("ResultsService", () => {
   it("derives the Oscar shortlists from base rows only", () => {
     const intl = categoryIdSchema.parse("intl");
     const doc = categoryIdSchema.parse("doc");
-    expect(
-      prototype.isOnOscarShortlist(intl, filmIdSchema.parse("sudden")),
-    ).toBe(true);
-    expect(prototype.isOnOscarShortlist(doc, filmIdSchema.parse("ycse"))).toBe(
+    expect(results.isOnOscarShortlist(intl, filmIdSchema.parse("sudden"))).toBe(
       true,
     );
-    expect(prototype.isOnOscarShortlist(intl, filmIdSchema.parse("ycse"))).toBe(
+    expect(results.isOnOscarShortlist(doc, filmIdSchema.parse("ycse"))).toBe(
+      true,
+    );
+    expect(results.isOnOscarShortlist(intl, filmIdSchema.parse("ycse"))).toBe(
       false,
     );
     // A scenario/effective row cannot add to the base shortlist: the lookup
@@ -78,7 +83,7 @@ describe("ResultsService", () => {
     const { results: scoped } = createServices({
       data: seasonData,
       results: [
-        ...prototype.all,
+        ...results.all,
         parse({
           event: "oscars_sl.winners",
           cat: "intl",
@@ -92,7 +97,7 @@ describe("ResultsService", () => {
     expect(scoped.isOnOscarShortlist(intl, filmIdSchema.parse("ycse"))).toBe(
       true,
     );
-    expect(prototype.isOnOscarShortlist(intl, filmIdSchema.parse("ycse"))).toBe(
+    expect(results.isOnOscarShortlist(intl, filmIdSchema.parse("ycse"))).toBe(
       false,
     );
   });
@@ -177,13 +182,13 @@ describe("ResultsService", () => {
     for (const body of ["cca", "gg", "spirit", "london"] as const) {
       const nominations = toEventId(bodyIdSchema.parse(body), "nominations");
       const winners = toEventId(bodyIdSchema.parse(body), "winners");
-      const announced = prototype.byEvent(nominations, prototype.all);
+      const announced = results.byEvent(nominations, results.all);
       expect(announced.length).toBeGreaterThan(0);
-      expect(prototype.nominationsFor(winners)).toEqual(announced);
+      expect(results.nominationsFor(winners)).toEqual(announced);
     }
     // Static representatives of each show's announced field.
     expect(
-      prototype.nominationsFor(eventIdSchema.parse("cca.winners")),
+      results.nominationsFor(eventIdSchema.parse("cca.winners")),
     ).toContainEqual({
       event: "cca.nominations",
       cat: "pic",
@@ -191,7 +196,7 @@ describe("ResultsService", () => {
       film: "odyssey",
     });
     expect(
-      prototype.nominationsFor(eventIdSchema.parse("gg.winners")),
+      results.nominationsFor(eventIdSchema.parse("gg.winners")),
     ).toContainEqual({
       event: "gg.nominations",
       cat: "pic_d",
@@ -199,7 +204,7 @@ describe("ResultsService", () => {
       film: "sudden",
     });
     expect(
-      prototype.nominationsFor(eventIdSchema.parse("spirit.winners")),
+      results.nominationsFor(eventIdSchema.parse("spirit.winners")),
     ).toContainEqual({
       event: "spirit.nominations",
       cat: "pic",
@@ -207,7 +212,7 @@ describe("ResultsService", () => {
       film: "invite",
     });
     expect(
-      prototype.nominationsFor(eventIdSchema.parse("london.winners")),
+      results.nominationsFor(eventIdSchema.parse("london.winners")),
     ).toContainEqual({
       event: "london.nominations",
       cat: "pic",
@@ -218,13 +223,13 @@ describe("ResultsService", () => {
 
   it("nominationsFor is empty for non-winners events and missing nominations events", () => {
     expect(
-      prototype.nominationsFor(eventIdSchema.parse("cca.nominations")),
+      results.nominationsFor(eventIdSchema.parse("cca.nominations")),
     ).toEqual([]);
+    expect(results.nominationsFor(eventIdSchema.parse("sag.winners"))).toEqual(
+      [],
+    );
     expect(
-      prototype.nominationsFor(eventIdSchema.parse("sag.winners")),
-    ).toEqual([]);
-    expect(
-      prototype.nominationsFor(eventIdSchema.parse("unmapped_body.winners")),
+      results.nominationsFor(eventIdSchema.parse("unmapped_body.winners")),
     ).toEqual([]);
   });
 });

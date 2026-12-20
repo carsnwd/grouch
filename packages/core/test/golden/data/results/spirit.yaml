@@ -1,0 +1,55 @@
+nominations:
+  pic:
+    - { type: nom, film: clubkid }
+    - { type: nom, film: invite }
+    - { type: nom, film: josephine }
+    - { type: nom, film: queen }
+    - { type: nom, film: ymymym }
+  dir:
+    - { type: nom, film: josephine, person: Beth de Araújo }
+    - { type: nom, film: queen, person: Lance Hammer }
+    - { type: nom, film: camp, person: Jane Schoenbrun }
+    - { type: nom, film: ymymym, person: Bassam Tariq }
+    - { type: nom, film: invite, person: Olivia Wilde }
+  act:
+    - { type: nom, film: ymymym, person: Mahershala Ali }
+    - { type: nom, film: latefame, person: Willem Dafoe }
+    - { type: nom, film: unioncounty, person: Will Poulter }
+    - { type: nom, film: pickpocket, person: John Turturro }
+  actr:
+    - { type: nom, film: queen, person: Juliette Binoche }
+    - { type: nom, film: bedford, person: Moon Choi }
+    - { type: nom, film: mistygreen, person: Rosalind Eleazar }
+    - { type: nom, film: debut, person: Julianne Moore }
+    - { type: nom, film: obsession, person: Inde Navarrette }
+    - { type: nom, film: huntress, person: Adriana Paz }
+  sactr:
+    - { type: nom, film: atonement, person: Hiam Abbass }
+    - { type: nom, film: ifigo, person: Danielle Brooks }
+    - { type: nom, film: queen, person: Anna Calder-Marshall }
+    - { type: nom, film: invite, person: Penélope Cruz }
+    - { type: nom, film: mouse, person: Sophie Okonedo }
+  sact:
+    - { type: nom, film: bluefilm, person: Reed Birney }
+    - { type: nom, film: ymymym, person: John Cho }
+    - { type: nom, film: queen, person: Tom Courtenay }
+    - { type: nom, film: primetime, person: Skyler Gisondo }
+    - { type: nom, film: josephine, person: Channing Tatum }
+  scr:
+    - { type: nom, film: josephine }
+    - { type: nom, film: debut }
+    - { type: nom, film: wicker }
+    - { type: nom, film: queen }
+    - { type: nom, film: mouse }
+  doc:
+    - { type: nom, film: naza }
+    - { type: nom, film: harlem }
+    - { type: nom, film: runasimi }
+    - { type: nom, film: tohold }
+    - { type: nom, film: ycse }
+  intl:
+    - { type: nom, film: sudden }
+    - { type: nom, film: clarissa }
+    - { type: nom, film: everytime }
+    - { type: nom, film: fjord }
+    - { type: nom, film: tlc }

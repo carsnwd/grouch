@@ -1,0 +1,326 @@
+- id: odyssey
+  title: The Odyssey
+  dist: Universal
+  scr: a
+  fest: ""
+- id: invite
+  title: The Invite
+  dist: A24
+  scr: a
+  fest: Sundance
+- id: bola
+  title: La Bola Negra
+  dist: Netflix
+  country: Spain
+  intl: true
+  scr: a
+  fest: Cannes / TIFF
+- id: possible
+  title: Possible Love
+  country: South Korea
+  intl: true
+  scr: o
+  fest: Venice
+- id: ycse
+  title: You Can See Everything
+  dist: A24
+  doc: true
+- id: whn
+  title: Wild Horse Nine
+  dist: Searchlight
+  scr: o
+  brit: true
+  fest: Venice
+- id: phm
+  title: Project Hail Mary
+  dist: Amazon MGM
+  scr: a
+- id: debut
+  title: The Debut
+  dist: A24
+  scr: o
+- id: elsinore
+  title: Elsinore
+  dist: Focus
+  scr: o
+  brit: true
+  fest: TIFF
+- id: iplay
+  title: I Play Rocky
+  dist: Amazon MGM
+  scr: o
+  fest: TIFF
+- id: dune3
+  title: "Dune: Part Three"
+  dist: Warner Bros.
+  scr: a
+- id: sudden
+  title: All of a Sudden
+  dist: Neon
+  country: Japan
+  intl: true
+  scr: a
+  fest: Cannes
+- id: fjord
+  title: Fjord
+  dist: Neon
+  country: Romania
+  intl: true
+  scr: o
+  fest: Cannes
+- id: minotaur
+  title: Minotaur
+  country: France
+  intl: true
+  scr: o
+  fest: Cannes
+- id: fatherland
+  title: Fatherland
+  country: Poland
+  intl: true
+  scr: o
+  fest: Cannes
+- id: rose
+  title: Rose
+  country: Austria
+  intl: true
+  scr: o
+  fest: Berlin
+- id: clubkid
+  title: Club Kid
+  dist: A24
+  scr: o
+  fest: NYFF
+- id: obsession
+  title: Obsession
+  scr: o
+- id: artificial
+  title: Artificial
+  scr: o
+- id: mouse
+  title: Mouse
+  scr: o
+- id: josephine
+  title: Josephine
+  scr: o
+  fest: Sundance
+- id: queen
+  title: Queen at Sea
+  scr: o
+  brit: true
+  fest: Berlin
+- id: ymymym
+  title: Your Mother Your Mother Your Mother
+  scr: o
+- id: tlc
+  title: Tender Loving Care
+  scr: o
+  brit: true
+- id: clarissa
+  title: Clarissa
+  scr: a
+- id: paper
+  title: Paper Tiger
+  scr: o
+- id: pickpocket
+  title: The Only Living Pickpocket in New York
+  scr: o
+- id: disclosure
+  title: Disclosure Day
+  dist: Universal
+  scr: o
+- id: cliff
+  title: The Further Mis-Adventures of Cliff Booth
+  scr: o
+- id: digger
+  title: Digger
+  scr: o
+- id: primetime
+  title: Primetime
+  scr: o
+- id: behemoth
+  title: Behemoth!
+  scr: o
+- id: gentle
+  title: Gentle Monster
+  scr: o
+- id: wicker
+  title: Wicker
+  scr: o
+- id: drama
+  title: The Drama
+  scr: o
+- id: camp
+  title: Teenage Sex and Death at Camp Miasma
+  scr: o
+- id: tony
+  title: Tony
+  scr: o
+- id: heartbeast
+  title: Heart of the Beast
+  scr: o
+- id: beingheumann
+  title: Being Heumann
+  scr: o
+  fest: TIFF
+- id: buildings
+  title: I See Buildings Fall Like Lightning
+  brit: true
+  scr: o
+- id: yellow
+  title: Yellow Letters
+  intl: true
+  country: Germany
+  fest: Berlin
+- id: womanunknown
+  title: Woman Unknown
+  intl: true
+  country: Denmark
+  fest: Venice
+- id: coward
+  title: Coward
+  intl: true
+  country: Belgium
+  fest: Cannes
+- id: benimana
+  title: Ben'Imana
+  intl: true
+  country: Rwanda
+  fest: Cannes
+- id: dreamed
+  title: The Dreamed Adventure
+  intl: true
+  country: Bulgaria
+  fest: Cannes
+- id: gradiva
+  title: La Gradiva
+  intl: true
+  country: France
+- id: everytime
+  title: Everytime
+  intl: true
+  country: Austria
+  fest: Cannes
+- id: adultsup
+  title: Adult Supervision
+  intl: true
+  country: Sweden
+- id: filipinana
+  title: Filipiñana
+  intl: true
+  country: Philippines
+- id: middleeast
+  title: Once Upon a Time in the Middle East
+  intl: true
+  country: China
+- id: rehearsals
+  title: Rehearsals for a Revolution
+  intl: true
+  doc: true
+  country: UK
+- id: harlem
+  title: Once Upon a Time in Harlem
+  doc: true
+- id: naza
+  title: NAZA
+  doc: true
+  fest: Venice
+- id: foxpink
+  title: A Fox Under a Pink Moon
+  doc: true
+- id: amdoctor
+  title: American Doctor
+  doc: true
+- id: oneinmillion
+  title: One in a Million
+  doc: true
+- id: tohold
+  title: To Hold a Mountain
+  doc: true
+  fest: Sundance
+- id: musk
+  title: Musk
+  doc: true
+- id: askejean
+  title: Ask E. Jean
+  doc: true
+- id: bend
+  title: The Bend in the River
+  doc: true
+- id: birdswar
+  title: Birds of War
+  doc: true
+- id: fourteenth
+  title: 14th
+  doc: true
+- id: remake
+  title: Remake
+  doc: true
+- id: stealstory
+  title: Steal This Story, Please!
+  doc: true
+- id: runasimi
+  title: Runa Simi
+  doc: true
+- id: wildwood
+  title: Wildwood
+  anim: true
+- id: coyote
+  title: Coyote vs. Acme
+  anim: true
+- id: ironboy
+  title: Iron Boy
+  anim: true
+- id: toystory5
+  title: Toy Story 5
+  anim: true
+- id: raygunn
+  title: Ray Gunn
+  anim: true
+- id: tangles
+  title: Tangles
+  anim: true
+- id: hoppers
+  title: Hoppers
+  anim: true
+- id: latefame
+  title: Late Fame
+- id: mistygreen
+  title: Misty Green
+- id: unioncounty
+  title: Union County
+- id: bedford
+  title: Bedford Park
+- id: huntress
+  title: The Huntress
+- id: atonement
+  title: Atonement
+- id: bluefilm
+  title: Blue Film
+- id: ifigo
+  title: If I Go Will They Miss Me
+- id: salvation
+  title: Salvation
+  intl: true
+  fest: Berlin
+- id: dau
+  title: DAU
+  intl: true
+  fest: Venice
+- id: shamemoney
+  title: Shame and Money
+  intl: true
+  fest: Sundance
+- id: nuisancebear
+  title: Nuisance Bear
+  doc: true
+  fest: Sundance
+- id: billevans
+  title: Everybody Digs Bill Evans
+  fest: Berlin
+- id: darlene
+  title: "Darlene Love: I Know Where I've Been"
+  doc: true
+  fest: TIFF
+- id: blueheron
+  title: Blue Heron

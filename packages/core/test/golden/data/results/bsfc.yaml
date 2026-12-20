@@ -1,0 +1,15 @@
+winners:
+  pic:
+    - { type: win, film: ycse }
+  act:
+    - { type: win, film: elsinore, person: Andrew Scott }
+  sactr:
+    - { type: win, film: odyssey, person: Samantha Morton }
+  ascr:
+    - { type: win, film: sudden }
+  intl:
+    - { type: win, film: possible }
+  doc:
+    - { type: win, film: ycse }
+  anim:
+    - { type: win, film: wildwood }

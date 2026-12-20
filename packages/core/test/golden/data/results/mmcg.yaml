@@ -1,0 +1,15 @@
+winners:
+  pic:
+    - { type: win, film: odyssey }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan }
+  act:
+    - { type: win, film: whn, person: John Malkovich }
+  actr:
+    - { type: win, film: debut, person: Julianne Moore }
+  sact:
+    - { type: win, film: debut, person: Paul Giamatti }
+  sactr:
+    - { type: win, film: ycse, person: Amanda Seyfried }
+  anim:
+    - { type: win, film: coyote }
