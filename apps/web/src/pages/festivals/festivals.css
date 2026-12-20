@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 .fest-head {
   display: flex;

@@ -53,7 +53,14 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
+}
+.grid2 > .bp6-section {
+  display: flex;
+  flex-direction: column;
+}
+.grid2 > .bp6-section > .bp6-section-card {
+  flex-grow: 1;
 }
 .kpis {
   display: grid;

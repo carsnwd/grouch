@@ -1,8 +1,23 @@
 .films {
   grid-template-columns: 380px 1fr;
 }
+.films-detail {
+  display: flex;
+  flex-direction: column;
+}
+.films-detail > .bp6-card:last-child {
+  flex-grow: 1;
+}
+.films-list-panel {
+  contain: size;
+  overflow-y: auto;
+}
 @media (max-width: 860px) {
   .films {
     grid-template-columns: 1fr;
+  }
+  .films-list-panel {
+    contain: none;
+    max-height: 78vh;
   }
 }

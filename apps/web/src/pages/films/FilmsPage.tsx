@@ -43,7 +43,7 @@ export function FilmsPage() {
 
   return (
     <div className="page grid2 films">
-      <Card className="nopad scroll-y">
+      <Card className="nopad films-list-panel">
         <div className="filters pad">
           <SegmentedControl
             small
@@ -86,7 +86,7 @@ export function FilmsPage() {
         </HTMLTable>
       </Card>
       {f && (
-        <div>
+        <div className="films-detail">
           <Card className="mb">
             <H4>{f.title}</H4>
             <p className="muted small">
