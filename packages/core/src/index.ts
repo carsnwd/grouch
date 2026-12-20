@@ -39,5 +39,12 @@ export type {
 export { ResultsService } from "./results";
 export type { Result, RType } from "./results";
 export { createServices } from "./services";
-export { LEGACY_EVENT_IDS } from "./settings";
+export {
+  DEFAULT_NOM_VALUE,
+  defaultSettings,
+  LEGACY_EVENT_IDS,
+  SettingsService,
+} from "./settings";
+export { Store } from "./shared";
+export type { KeyValueStore } from "./shared";
 export type { ServiceDeps, Services } from "./services";

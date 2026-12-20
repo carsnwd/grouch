@@ -19,18 +19,14 @@ import {
 } from "@grouch/core";
 import { useEffect, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
+import { useSettings } from "../../di/use-settings";
 import { fmtDate, pct } from "../../shared/format";
 import { useAppState } from "../../state/app-state";
 
 export function WhatIfPage() {
-  const {
-    results,
-    settings,
-    scenario,
-    addScenario,
-    removeScenario,
-    clearScenario,
-  } = useAppState();
+  const { results, scenario, addScenario, removeScenario, clearScenario } =
+    useAppState();
+  const settings = useSettings();
   const prediction = useService(PredictionService);
   const catalog = useService(CatalogService);
   const resultsService = useService(ResultsService);

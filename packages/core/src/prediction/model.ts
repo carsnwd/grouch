@@ -1,7 +1,8 @@
 import type { Body, CatalogService } from "../catalog";
-import type { Cat, EventId, FilmId } from "../data";
+import type { Cat, FilmId } from "../data";
 import { legacyBaseCategoryId, legacyBodyId, toEventId } from "../data";
 import type { Result, ResultsService, RType } from "../results";
+import { DEFAULT_NOM_VALUE, type Settings } from "../settings";
 import type { Target, TargetCat, TargetId } from "./targets";
 
 type Source = Pick<Result, "event" | "type" | "cat" | "note">;
@@ -9,15 +10,9 @@ type Source = Pick<Result, "event" | "type" | "cat" | "note">;
 export const TYPE_VALUE: Record<RType, number> = {
   win: 1,
   runner: 0.5,
-  nom: 0.35,
+  nom: DEFAULT_NOM_VALUE,
   list: 0.4,
 };
-
-export interface Settings {
-  readonly weights: Readonly<Partial<Record<EventId, number>>>;
-  readonly nomValue: number;
-  readonly crossBlend: boolean;
-}
 
 export type ModelDeps = {
   catalog: CatalogService;

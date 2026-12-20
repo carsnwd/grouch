@@ -12,10 +12,11 @@ import {
   Slider,
   Tag,
 } from "@blueprintjs/core";
-import { type AwardEvent, CatalogService } from "@grouch/core";
+import { type AwardEvent, CatalogService, SettingsService } from "@grouch/core";
 import { useState } from "react";
 import { filmById, type Result, TIERS, type Tier } from "../../data";
 import { useService } from "../../di/ServicesProvider";
+import { useSettings } from "../../di/use-settings";
 import { fmtDate } from "../../shared/format";
 import { StatusTag } from "../../shared/ui/StatusTag";
 import { Swatch } from "../../shared/ui/Swatch";
@@ -30,7 +31,9 @@ const tierIntent: Record<Tier, Intent> = {
 };
 
 export function BodiesPage() {
-  const { results, settings, setWeight, resetWeights } = useAppState();
+  const { results } = useAppState();
+  const settings = useSettings();
+  const { setWeight, resetWeights } = useService(SettingsService);
   const catalog = useService(CatalogService);
   const [tier, setTier] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");

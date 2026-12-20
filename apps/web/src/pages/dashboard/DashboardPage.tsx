@@ -13,6 +13,7 @@ import {
 } from "@grouch/core";
 import { useMemo } from "react";
 import { useService } from "../../di/ServicesProvider";
+import { useSettings } from "../../di/use-settings";
 import { TierStackBar } from "../../shared/charts";
 import { fmtDate, pct } from "../../shared/format";
 import { ContenderTitle } from "../../shared/ui/ContenderTitle";
@@ -21,7 +22,8 @@ import { useAppState } from "../../state/app-state";
 import { useTabNavigation } from "../../state/tab-navigation";
 
 export function DashboardPage() {
-  const { results, settings } = useAppState();
+  const { results } = useAppState();
+  const settings = useSettings();
   const go = useTabNavigation();
   const catalog = useService(CatalogService);
   const prediction = useService(PredictionService);

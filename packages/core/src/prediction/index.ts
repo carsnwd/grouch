@@ -1,13 +1,12 @@
 import type { CatalogService } from "../catalog";
 import type { Result, ResultsService } from "../results";
+import { defaultSettings, type Settings } from "../settings";
 import {
   type FilmTotal,
   filmTotals as filmTotalsModel,
   type ModelDeps,
   type Prediction,
   predict as predictModel,
-  type Settings,
-  TYPE_VALUE,
 } from "./model";
 import {
   buildTargets,
@@ -16,7 +15,8 @@ import {
   type TargetId,
 } from "./targets";
 
-export type { FilmTotal, Prediction, Settings } from "./model";
+export type { FilmTotal, Prediction } from "./model";
+export type { Settings } from "../settings";
 export type { Target, TargetCat, TargetId } from "./targets";
 
 type Memo = {
@@ -55,13 +55,7 @@ export class PredictionService {
   }
 
   defaultSettings(): Settings {
-    return {
-      weights: Object.fromEntries(
-        this.catalog.events.map((e) => [e.id, e.weight]),
-      ),
-      nomValue: TYPE_VALUE.nom,
-      crossBlend: true,
-    };
+    return defaultSettings(this.catalog);
   }
 
   private memoize(results: readonly Result[], settings: Settings): Memo {

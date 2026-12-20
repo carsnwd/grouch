@@ -39,11 +39,13 @@ const compose = (store: KeyValueStore) =>
   createServices({ data: seasonData, clock: CLOCK, store });
 
 const envelope = (values: Map<string, string>) =>
-  JSON.parse(values.get(CURRENT_KEY) ?? "null") as Record<
-    string,
-    // biome-ignore lint/suspicious/noExplicitAny: stored JSON shape
-    any
-  > | null;
+  JSON.parse(values.get(CURRENT_KEY) ?? "null") as {
+    version?: number;
+    nomValue?: number;
+    crossBlend?: boolean;
+    weights?: Record<string, number>;
+    scenario?: unknown;
+  } | null;
 
 describe("SettingsService defaults", () => {
   it("starts from catalog defaults on an empty store without writing", () => {
@@ -146,7 +148,7 @@ describe("SettingsService persistence", () => {
     const env = envelope(values);
     expect(env?.version).toBe(1);
     expect(env?.nomValue).toBe(0.5);
-    expect(env?.weights[PGA_NOMS]).toBe(6);
+    expect(env?.weights?.[PGA_NOMS]).toBe(6);
     expect(env?.scenario).toEqual([]);
     expect(values.has(LEGACY_KEY)).toBe(false);
   });
@@ -195,8 +197,8 @@ describe("legacy migration", () => {
 
     const env = envelope(values);
     expect(env?.version).toBe(1);
-    expect(env?.weights[PGA_NOMS]).toBe(2.5);
-    expect(env?.weights[legacyKeyFor(PGA_NOMS)]).toBeUndefined();
+    expect(env?.weights?.[PGA_NOMS]).toBe(2.5);
+    expect(env?.weights?.[legacyKeyFor(PGA_NOMS)]).toBeUndefined();
     // The old key is left in place, byte for byte.
     expect(values.get(LEGACY_KEY)).toBe(legacy);
   });
@@ -211,9 +213,7 @@ describe("legacy migration", () => {
         [LEGACY_KEY]: JSON.stringify({ weights }),
       });
       const { settings } = compose(store);
-      expect(settings.getSnapshot().weights[PGA_NOMS]).toBe(
-        weights[PGA_NOMS],
-      );
+      expect(settings.getSnapshot().weights[PGA_NOMS]).toBe(weights[PGA_NOMS]);
     }
   });
 
@@ -274,10 +274,7 @@ describe("legacy migration", () => {
       .predict(
         "oscars",
         tcat,
-        [
-          ...reloaded.results.all,
-          ...reloaded.settings.getScenario(),
-        ],
+        [...reloaded.results.all, ...reloaded.settings.getScenario()],
         reloaded.settings.getSnapshot(),
       )
       .find((r) => r.key === "odyssey|");
@@ -413,13 +410,18 @@ describe("stored payload handling", () => {
       [CURRENT_KEY]: newer,
       [LEGACY_KEY]: JSON.stringify({ nomValue: 0.1 }),
     });
-    const { settings } = compose(store);
+    const { results, settings } = compose(store);
     // Defaults in memory; neither the newer version nor the legacy key apply.
     expect(settings.getSnapshot().nomValue).toBe(0.35);
     settings.setNomValue(0.5);
     settings.setWeight(PGA_NOMS, 1);
     settings.saveScenario([
-      { event: OSCAR_WINS, cat: "pic", type: "win", film: "odyssey" },
+      results.parse({
+        event: OSCAR_WINS,
+        cat: "pic",
+        type: "win",
+        film: "odyssey",
+      }),
     ]);
     expect(settings.getSnapshot().nomValue).toBe(0.5);
     expect(values.get(CURRENT_KEY)).toBe(newer);
@@ -437,12 +439,17 @@ describe("unavailable storage", () => {
   };
 
   it("serves defaults and keeps edits observable in memory", () => {
-    const { settings } = compose(throwing);
+    const { results, settings } = compose(throwing);
     expect(settings.getSnapshot().nomValue).toBe(0.35);
     expect(settings.getScenario()).toEqual([]);
     settings.setNomValue(0.5);
     settings.saveScenario([
-      { event: OSCAR_WINS, cat: "pic", type: "win", film: "odyssey" },
+      results.parse({
+        event: OSCAR_WINS,
+        cat: "pic",
+        type: "win",
+        film: "odyssey",
+      }),
     ]);
     expect(settings.getSnapshot().nomValue).toBe(0.5);
     expect(settings.getScenario()).toHaveLength(1);
