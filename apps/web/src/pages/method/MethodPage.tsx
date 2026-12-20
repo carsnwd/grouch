@@ -1,4 +1,4 @@
-import { Card, H4, H5, Slider, Switch } from "@blueprintjs/core";
+import { Card, H4, Slider, Switch } from "@blueprintjs/core";
 import { CONFIDENCE_CONFIG, SettingsService } from "@grouch/core";
 import { useService } from "../../di/ServicesProvider";
 import { useSettings } from "../../di/use-settings";
@@ -14,6 +14,53 @@ export function MethodPage() {
   } = useService(SettingsService);
   return (
     <div className="page narrow">
+      <Card className="mb">
+        <H4>Model settings</H4>
+        <label className="small">
+          Nomination value: {settings.nomValue.toFixed(2)}
+        </label>
+        <Slider
+          min={0}
+          max={1}
+          stepSize={0.05}
+          value={settings.nomValue}
+          onChange={setNomValue}
+          labelStepSize={0.25}
+        />
+        <Switch
+          className="mt"
+          checked={settings.crossBlend}
+          label="Cross-category lift"
+          onChange={(e) => setCrossBlend(e.currentTarget.checked)}
+        />
+        <Switch
+          className="mt"
+          checked={settings.temperProbabilities}
+          label="Temper odds when evidence is thin"
+          onChange={(e) => setTemperProbabilities(e.currentTarget.checked)}
+        />
+        <label className="small">
+          Weight sensitivity (σ): {settings.stabilitySigma.toFixed(2)}
+        </label>
+        <Slider
+          min={0}
+          max={CONFIDENCE_CONFIG.maxSigma}
+          stepSize={0.05}
+          labelStepSize={0.25}
+          value={settings.stabilitySigma}
+          onChange={setStabilitySigma}
+          handleHtmlProps={{ "aria-label": "Weight sensitivity" }}
+        />
+        <p className="muted small">
+          How much event weights vary in the stability check. Zero keeps them
+          fixed.
+        </p>
+        <p className="muted small mt">
+          Tier defaults: S industry guilds/BAFTA (6–10), A Critics Choice/Globes
+          (4.5–5), B NYFCC/LAFCA/NBR/AFI (2.5–3.5), C festivals and shortlists
+          (1.5–3.5), D regional critics (0.75–1.5).
+        </p>
+      </Card>
       <Card className="mb">
         <H4>How the odds are built</H4>
         <ol className="method">
@@ -58,7 +105,7 @@ export function MethodPage() {
           aren't counted.
         </p>
       </Card>
-      <Card className="mb">
+      <Card>
         <H4>How confidence is measured</H4>
         <ol className="method">
           <li>
@@ -121,53 +168,6 @@ export function MethodPage() {
             switching it off compares exactly the prior model.
           </li>
         </ol>
-      </Card>
-      <Card>
-        <H5>Model settings</H5>
-        <label className="small">
-          Nomination value: {settings.nomValue.toFixed(2)}
-        </label>
-        <Slider
-          min={0}
-          max={1}
-          stepSize={0.05}
-          value={settings.nomValue}
-          onChange={setNomValue}
-          labelStepSize={0.25}
-        />
-        <Switch
-          className="mt"
-          checked={settings.crossBlend}
-          label="Cross-category lift"
-          onChange={(e) => setCrossBlend(e.currentTarget.checked)}
-        />
-        <Switch
-          className="mt"
-          checked={settings.temperProbabilities}
-          label="Temper odds when evidence is thin"
-          onChange={(e) => setTemperProbabilities(e.currentTarget.checked)}
-        />
-        <label className="small">
-          Weight sensitivity (σ): {settings.stabilitySigma.toFixed(2)}
-        </label>
-        <Slider
-          min={0}
-          max={CONFIDENCE_CONFIG.maxSigma}
-          stepSize={0.05}
-          labelStepSize={0.25}
-          value={settings.stabilitySigma}
-          onChange={setStabilitySigma}
-          handleHtmlProps={{ "aria-label": "Weight sensitivity" }}
-        />
-        <p className="muted small">
-          How much event weights vary in the stability check. Zero keeps them
-          fixed.
-        </p>
-        <p className="muted small mt">
-          Tier defaults: S industry guilds/BAFTA (6–10), A Critics Choice/Globes
-          (4.5–5), B NYFCC/LAFCA/NBR/AFI (2.5–3.5), C festivals and shortlists
-          (1.5–3.5), D regional critics (0.75–1.5).
-        </p>
       </Card>
     </div>
   );
