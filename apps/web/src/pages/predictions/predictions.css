@@ -1,0 +1,14 @@
+.prediction-target-select {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .prediction-target-segments {
+    display: none;
+  }
+
+  .prediction-target-select {
+    display: block;
+    flex-basis: 100%;
+  }
+}

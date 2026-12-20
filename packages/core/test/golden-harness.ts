@@ -93,6 +93,15 @@ export function filmTotalVariants(): GoldenVariant[] {
 const byKey = (a: { key: string }, b: { key: string }) =>
   a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 
+/** Targets whose predictions are locked in by the frozen golden snapshots. */
+export const FROZEN_TARGET_IDS = [
+  "oscars",
+  "gg",
+  "bafta",
+  "sag",
+] as const satisfies readonly TargetId[];
+export type FrozenTargetId = (typeof FROZEN_TARGET_IDS)[number];
+
 export type NormalizedPrediction = ReturnType<typeof normalizePrediction>;
 
 function normalizePrediction(p: Prediction) {
@@ -115,17 +124,22 @@ function normalizePrediction(p: Prediction) {
   };
 }
 
-/** Deterministic predict() snapshot: every target x category, contenders
- *  sorted by key (code-unit order), numbers rounded to 9 decimals. */
+/** Deterministic predict() snapshot: every frozen target x category,
+ *  contenders sorted by key (code-unit order), numbers rounded to 9
+ *  decimals. */
 export function capturePredictions(
   effectiveResults: readonly Result[],
   settings: Settings,
-): Record<TargetId, Record<string, ReturnType<typeof normalizePrediction>[]>> {
+): Record<
+  FrozenTargetId,
+  Record<string, ReturnType<typeof normalizePrediction>[]>
+> {
   const out = {} as Record<
-    TargetId,
+    FrozenTargetId,
     Record<string, ReturnType<typeof normalizePrediction>[]>
   >;
-  for (const target of prediction.targets) {
+  for (const id of FROZEN_TARGET_IDS) {
+    const target = prediction.getTarget(id);
     const cats: Record<string, ReturnType<typeof normalizePrediction>[]> = {};
     for (const tc of target.cats) {
       cats[tc.id] = prediction
@@ -134,7 +148,7 @@ export function capturePredictions(
         .sort(byKey)
         .map(normalizePrediction);
     }
-    out[target.id] = cats;
+    out[id] = cats;
   }
   return out;
 }
