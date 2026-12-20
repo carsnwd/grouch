@@ -21,6 +21,7 @@ export interface TargetCat {
 export interface Target {
   readonly id: TargetId;
   readonly name: string;
+  readonly shortName: string;
   readonly date: string;
   readonly nomEvent?: EventId;
   readonly winEvent: EventId;
@@ -243,6 +244,7 @@ export function buildTargets(
     {
       id: "oscars",
       name: "Academy Awards",
+      shortName: "Oscars",
       date: "Noms Jan 21 · Ceremony Mar 14",
       nomEvent: event("oscar", "nominations"),
       winEvent: event("oscar", "winners"),
@@ -252,6 +254,7 @@ export function buildTargets(
     {
       id: "gg",
       name: "Golden Globes",
+      shortName: "Globes",
       date: "Ceremony Jan 10",
       nomEvent: GG_NOMS,
       winEvent: event("gg", "winners"),
@@ -261,6 +264,7 @@ export function buildTargets(
     {
       id: "bafta",
       name: "BAFTA",
+      shortName: "BAFTA",
       date: "Noms Jan 19 · Ceremony Feb 21",
       nomEvent: event("bafta", "nominations"),
       winEvent: event("bafta", "winners"),
@@ -270,6 +274,7 @@ export function buildTargets(
     {
       id: "sag",
       name: "Actor Awards (SAG)",
+      shortName: "Actor Awards",
       date: "Noms Jan 6 · Ceremony Feb 28",
       nomEvent: event("sag", "nominations"),
       winEvent: event("sag", "winners"),
@@ -279,6 +284,7 @@ export function buildTargets(
     {
       id: "cca",
       name: "Critics Choice Awards",
+      shortName: "CCA",
       date: "Ceremony Jan 3",
       nomEvent: ccaNoms,
       winEvent: event("cca", "winners"),
@@ -288,6 +294,7 @@ export function buildTargets(
     {
       id: "dga",
       name: "Directors Guild",
+      shortName: "DGA",
       date: "Noms Jan 7 · Ceremony Feb 6",
       nomEvent: event("dga", "nominations"),
       winEvent: event("dga", "winners"),
@@ -301,6 +308,7 @@ export function buildTargets(
     {
       id: "pga",
       name: "Producers Guild",
+      shortName: "PGA",
       date: "Noms Jan 8 · Ceremony Feb 27",
       nomEvent: event("pga", "nominations"),
       winEvent: event("pga", "winners"),
@@ -314,6 +322,7 @@ export function buildTargets(
     {
       id: "wga",
       name: "Writers Guild",
+      shortName: "WGA",
       date: "Noms Jan 15 · Ceremony Feb 14 (dates tentative)",
       nomEvent: event("wga", "nominations"),
       winEvent: event("wga", "winners"),

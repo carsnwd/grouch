@@ -24,17 +24,6 @@ import { MiniBar } from "../../shared/ui/MiniBar";
 import { useAppState } from "../../state/app-state";
 import "./predictions.css";
 
-const targetLabels: Record<TargetId, string> = {
-  oscars: "Oscars",
-  gg: "Globes",
-  bafta: "BAFTA",
-  sag: "Actor Awards",
-  cca: "CCA",
-  dga: "DGA",
-  pga: "PGA",
-  wga: "WGA",
-};
-
 export function PredictionsPage() {
   const { results, addScenario } = useAppState();
   const settings = useSettings();
@@ -81,9 +70,9 @@ export function PredictionsPage() {
     });
   };
 
-  const targetOptions = prediction.targets.map(({ id }) => ({
-    value: id,
-    label: targetLabels[id],
+  const targetOptions = prediction.targets.map((t) => ({
+    value: t.id,
+    label: t.shortName,
   }));
   const selectTarget = (value: string) => {
     const next = targetOptions.find((option) => option.value === value);
