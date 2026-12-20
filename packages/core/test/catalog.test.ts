@@ -74,7 +74,7 @@ describe("CatalogService", () => {
   });
 
   it("flattens nested events and indexes them by id", () => {
-    expect(catalog.events).toHaveLength(50);
+    expect(catalog.events).toHaveLength(51);
     const pgaNoms = catalog.getEvent(eventIdSchema.parse("pga.nominations"));
     expect(pgaNoms).toMatchObject({
       body: "pga",
