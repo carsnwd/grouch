@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { resultSchema } from "../src/data/schema";
-import { legacyEventId } from "../src";
+import { createServices, legacyEventId } from "../src";
 import type { Result, Target, TargetCat } from "../src";
-import { catalog, prediction, results } from "./golden-harness";
+import { seasonData, unavailableStore } from "./season-fixture";
+
+const { catalog, prediction, results } = createServices({
+  data: seasonData,
+  clock: { today: () => "2026-12-19" },
+  store: unavailableStore,
+});
 
 const defaults = prediction.defaultSettings();
 const oscars = prediction.getTarget("oscars");
