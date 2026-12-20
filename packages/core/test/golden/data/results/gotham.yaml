@@ -1,0 +1,43 @@
+winners:
+  pic:
+    - { type: win, film: invite, note: Best Feature }
+    - { type: runner, film: bola, note: Audience Award }
+  dir:
+    - { type: win, film: minotaur, person: Andrey Zvyagintsev }
+    - { type: win, film: camp, person: Jane Schoenbrun }
+  act:
+    - {
+        type: win,
+        film: whn,
+        person: John Malkovich,
+        note: Lead Performance (shared),
+      }
+  actr:
+    - {
+        type: win,
+        film: debut,
+        person: Julianne Moore,
+        note: Lead Performance (shared),
+      }
+  sactr:
+    - {
+        type: win,
+        film: invite,
+        person: Penélope Cruz,
+        note: Supporting Performance (shared),
+      }
+  sact:
+    - {
+        type: win,
+        film: queen,
+        person: Tom Courtenay,
+        note: Supporting Performance (shared),
+      }
+  scr:
+    - { type: win, film: clarissa }
+    - { type: win, film: possible }
+  intl:
+    - { type: win, film: benimana }
+    - { type: win, film: possible }
+  doc:
+    - { type: win, film: foxpink }

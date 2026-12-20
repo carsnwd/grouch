@@ -1,0 +1,63 @@
+- id: pic
+  label: Picture
+  person: false
+- id: dir
+  label: Director
+  person: true
+- id: act
+  label: Actor
+  person: true
+- id: actr
+  label: Actress
+  person: true
+- id: sact
+  label: Supporting Actor
+  person: true
+- id: sactr
+  label: Supporting Actress
+  person: true
+- id: oscr
+  label: Original Screenplay
+  person: false
+- id: ascr
+  label: Adapted Screenplay
+  person: false
+- id: intl
+  label: International Feature
+  person: false
+- id: anim
+  label: Animated Feature
+  person: false
+- id: doc
+  label: Documentary Feature
+  person: false
+- id: cast
+  label: Cast / Ensemble
+  person: false
+- id: scr
+  label: Screenplay
+  person: false
+- id: pic_d
+  label: Picture — Drama
+  person: false
+  base: pic
+- id: pic_mc
+  label: Picture — Musical/Comedy
+  person: false
+  base: pic
+- id: act_d
+  label: Actor — Drama
+  person: true
+  base: act
+- id: act_mc
+  label: Actor — Musical/Comedy
+  person: true
+  base: act
+- id: actr_d
+  label: Actress — Drama
+  person: true
+  base: actr
+- id: actr_mc
+  label: Actress — Musical/Comedy
+  person: true
+  base: actr

@@ -1,0 +1,41 @@
+winners:
+  pic:
+    - { type: win, film: fjord, note: Palme d'Or }
+    - { type: runner, film: minotaur, note: Grand Prix }
+    - { type: runner, film: dreamed, note: Jury Prize }
+  dir:
+    - {
+        type: win,
+        film: bola,
+        person: Javier Calvo & Javier Ambrossi,
+        note: Best Director (shared),
+      }
+    - {
+        type: win,
+        film: fatherland,
+        person: Paweł Pawlikowski,
+        note: Best Director (shared),
+      }
+  actr:
+    - {
+        type: win,
+        film: sudden,
+        person: Virginie Efira,
+        note: Best Actress (shared),
+      }
+  sactr:
+    - {
+        type: win,
+        film: sudden,
+        person: Tao Okamoto,
+        note: Best Actress (shared) — campaigning supporting,
+      }
+  act:
+    - {
+        type: win,
+        film: coward,
+        person: Emmanuel Macchia & Valentin Campagne,
+        note: Best Actor (shared),
+      }
+  intl:
+    - { type: win, film: benimana, note: Caméra d'Or }

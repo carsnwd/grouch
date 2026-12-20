@@ -21,6 +21,8 @@ Grouch is a static awards-season tracker and predictor. Use Node 22 and pnpm.
 
 Edit YAML in `data/`, grouped by body and event. Follow the [data editing steps](README.md#updating-season-data), run `pnpm validate`, and include source URLs with data changes. Use the [spec](docs/SPEC.md) for architecture and invariants, the [glossary](docs/GLOSSARY.md) for domain names, and [data provenance](docs/DATA-PROVENANCE.md) for coverage and known gaps.
 
+Never edit the frozen YAML in `packages/core/test/golden/data/` or the golden JSON snapshots beside it. Season updates belong only in the top-level `data/` directory.
+
 ## Brand & theme
 
 - **Name:** Grouch. The wordmark is "gr●uch", with the gold frowning film-reel mark replacing the "o". `apps/web/src/shared/brand/index.tsx` has `GrouchMark` and `GrouchWordmark`, and `brand/grouch-mark.svg` has the SVG mark.

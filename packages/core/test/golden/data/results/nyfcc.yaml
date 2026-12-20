@@ -1,0 +1,21 @@
+winners:
+  pic:
+    - { type: win, film: ycse }
+  dir:
+    - { type: win, film: paper, person: James Gray }
+  act:
+    - { type: win, film: pickpocket, person: John Turturro }
+  actr:
+    - { type: win, film: possible, person: Jeon Do-yeon }
+  sact:
+    - { type: win, film: tony, person: Antonio Banderas }
+  sactr:
+    - { type: win, film: mouse, person: Sophie Okonedo }
+  scr:
+    - { type: win, film: possible }
+  intl:
+    - { type: win, film: sudden }
+  doc:
+    - { type: win, film: harlem }
+  anim:
+    - { type: win, film: coyote }

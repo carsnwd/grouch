@@ -4,12 +4,13 @@ import { createServices } from "../src";
 import { filmIdSchema, resultSchema } from "../src/data/schema";
 import { seasonData, unavailableStore } from "./season-fixture";
 import type { Result, TargetCat } from "../src";
-import {
-  catalog,
-  prediction,
-  results,
-  SCENARIO_RESULTS,
-} from "./golden-harness";
+import { SCENARIO_RESULTS } from "./scenario-fixture";
+
+const { catalog, prediction, results } = createServices({
+  data: seasonData,
+  clock: { today: () => "2026-12-19" },
+  store: unavailableStore,
+});
 
 const defaults = prediction.defaultSettings();
 const precursorLocks = [

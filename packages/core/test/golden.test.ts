@@ -18,6 +18,9 @@ import {
   prediction,
 } from "./golden-harness";
 
+// The YAML inputs in golden/data/ and the golden JSON snapshots are immutable.
+// Season updates belong in the repository's top-level data/ directory.
+
 /** Frozen snapshots still carry pre-remodel `body` pseudo-ids in `sources`;
  *  they map through LEGACY_EVENT_IDS before comparison. */
 type FrozenPrediction = Omit<NormalizedPrediction, "sources"> & {
