@@ -15,6 +15,13 @@ export class ScenarioService extends Store<readonly Result[]> {
     super(initial);
   }
 
+  private readonly matches = (x: Result, row: Result): boolean =>
+    x.event === row.event &&
+    x.cat === row.cat &&
+    x.type === row.type &&
+    this.results.keyOf(x.film, x.person) ===
+      this.results.keyOf(row.film, row.person);
+
   add = (row: Result): void => {
     const same = (x: Result) =>
       x.event === row.event &&
@@ -30,6 +37,18 @@ export class ScenarioService extends Store<readonly Result[]> {
     const snapshot = this.getSnapshot();
     if (Number.isInteger(index) && index >= 0 && index < snapshot.length)
       this.setState(snapshot.filter((_, i) => i !== index));
+  };
+
+  /** Whether the scenario contains a lock with the same event, category,
+   *  type and contender. */
+  has = (row: Result): boolean =>
+    this.getSnapshot().some((x) => this.matches(x, row));
+
+  /** Remove scenario rows with the same event, category, type and contender. */
+  removeByMatch = (row: Result): void => {
+    const snapshot = this.getSnapshot();
+    const next = snapshot.filter((x) => !this.matches(x, row));
+    if (next.length !== snapshot.length) this.setState(next);
   };
 
   clear = (): void => {

@@ -6,19 +6,19 @@ import {
   HTMLTable,
   Intent,
   SegmentedControl,
-  Tag,
 } from "@blueprintjs/core";
 import {
   CatalogService,
   type Prediction,
   PredictionService,
+  type Result,
   ResultsService,
   ScenarioService,
   type TargetId,
 } from "@grouch/core";
 import { useEffect, useMemo, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
-import { useEffectiveResults } from "../../di/use-scenario";
+import { useEffectiveResults, useScenario } from "../../di/use-scenario";
 import { useSettings } from "../../di/use-settings";
 import { ProbBar } from "../../shared/charts";
 import { ContenderTitle } from "../../shared/ui/ContenderTitle";
@@ -27,11 +27,15 @@ import "./predictions.css";
 
 export function PredictionsPage() {
   const results = useEffectiveResults();
-  const { add } = useService(ScenarioService);
+  // Subscribe so the page re-renders when the scenario snapshot changes;
+  // `has()` below reads service state outside React's tracked snapshot.
+  useScenario();
+  const { add, removeByMatch, has } = useService(ScenarioService);
   const settings = useSettings();
   const prediction = useService(PredictionService);
   const catalog = useService(CatalogService);
-  const base = useService(ResultsService).all;
+  const resultsService = useService(ResultsService);
+  const base = resultsService.all;
   const [tid, setTid] = useState<TargetId>("oscars");
   const target = prediction.getTarget(tid);
   const [cid, setCid] = useState<string>(target.cats[0].id);
@@ -60,16 +64,20 @@ export function PredictionsPage() {
   const fixed = tc.fixedFrom !== undefined;
   const isPerson = catalog.categories.find((c) => c.id === tc.base)?.person;
 
-  const lock = (p: Prediction, type: "nom" | "win") => {
-    const event = type === "nom" ? target.nomEvent : target.winEvent;
-    if (!event) return;
-    add({
-      event,
-      cat: tc.id,
-      type,
-      film: p.film,
-      person: isPerson ? p.person : undefined,
-    });
+  const getLock = (
+    p: Prediction,
+    type: "nom" | "win",
+    event: Result["event"],
+  ): Result => ({
+    event,
+    cat: tc.id,
+    type,
+    film: p.film,
+    person: isPerson ? p.person : undefined,
+  });
+  const toggleLock = (row: Result, locked: boolean) => {
+    if (locked) removeByMatch(row);
+    else add(row);
   };
 
   const targetOptions = prediction.targets.map((t) => ({
@@ -130,6 +138,17 @@ export function PredictionsPage() {
               {preds.map((p) => {
                 const b = basePreds[p.key];
                 const d = b ? p.winP - b.winP : p.winP;
+                const nom =
+                  !fixed && target.nomEvent
+                    ? getLock(p, "nom", target.nomEvent)
+                    : undefined;
+                const win = getLock(p, "win", target.winEvent);
+                const winLocked = has(win);
+                const nomLocked = nom !== undefined && has(nom);
+                const nomActive = nomLocked || winLocked;
+                const nominationViaWin = winLocked
+                  ? "Nominated via win lock"
+                  : undefined;
                 return (
                   <tr key={p.key}>
                     <td>
@@ -137,18 +156,13 @@ export function PredictionsPage() {
                         person={p.person}
                         title={catalog.getFilm(p.film)?.title ?? p.film}
                       />
-                      {p.locked && (
-                        <Tag minimal intent={Intent.SUCCESS} className="ml">
-                          locked {p.locked}
-                        </Tag>
-                      )}
                     </td>
                     {!fixed && (
-                      <td style={{ minWidth: 80 }}>
+                      <td className="prediction-odds">
                         <MiniBar v={p.nomP} intent="nom" />
                       </td>
                     )}
-                    <td style={{ minWidth: 80 }}>
+                    <td className="prediction-odds">
                       <MiniBar v={p.winP} />
                     </td>
                     <td className="hide-sm small">
@@ -160,22 +174,40 @@ export function PredictionsPage() {
                         <span className="muted">—</span>
                       )}
                     </td>
-                    <td className="nowrap">
-                      {!fixed && target.nomEvent && (
-                        <Button
-                          small
-                          minimal
-                          icon="tick"
-                          title="Lock as nominee"
-                          onClick={() => lock(p, "nom")}
-                        />
+                    <td className="prediction-locks nowrap">
+                      {nom && (
+                        <span title={nominationViaWin}>
+                          <Button
+                            small
+                            variant={nomActive ? "solid" : "minimal"}
+                            active={nomActive}
+                            intent={nomActive ? Intent.SUCCESS : Intent.NONE}
+                            disabled={winLocked}
+                            icon="tick"
+                            aria-label="Lock as nominee"
+                            aria-pressed={nomActive}
+                            aria-description={nominationViaWin}
+                            title={
+                              winLocked
+                                ? undefined
+                                : nomLocked
+                                  ? "Unlock nomination"
+                                  : "Lock as nominee"
+                            }
+                            onClick={() => toggleLock(nom, nomLocked)}
+                          />
+                        </span>
                       )}
                       <Button
                         small
-                        minimal
+                        variant={winLocked ? "solid" : "minimal"}
+                        active={winLocked}
+                        intent={winLocked ? Intent.PRIMARY : Intent.NONE}
                         icon="crown"
-                        title="Lock as winner"
-                        onClick={() => lock(p, "win")}
+                        aria-label="Lock as winner"
+                        aria-pressed={winLocked}
+                        title={winLocked ? "Unlock winner" : "Lock as winner"}
+                        onClick={() => toggleLock(win, winLocked)}
                       />
                     </td>
                   </tr>

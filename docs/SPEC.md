@@ -175,7 +175,7 @@ Services are **classes with constructor injection**, in the style of Angular ser
 **Stateful services** (`SettingsService`, `ScenarioService`) own mutable state and follow the `useSyncExternalStore` contract by extending `Store<S>` in [`packages/core/src/shared/index.ts`](../packages/core/src/shared/index.ts): `subscribe` / `getSnapshot`, and a `setState` that stores the new immutable snapshot (no-op on identical state), calls `persist`, and notifies listeners. Snapshot identity changes exactly when state does. No RxJS.
 
 - `SettingsService`: `setWeight(event, w)`, `resetWeights()`, `setNomValue(v)`, `setCrossBlend(b)`.
-- `ScenarioService`: `add(result)`, `remove(index)`, `clear()`, and `effectiveResults()`, which returns base results + scenario, memoized per scenario snapshot.
+- `ScenarioService`: `add(result)`, `remove(index)`, `removeByMatch(result)` (drops every row sharing the result's event, category, type and contender key), `has(result)` (whether a row with the same event, category, type and contender key is in the scenario), `clear()`, and `effectiveResults()`, which returns base results + scenario, memoized per scenario snapshot.
 
 Both persist through `KeyValueStore` under one key (§6).
 
