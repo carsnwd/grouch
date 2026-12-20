@@ -3,6 +3,10 @@ import tsParser from "@typescript-eslint/parser";
 const MODULE_INDEX_MESSAGE = "Import through the module index instead.";
 const corePurityPatterns = [
   {
+    regex: "^node:",
+    message: "Core runs in the browser; node:* imports are not allowed.",
+  },
+  {
     regex: "^(?:react(?:-dom)?|@blueprintjs/[^/]+)(?:/|$)",
     message: "Core must not depend on React, React DOM, or Blueprint.",
   },

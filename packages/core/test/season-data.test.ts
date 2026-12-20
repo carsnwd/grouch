@@ -2,17 +2,15 @@ import { describe, expect, it } from "vitest";
 import { parse, stringify } from "yaml";
 import {
   parseSeasonData,
-  readSeasonFiles,
   type SeasonFile,
   type SeasonFiles,
   seasonFiles,
 } from "../src/data/season-data";
-
-const DATA_DIR = new URL("../../../data/", import.meta.url);
+import { rawFiles } from "./season-fixture";
 
 /** All six real files as strings; fails the test if any failed to load. */
 const loadFiles = (): Record<SeasonFile, string> => {
-  const files = readSeasonFiles(DATA_DIR);
+  const files = { ...rawFiles };
   const loaded = {} as Record<SeasonFile, string>;
   for (const name of seasonFiles) {
     const value = files[name];
@@ -45,7 +43,7 @@ const problems = (files: SeasonFiles): string => {
 
 describe("parseSeasonData", () => {
   it("parses the real data directory", () => {
-    const data = parseSeasonData(readSeasonFiles(DATA_DIR));
+    const data = parseSeasonData({ ...rawFiles });
     expect(data.films.map((film) => film.title)).toContain("The Odyssey");
     expect(data.festivals.map((fest) => fest.id)).toContain("nyff");
     expect(data.calendarExtras).toHaveLength(4);
@@ -66,13 +64,13 @@ describe("parseSeasonData", () => {
     }
   });
 
-  it("reports a read error for every file when the directory is wrong", () => {
-    const message = problems(
-      readSeasonFiles(new URL("file:///nonexistent-dir/")),
-    );
-    for (const name of seasonFiles) {
-      expect(message).toContain(`${name}: $:`);
-    }
+  it("reports load errors and missing files in the aggregated message", () => {
+    const message = problems({
+      "films.yaml": new Error("ENOENT: no such file"),
+      "bodies.yaml": undefined,
+    });
+    expect(message).toContain("films.yaml: $: ENOENT");
+    expect(message).toContain("bodies.yaml: $: file not loaded");
   });
 
   it("aggregates YAML, unknown-film and duplicate problems in one error", () => {

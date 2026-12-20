@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { parseDocument } from "yaml";
 import { z } from "zod";
 import type { Body } from "../catalog";
@@ -28,18 +27,6 @@ export const seasonFiles = [
 
 export type SeasonFile = (typeof seasonFiles)[number];
 export type SeasonFiles = Partial<Record<SeasonFile, string | Error>>;
-
-export function readSeasonFiles(directory: URL): SeasonFiles {
-  const files: SeasonFiles = {};
-  for (const name of seasonFiles) {
-    try {
-      files[name] = readFileSync(new URL(name, directory), "utf8");
-    } catch (error) {
-      files[name] = error instanceof Error ? error : new Error(String(error));
-    }
-  }
-  return files;
-}
 
 type Path = readonly (string | number | symbol)[];
 

@@ -8,7 +8,7 @@
     "./season-data": "./src/data/season-data.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p scripts/tsconfig.json",
     "validate": "node --experimental-strip-types scripts/validate.ts"
   },
   "dependencies": {

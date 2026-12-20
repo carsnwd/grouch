@@ -1,8 +1,9 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   parseSeasonData,
-  readSeasonFiles,
   seasonFiles,
+  type SeasonFiles,
 } from "@grouch/core/season-data";
 import { normalizePath, type Plugin } from "vite";
 
@@ -15,6 +16,18 @@ const files = seasonFiles.map((name) =>
   normalizePath(fileURLToPath(new URL(name, directory))),
 );
 
+function loadSeasonFiles(): SeasonFiles {
+  const loaded: SeasonFiles = {};
+  for (const name of seasonFiles) {
+    try {
+      loaded[name] = readFileSync(new URL(name, directory), "utf8");
+    } catch (error) {
+      loaded[name] = error instanceof Error ? error : new Error(String(error));
+    }
+  }
+  return loaded;
+}
+
 export function seasonDataPlugin(): Plugin {
   return {
     name: "grouch-season-data",
@@ -24,7 +37,7 @@ export function seasonDataPlugin(): Plugin {
     load(id) {
       if (id !== resolvedId) return;
       for (const file of files) this.addWatchFile(file);
-      const json = JSON.stringify(parseSeasonData(readSeasonFiles(directory)));
+      const json = JSON.stringify(parseSeasonData(loadSeasonFiles()));
       return `export default JSON.parse(${JSON.stringify(json)});`;
     },
     configureServer(server) {
