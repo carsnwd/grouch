@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createServices } from "../src";
-import { seasonData } from "./season-fixture";
+import { seasonData, unavailableStore } from "./season-fixture";
 
 const { calendar } = createServices({
   data: seasonData,
   clock: { today: () => "2026-12-19" },
+  store: unavailableStore,
 });
 
 describe("CalendarService", () => {
@@ -37,6 +38,7 @@ describe("CalendarService", () => {
     const { calendar } = createServices({
       data: seasonData,
       clock: { today: () => today },
+      store: unavailableStore,
     });
     expect(calendar.upcoming().slice(0, 2)).toEqual([
       { date: "2027-01-07", label: "Directors Guild — nominations" },

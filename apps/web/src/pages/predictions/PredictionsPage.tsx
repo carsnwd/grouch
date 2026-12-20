@@ -17,13 +17,15 @@ import {
 } from "@grouch/core";
 import { useEffect, useMemo, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
+import { useSettings } from "../../di/use-settings";
 import { ProbBar } from "../../shared/charts";
 import { ContenderTitle } from "../../shared/ui/ContenderTitle";
 import { MiniBar } from "../../shared/ui/MiniBar";
 import { useAppState } from "../../state/app-state";
 
 export function PredictionsPage() {
-  const { results, settings, addScenario } = useAppState();
+  const { results, addScenario } = useAppState();
+  const settings = useSettings();
   const prediction = useService(PredictionService);
   const catalog = useService(CatalogService);
   const base = useService(ResultsService).all;

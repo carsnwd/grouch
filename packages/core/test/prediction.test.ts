@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { nominationCurve } from "../src/prediction/model";
 import { createServices } from "../src";
 import { filmIdSchema, resultSchema } from "../src/data/schema";
-import { seasonData } from "./season-fixture";
+import { seasonData, unavailableStore } from "./season-fixture";
 import type { Result, TargetCat } from "../src";
 import {
   catalog,
@@ -195,6 +195,7 @@ describe("filmTotals film-id safety", () => {
     const svc = createServices({
       data: { ...seasonData, films: [film] },
       clock: { today: () => "2026-12-19" },
+      store: unavailableStore,
     }).prediction;
     const event = body.events[0];
     const totals = svc.filmTotals(

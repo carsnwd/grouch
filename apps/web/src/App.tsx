@@ -1,11 +1,5 @@
 import { Classes, Intent, Navbar, Tab, Tabs, Tag } from "@blueprintjs/core";
-import {
-  CatalogService,
-  PredictionService,
-  type Result,
-  ResultsService,
-  type Settings,
-} from "@grouch/core";
+import { type Result, ResultsService, SettingsService } from "@grouch/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useService } from "./di/ServicesProvider";
 import { BodiesPage } from "./pages/bodies/BodiesPage";
@@ -18,55 +12,20 @@ import { WhatIfPage } from "./pages/what-if/WhatIfPage";
 import { GrouchWordmark } from "./shared/brand";
 import { fmtDate } from "./shared/format";
 import { type AppState, AppStateProvider } from "./state/app-state";
-import { loadPersisted } from "./state/persistence";
 import { TabNavigationProvider } from "./state/tab-navigation";
 
-const LS_KEY = "awards-tracker-v1";
 const DATA_THROUGH = "2026-12-19";
 
-interface Persist {
-  weights?: Readonly<Partial<Record<string, number>>>;
-  nomValue?: number;
-  crossBlend?: boolean;
-  scenario?: unknown;
-}
-function load(): unknown {
-  try {
-    return JSON.parse(localStorage.getItem(LS_KEY) || "{}");
-  } catch {
-    return {};
-  }
-}
-function save(p: Persist) {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(p));
-  } catch {
-    /* storage unavailable */
-  }
-}
-
 export default function App() {
-  const prediction = useService(PredictionService);
   const resultsService = useService(ResultsService);
-  const catalog = useService(CatalogService);
-  const persisted = useMemo(load, []);
-  const loaded = useMemo(
-    () => loadPersisted(persisted, catalog, resultsService),
-    [persisted, catalog, resultsService],
-  );
-  const [settings, setSettings] = useState<Settings>(() => {
-    const d = prediction.defaultSettings();
-    return {
-      weights: { ...d.weights, ...loaded.weights },
-      nomValue: loaded.nomValue ?? d.nomValue,
-      crossBlend: loaded.crossBlend ?? d.crossBlend,
-    };
-  });
-  const [scenario, setScenario] = useState<readonly Result[]>(
-    () => loaded.scenario,
+  const settingsService = useService(SettingsService);
+  const [scenario, setScenario] = useState<readonly Result[]>(() =>
+    settingsService.getScenario(),
   );
   const [tab, setTab] = useState("dash");
-  useEffect(() => save({ ...settings, scenario }), [settings, scenario]);
+  useEffect(() => {
+    settingsService.saveScenario(scenario);
+  }, [settingsService, scenario]);
   const results = useMemo(
     () => [...resultsService.all, ...scenario],
     [resultsService, scenario],
@@ -92,22 +51,12 @@ export default function App() {
   const state = useMemo<AppState>(
     () => ({
       results,
-      settings,
       scenario,
       addScenario,
       removeScenario: (i) => setScenario((s) => s.filter((_, j) => j !== i)),
       clearScenario: () => setScenario([]),
-      setWeight: (id, w) =>
-        setSettings((s) => ({ ...s, weights: { ...s.weights, [id]: w } })),
-      resetWeights: () =>
-        setSettings((s) => ({
-          ...s,
-          weights: prediction.defaultSettings().weights,
-        })),
-      setNomValue: (v) => setSettings((s) => ({ ...s, nomValue: v })),
-      setCross: (b) => setSettings((s) => ({ ...s, crossBlend: b })),
     }),
-    [addScenario, results, settings, scenario, prediction],
+    [addScenario, results, scenario],
   );
 
   return (

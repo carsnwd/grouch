@@ -1,8 +1,11 @@
 import { Card, H4, H5, Slider, Switch } from "@blueprintjs/core";
-import { useAppState } from "../../state/app-state";
+import { SettingsService } from "@grouch/core";
+import { useService } from "../../di/ServicesProvider";
+import { useSettings } from "../../di/use-settings";
 
 export function MethodPage() {
-  const { settings, setNomValue, setCross } = useAppState();
+  const settings = useSettings();
+  const { setNomValue, setCrossBlend } = useService(SettingsService);
   return (
     <div className="page narrow">
       <Card className="mb">
@@ -66,7 +69,7 @@ export function MethodPage() {
           className="mt"
           checked={settings.crossBlend}
           label="Cross-category lift"
-          onChange={(e) => setCross(e.currentTarget.checked)}
+          onChange={(e) => setCrossBlend(e.currentTarget.checked)}
         />
         <p className="muted small mt">
           Tier defaults: S industry guilds/BAFTA (6–10), A Critics Choice/Globes

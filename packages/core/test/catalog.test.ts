@@ -6,11 +6,12 @@ import {
   eventIdSchema,
   filmIdSchema,
 } from "../src/data/schema";
-import { seasonData } from "./season-fixture";
+import { seasonData, unavailableStore } from "./season-fixture";
 
 const { catalog } = createServices({
   data: seasonData,
   clock: { today: () => "2026-12-19" },
+  store: unavailableStore,
 });
 
 describe("CatalogService", () => {

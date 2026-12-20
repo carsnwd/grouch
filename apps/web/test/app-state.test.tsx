@@ -7,23 +7,20 @@ import {
   AppStateProvider,
   useAppState,
 } from "../src/state/app-state";
+import { unavailableStore } from "./fixture";
 
 const { results: resultsService } = createServices({
   data: seasonData,
   clock: { today: () => "2026-12-19" },
+  store: unavailableStore,
 });
 
 const fakeState = (overrides: Partial<AppState> = {}): AppState => ({
   results: [],
-  settings: { weights: {}, nomValue: 0.7, crossBlend: true },
   scenario: [],
   addScenario: () => {},
   removeScenario: () => {},
   clearScenario: () => {},
-  setWeight: () => {},
-  resetWeights: () => {},
-  setNomValue: () => {},
-  setCross: () => {},
   ...overrides,
 });
 

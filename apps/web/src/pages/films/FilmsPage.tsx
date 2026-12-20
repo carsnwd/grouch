@@ -16,11 +16,13 @@ import {
 import { useMemo, useState } from "react";
 import { OSCARS_SL } from "../../data";
 import { useService } from "../../di/ServicesProvider";
+import { useSettings } from "../../di/use-settings";
 import { ScoreLine, TierStackBar } from "../../shared/charts";
 import { useAppState } from "../../state/app-state";
 
 export function FilmsPage() {
-  const { results, settings } = useAppState();
+  const { results } = useAppState();
+  const settings = useSettings();
   const catalog = useService(CatalogService);
   const prediction = useService(PredictionService);
   const totals = useMemo(

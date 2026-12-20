@@ -180,7 +180,7 @@ export interface ServiceDeps { data: SeasonData; clock: Clock; store: KeyValueSt
 export function createServices({ data, clock, store }: ServiceDeps) {
   const catalog = new CatalogService(data);
   const results = new ResultsService(data, catalog);
-  const settings = new SettingsService(catalog, store);
+  const settings = new SettingsService(catalog, results, store);
   const scenario = new ScenarioService(catalog, results, store);
   const prediction = new PredictionService(catalog, results);
   const calendar = new CalendarService(catalog, data.calendarExtras, clock);
@@ -225,7 +225,7 @@ const prediction = useService(PredictionService);   // typed as PredictionServic
 
 `useService<T>(token: abstract new (...args: never[]) => T): T` resolves against a `Map` built from the `Services` object by constructor. It throws a clear error if the token isn't registered.
 
-**Rollout status.** The composition root currently provides catalog, results, prediction, and calendar services. The Dashboard gets upcoming dates and countdowns through the injected clock; the navbar still shows the dataset's research cutoff. The TypeScript fixtures and legacy body IDs stay until the data pipeline and Body+Event remodel land. Settings and scenario still use shared App state until their services land.
+**Rollout status.** The composition root provides catalog, results, settings, prediction, and calendar services. The Dashboard gets upcoming dates and countdowns through the injected clock; the navbar still shows the dataset's research cutoff. Settings state lives in `SettingsService` behind `useSettings()`; the scenario still uses shared App state until its service lands.
 
 State hooks wrap `useSyncExternalStore`:
 
@@ -241,7 +241,7 @@ Components never call `localStorage`, `new Date()` for "today", or construct ser
 
 - `App.tsx` is the shell only: navbar with wordmark, Blueprint `Tabs`, footer (keep the "independent fan project" line).
 - One folder per tab under `pages/`, each exporting one top-level component (`DashboardPage`, `PredictionsPage`, …). Feature-local components and hooks stay in their folder. A feature never imports from another feature; anything shared moves to `shared/`.
-- Until the stateful services land, pages read shared App state (results, settings, scenario, actions) via `useAppState()`; local UI state (sort, drawer, form fields) stays in each page.
+- Until the scenario service lands, pages read effective results, scenario rows, and scenario actions via `useAppState()`. Settings come from `useSettings()`; local UI state (sort, drawer, form fields) stays in each page.
 - Prop-drilling of `results` / `settings` / setters from `App` is replaced by `useSettings()`, `useEffectiveResults()` and `useService(...)`.
 - `go(tab)` navigation (used by Dashboard) becomes a small tab context in `App.tsx`.
 - `styles.css` is split into `styles/theme.css` (CSS vars, Blueprint overrides), `styles/layout.css` and per-feature CSS where it's feature-specific. Same rules, same selectors, same mobile breakpoints. Check at 400px width.
@@ -301,11 +301,10 @@ A small Vite plugin in `apps/web/vite.config.ts` exposes `virtual:season-data`. 
 
 ## 6. Persistence
 
-- Planned key `grouch-v1`, value `{ version: 1, weights, nomValue, crossBlend, scenario }`. `weights` is keyed by `EventId`, and scenario results use `event`.
-- On first load under that scheme, if `grouch-v1` is missing and `awards-tracker-v1` exists, migrate it once: map legacy weight keys and scenario `body` fields through `LEGACY_EVENT_IDS`, drop entries that don't map, write `grouch-v1`, and leave the old key in place.
-- Unknown or corrupt stored data falls back to defaults, as today.
-
-**Current slice.** The body+events remodel landed before the key rename, so the app still reads and writes `awards-tracker-v1`. `apps/web/src/state/persistence.ts` (`loadPersisted`) performs the same legacy mapping in place on every load — canonical entries win over legacy aliases regardless of order, unmapped entries are dropped — and writes are already in canonical event-keyed form, so the rename is a no-op for stored values. The loader is unit-tested against real catalog/results services in `apps/web/test/persistence.test.ts`.
+- `SettingsService` reads and writes `grouch-v1` through the injected `KeyValueStore`. The shape is `{ version: 1, weights, nomValue, crossBlend, scenario }`. `weights` is keyed by `EventId`, and scenario results use `event`.
+- If `grouch-v1` is missing and `awards-tracker-v1` exists, migrate it once: map legacy weight keys and scenario `body` fields through `LEGACY_EVENT_IDS`, drop entries that don't map, and write `grouch-v1` immediately. Canonical weight keys take precedence over aliases. The old key is left in place.
+- Corrupt or unversioned data falls back to defaults without retrying migration. An unsupported numeric version also falls back to defaults but is left untouched by writes.
+- Until the scenario service lands, `App.tsx` owns scenario state and saves it through `SettingsService.saveScenario`. Saving either settings or scenario preserves the other in the shared record.
 
 ## 7. Testing
 

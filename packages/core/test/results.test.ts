@@ -8,7 +8,7 @@ import {
   resultSchema,
 } from "../src/data/schema";
 import { results as prototype } from "./golden-harness";
-import { seasonData } from "./season-fixture";
+import { seasonData, unavailableStore } from "./season-fixture";
 
 const parse = resultSchema.parse.bind(resultSchema);
 const rows = [
@@ -21,6 +21,7 @@ const { results: svc } = createServices({
   data: seasonData,
   results: rows,
   clock: { today: () => "2026-12-19" },
+  store: unavailableStore,
 });
 
 describe("ResultsService", () => {
@@ -86,6 +87,7 @@ describe("ResultsService", () => {
         }),
       ],
       clock: { today: () => "2026-12-19" },
+      store: unavailableStore,
     });
     expect(scoped.isOnOscarShortlist(intl, filmIdSchema.parse("ycse"))).toBe(
       true,
