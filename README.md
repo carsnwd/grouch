@@ -43,6 +43,8 @@ Grouch is a fully static site, deployed to GitHub Pages, with no backend. The li
 | **Festivals**    | Recaps of Sundance, Berlin, Cannes, Venice, TIFF and NYFF/Telluride, with each prize-winner's path through the season since.                                                                                                                                                              |
 | **Method**       | How the model works, plus the controls for the nomination value and cross-category lift.                                                                                                                                                                                                  |
 
+On screens up to 860px wide, use the navbar's hamburger to switch tabs. The simulated-results tag still opens What-If directly.
+
 Your weight changes and What-If scenario are saved in your browser (`localStorage`). Nothing is sent anywhere.
 
 ## How predictions work
