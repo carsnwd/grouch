@@ -38,12 +38,8 @@ body {
 }
 .kpis {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
   margin-bottom: 16px;
-}
-.kpi {
-  padding: 14px;
 }
 .kpi-v {
   font-size: 22px;

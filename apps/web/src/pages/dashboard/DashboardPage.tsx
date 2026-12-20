@@ -1,6 +1,5 @@
 import {
   Button,
-  Card,
   HTMLTable,
   Section,
   SectionCard,
@@ -36,37 +35,11 @@ export function DashboardPage() {
     name: f.title.length > 20 ? f.title.slice(0, 19) + "…" : f.title,
     ...f.byTier,
   }));
-  const announced = catalog.bodies.filter(
-    (body) => catalog.bodyStatus(body) !== "upcoming",
-  ).length;
   const upcoming = calendar.upcoming().slice(0, 8);
   const oscar = prediction.getTarget("oscars");
-  const nominationDate =
-    oscar.nomEvent && catalog.getEvent(oscar.nomEvent)?.date;
 
   return (
     <div className="page">
-      <div className="kpis">
-        <Card className="kpi">
-          <div className="kpi-v">{announced}</div>
-          <div className="kpi-l">bodies reporting</div>
-        </Card>
-        <Card className="kpi">
-          <div className="kpi-v">{results.length}</div>
-          <div className="kpi-l">results tracked</div>
-        </Card>
-        <Card className="kpi">
-          <div className="kpi-v">
-            {nominationDate ? calendar.daysUntil(nominationDate) : null}
-          </div>
-          <div className="kpi-l">days to Oscar noms</div>
-        </Card>
-        <Card className="kpi">
-          <div className="kpi-v">{totals[0]?.title}</div>
-          <div className="kpi-l">collective leader</div>
-        </Card>
-      </div>
-
       <Section
         title="Oscar frontrunners"
         icon="star"
