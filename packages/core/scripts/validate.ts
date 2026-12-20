@@ -1,7 +1,4 @@
-import {
-  parseSeasonData,
-  readSeasonFiles,
-} from "../src/data/season-data.ts";
+import { parseSeasonData, readSeasonFiles } from "../src/data/season-data.ts";
 
 try {
   parseSeasonData(readSeasonFiles(new URL("../../../data/", import.meta.url)));
