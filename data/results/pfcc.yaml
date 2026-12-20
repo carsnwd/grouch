@@ -1,0 +1,31 @@
+winners:
+  pic:
+    - { type: win, film: ycse }
+    - { type: runner, film: whn }
+  dir:
+    - { type: win, film: ycse, person: Nathan Fielder & Lance Oppenheim }
+    - { type: runner, film: odyssey, person: Christopher Nolan }
+  act:
+    - { type: win, film: whn, person: John Malkovich }
+    - { type: runner, film: elsinore, person: Andrew Scott }
+  actr:
+    - { type: win, film: obsession, person: Inde Navarrette }
+    - { type: runner, film: debut, person: Julianne Moore }
+  sact:
+    - { type: win, film: tony, person: Antonio Banderas }
+    - { type: runner, film: debut, person: Paul Giamatti }
+  sactr:
+    - { type: win, film: mouse, person: Sophie Okonedo }
+    - { type: runner, film: primetime, person: Merritt Wever }
+  scr:
+    - { type: win, film: whn }
+    - { type: runner, film: behemoth }
+  intl:
+    - { type: win, film: fjord }
+    - { type: runner, film: possible }
+  doc:
+    - { type: win, film: ycse }
+    - { type: runner, film: naza }
+  anim:
+    - { type: win, film: coyote }
+    - { type: runner, film: raygunn }

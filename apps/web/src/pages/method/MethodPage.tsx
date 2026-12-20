@@ -99,10 +99,10 @@ export function MethodPage() {
           </li>
         </ol>
         <p className="muted small">
-          These are heuristic estimates, not a trained model. The
+          These are heuristic estimates, not a trained model. Most
           regional-critics data comes from the AwardsWatch critics tally, which
-          lists only contenders with 2+ wins, so single wins from those groups
-          aren't counted.
+          lists only contenders with 2+ wins, so single wins from those
+          tally-only groups aren't counted.
         </p>
       </Card>
       <Card>

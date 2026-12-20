@@ -11,17 +11,23 @@ const { calendar } = createServices({
 describe("CalendarService", () => {
   it("lists upcoming dates including extras in chronological order", () => {
     expect(calendar.upcoming().slice(0, 8)).toEqual([
+      { date: "2026-12-20", label: "St. Louis Film Critics Association" },
+      {
+        date: "2026-12-21",
+        label: "Indiana Film Journalists Association",
+      },
+      {
+        date: "2026-12-21",
+        label: "Online Association of Female Film Critics",
+      },
+      { date: "2026-12-21", label: "Phoenix Film Critics Society" },
       {
         date: "2026-12-21",
         label: "Make-Up Artists & Hair Stylists nominations",
       },
+      { date: "2026-12-26", label: "Minnesota Film Critics Association" },
       { date: "2027-01-03", label: "Critics Choice Awards — winners" },
       { date: "2027-01-06", label: "Actor Awards (SAG) — nominations" },
-      { date: "2027-01-07", label: "Directors Guild — nominations" },
-      { date: "2027-01-07", label: "BAFTA longlists" },
-      { date: "2027-01-08", label: "Producers Guild — nominations" },
-      { date: "2027-01-10", label: "Golden Globes — winners" },
-      { date: "2027-01-11", label: "Oscar nomination voting opens" },
     ]);
     expect(calendar.daysUntil("2027-01-21")).toBe(33);
     expect(calendar.upcoming()).toEqual(
