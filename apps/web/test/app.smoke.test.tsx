@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { createServices, type KeyValueStore } from "@grouch/core";
+import {
+  type CategoryId,
+  createServices,
+  type EventId,
+  type FilmId,
+  type KeyValueStore,
+} from "@grouch/core";
 import {
   cleanup,
   fireEvent,
@@ -9,6 +15,7 @@ import {
   within,
 } from "@testing-library/react";
 import seasonData from "virtual:season-data";
+import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { ServicesProvider } from "../src/di/ServicesProvider";
@@ -411,4 +418,63 @@ it("dismisses mobile navigation with Escape or an outside click", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(toggle);
   }
+});
+
+const confidenceBadge = () =>
+  screen.findByRole("button", {
+    name: /(Low|Medium|High) · (\d+% of evidence in|No weighted precursors)/,
+  });
+
+it("shows confidence details once the stability batch resolves", async () => {
+  startApp()();
+  openTab("Predictions");
+  // Confidence resolves asynchronously (worker or chunked fallback).
+  await confidenceBadge();
+  // Win ranges render under the point odds as interpolated percentiles.
+  await screen.findAllByText(/\(\d+–\d+\)/);
+
+  openTab("Dashboard");
+  expect(
+    screen.getByRole("progressbar", { name: "Oscar season evidence" }),
+  ).toBeTruthy();
+});
+
+it("changes Predictions point odds when tempering is switched off", async () => {
+  startApp()();
+  openTab("Predictions");
+  await confidenceBadge();
+  const winOdds = () => {
+    const [, row] = screen.getAllByRole("row");
+    if (!row) throw new Error("No contenders");
+    return within(row).getAllByRole("cell")[2]?.querySelector(".minibar-label")
+      ?.textContent;
+  };
+  const before = winOdds();
+  expect(before).toBeDefined();
+  expect(before).toMatch(/%$/);
+
+  openTab("Method");
+  fireEvent.click(
+    screen.getByRole("checkbox", {
+      name: "Temper odds when evidence is thin",
+    }),
+  );
+  openTab("Predictions");
+  await confidenceBadge();
+  expect(winOdds()).not.toBe(before);
+});
+
+it("marks real plus simulated coverage under a What-If scenario", async () => {
+  const { services } = startApp()();
+  openTab("What-If");
+  // A simulated CCA picture win lifts only the simulated evidence share.
+  act(() => {
+    services.scenario.add({
+      event: "cca.winners" as EventId,
+      cat: "pic" as CategoryId,
+      type: "win",
+      film: "odyssey" as FilmId,
+    });
+  });
+  await screen.findAllByText(/Real \+ simulated \d+%/);
 });

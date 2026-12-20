@@ -539,6 +539,29 @@ bodies:
           - ascr
           - intl
           - anim
+  - id: ifja
+    name: Indiana Film Journalists Association
+    short: Indiana
+    tier: D
+    kind: critics
+    events:
+      - id: ifja.winners
+        kind: winners
+        date: 2026-12-21
+        status: upcoming
+        weight: 0.75
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - doc
+          - anim
   - id: kcfcc
     name: Kansas City Film Critics Circle
     short: Kansas City
@@ -598,6 +621,28 @@ bodies:
           - sact
           - sactr
           - anim
+  - id: mnfca
+    name: Minnesota Film Critics Association
+    short: Minnesota
+    tier: D
+    kind: critics
+    events:
+      - id: mnfca.winners
+        kind: winners
+        date: 2026-12-26
+        status: upcoming
+        weight: 0.75
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
   - id: nyfco
     name: New York Film Critics Online
     short: NYFCO
@@ -607,6 +652,51 @@ bodies:
       - id: nyfco.winners
         kind: winners
         date: 2026-12-14
+        status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - doc
+          - anim
+  - id: oaffc
+    name: Online Association of Female Film Critics
+    short: OAFFC
+    tier: D
+    kind: critics
+    events:
+      - id: oaffc.winners
+        kind: winners
+        date: 2026-12-21
+        status: upcoming
+        weight: 0.75
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - doc
+          - anim
+  - id: pfcc
+    name: Philadelphia Film Critics Circle
+    short: Philadelphia
+    tier: D
+    kind: critics
+    events:
+      - id: pfcc.winners
+        kind: winners
+        date: 2026-12-19
         status: announced
         weight: 1
         cats:
@@ -639,6 +729,29 @@ bodies:
           - sact
           - sactr
           - scr
+          - intl
+          - doc
+          - anim
+  - id: pfcs
+    name: Phoenix Film Critics Society
+    short: PFCS
+    tier: D
+    kind: critics
+    events:
+      - id: pfcs.winners
+        kind: winners
+        date: 2026-12-21
+        status: upcoming
+        weight: 0.75
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
           - intl
           - doc
           - anim
@@ -715,6 +828,29 @@ bodies:
         kind: winners
         date: 2026-12-15
         status: announced
+        weight: 1
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - doc
+          - anim
+  - id: stlfca
+    name: St. Louis Film Critics Association
+    short: St. Louis
+    tier: D
+    kind: critics
+    events:
+      - id: stlfca.winners
+        kind: winners
+        date: 2026-12-20
+        status: upcoming
         weight: 1
         cats:
           - pic

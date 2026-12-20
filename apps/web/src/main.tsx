@@ -7,11 +7,11 @@ import "./pages/films/films.css";
 import "./pages/festivals/festivals.css";
 import "./styles/theme.css";
 import App from "./App";
+import { confidenceSource, services } from "./di/services";
 import { ServicesProvider } from "./di/ServicesProvider";
-import { services } from "./di/services";
 
 createRoot(document.getElementById("root")!).render(
-  <ServicesProvider services={services}>
+  <ServicesProvider services={services} confidenceSource={confidenceSource}>
     <App />
   </ServicesProvider>,
 );

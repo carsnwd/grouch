@@ -1,7 +1,7 @@
 import type { CatalogService } from "../catalog";
 import type { EventId } from "../data";
 import { Store } from "../shared";
-import { defaultSettings, type Settings } from "./defaults";
+import { CONFIDENCE_CONFIG, defaultSettings, type Settings } from "./defaults";
 
 /** Stateful settings service: event weights, nomination value and
  *  cross-blend. Persistence is delegated by the composition root, which
@@ -55,5 +55,23 @@ export class SettingsService extends Store<Settings> {
     const s = this.getSnapshot();
     if (s.crossBlend === crossBlend) return;
     this.setState({ ...s, crossBlend });
+  };
+
+  setTemperProbabilities = (temperProbabilities: boolean): void => {
+    const s = this.getSnapshot();
+    if (s.temperProbabilities === temperProbabilities) return;
+    this.setState({ ...s, temperProbabilities });
+  };
+
+  setStabilitySigma = (stabilitySigma: number): void => {
+    const s = this.getSnapshot();
+    if (
+      !Number.isFinite(stabilitySigma) ||
+      stabilitySigma < 0 ||
+      stabilitySigma > CONFIDENCE_CONFIG.maxSigma ||
+      s.stabilitySigma === stabilitySigma
+    )
+      return;
+    this.setState({ ...s, stabilitySigma });
   };
 }

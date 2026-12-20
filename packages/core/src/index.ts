@@ -29,9 +29,12 @@ export type {
 } from "./data";
 export { PredictionService } from "./prediction";
 export type {
+  ConfidenceLabel,
   ContenderPoolEntry,
+  EvidenceCoverage,
   FilmTotal,
   Prediction,
+  PredictionConfidence,
   Settings,
   Target,
   TargetCat,
@@ -42,6 +45,7 @@ export type { Result, RType } from "./results";
 export { ScenarioService } from "./scenario";
 export { createServices } from "./services";
 export {
+  CONFIDENCE_CONFIG,
   DEFAULT_NOM_VALUE,
   defaultSettings,
   LEGACY_EVENT_IDS,

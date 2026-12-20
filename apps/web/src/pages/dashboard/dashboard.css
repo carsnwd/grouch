@@ -2,6 +2,39 @@
   cursor: pointer;
 }
 
+.frontrunners-table .win-cell {
+  min-width: 90px;
+}
+
+.season-evidence {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.season-evidence progress {
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  accent-color: var(--g-gold);
+}
+
+.season-evidence-pct {
+  min-width: 34px;
+  text-align: right;
+}
+
+@media (max-width: 860px) {
+  .frontrunners-table .win-cell {
+    min-width: 0;
+  }
+
+  .frontrunners-table .win-cell .minibar {
+    display: none;
+  }
+}
+
 .frontrunner-category {
   padding: 0;
   border: 0;

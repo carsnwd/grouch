@@ -39,28 +39,35 @@ export interface GoldenVariant {
   settings: Settings;
 }
 
+/** Frozen snapshots predate probability tempering: the golden predict
+ *  variants always run untempered. */
+const untempered = () => ({
+  ...prediction.defaultSettings(),
+  temperProbabilities: false,
+});
+
 /** The four predict() input variants, keyed to their golden snapshot files. */
 export function predictVariants(): GoldenVariant[] {
   return [
     {
       name: "predict-defaults",
       results: results.all,
-      settings: prediction.defaultSettings(),
+      settings: untempered(),
     },
     {
       name: "predict-nom-value-0.5",
       results: results.all,
-      settings: { ...prediction.defaultSettings(), nomValue: 0.5 },
+      settings: { ...untempered(), nomValue: 0.5 },
     },
     {
       name: "predict-cross-blend-off",
       results: results.all,
-      settings: { ...prediction.defaultSettings(), crossBlend: false },
+      settings: { ...untempered(), crossBlend: false },
     },
     {
       name: "predict-scenario",
       results: [...results.all, ...SCENARIO_RESULTS],
-      settings: prediction.defaultSettings(),
+      settings: untempered(),
     },
   ];
 }

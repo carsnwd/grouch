@@ -12,10 +12,12 @@ import {
 } from "@grouch/core";
 import { useMemo } from "react";
 import { useService } from "../../di/ServicesProvider";
+import { useConfidence } from "../../di/use-confidence";
 import { useEffectiveResults } from "../../di/use-scenario";
 import { useSettings } from "../../di/use-settings";
 import { TierStackBar } from "../../shared/charts";
 import { fmtDate, pct } from "../../shared/format";
+import { ConfidenceBadge } from "../../shared/ui/ConfidenceBadge";
 import { ContenderTitle } from "../../shared/ui/ContenderTitle";
 import { MiniBar } from "../../shared/ui/MiniBar";
 import { useTabNavigation } from "../../state/tab-navigation";
@@ -38,9 +40,29 @@ export function DashboardPage() {
   }));
   const upcoming = calendar.upcoming().slice(0, 8);
   const oscar = prediction.getTarget("oscars");
+  const confidence = useConfidence("oscars", oscar.cats, results, settings);
+  const seasonCoverage = prediction.seasonCoverage("oscars", settings);
 
   return (
     <div className="page">
+      <Section title="Oscar season evidence" icon="shield" compact>
+        <SectionCard>
+          <div className="season-evidence">
+            <progress
+              aria-label="Oscar season evidence"
+              value={seasonCoverage}
+              max={1}
+            />
+            <span className="season-evidence-pct">
+              {Math.round(seasonCoverage * 100)}%
+            </span>
+          </div>
+          <p className="muted small">
+            Weighted precursor evidence reported across Oscar categories.
+          </p>
+        </SectionCard>
+      </Section>
+
       <Section
         title="Oscar frontrunners"
         icon="star"
@@ -67,6 +89,7 @@ export function DashboardPage() {
                 <th>Category</th>
                 <th>Frontrunner</th>
                 <th>Win</th>
+                <th>Confidence</th>
                 <th className="hide-sm">Next</th>
               </tr>
             </thead>
@@ -103,8 +126,20 @@ export function DashboardPage() {
                         "—"
                       )}
                     </td>
-                    <td style={{ minWidth: 90 }}>
+                    <td className="win-cell">
                       <MiniBar v={p[0]?.winP ?? 0} />
+                    </td>
+                    <td>
+                      <ConfidenceBadge
+                        compact
+                        coverage={prediction.coverage(
+                          "oscars",
+                          tc,
+                          results,
+                          settings,
+                        )}
+                        confidence={confidence?.get(tc.id)}
+                      />
                     </td>
                     <td className="hide-sm muted small">
                       {p[1] ? `${p[1].label} · ${pct(p[1].winP)}` : ""}
