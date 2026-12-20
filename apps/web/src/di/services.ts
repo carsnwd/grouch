@@ -1,5 +1,6 @@
 import { type Clock, createServices } from "@grouch/core";
 import seasonData from "virtual:season-data";
+import { createConfidenceSource } from "./confidence-source";
 import { localStorageStore } from "./local-storage-store";
 
 export const systemClock: Clock = {
@@ -16,3 +17,7 @@ export const services = createServices({
   clock: systemClock,
   store: localStorageStore,
 });
+
+// Stability batches are heavy enough to run off the main thread; the source
+// lazily shares one worker across pages.
+export const confidenceSource = createConfidenceSource(seasonData);

@@ -1,14 +1,20 @@
 import type { Services } from "@grouch/core";
 import { createContext, type ReactNode, useContext, useMemo } from "react";
+import type { ConfidenceSource } from "./confidence-source";
 
 type ServiceToken<T> = abstract new (...args: never[]) => T;
 const ServiceContext = createContext<ReadonlyMap<object, unknown> | null>(null);
+const ConfidenceSourceContext = createContext<ConfidenceSource | undefined>(
+  undefined,
+);
 
 export function ServicesProvider({
   services,
+  confidenceSource,
   children,
 }: {
   services: Services;
+  confidenceSource?: ConfidenceSource;
   children: ReactNode;
 }) {
   const registry = useMemo(() => {
@@ -20,9 +26,15 @@ export function ServicesProvider({
   }, [services]);
   return (
     <ServiceContext.Provider value={registry}>
-      {children}
+      <ConfidenceSourceContext.Provider value={confidenceSource}>
+        {children}
+      </ConfidenceSourceContext.Provider>
     </ServiceContext.Provider>
   );
+}
+
+export function useConfidenceSource(): ConfidenceSource | undefined {
+  return useContext(ConfidenceSourceContext);
 }
 
 export function useService<T>(token: ServiceToken<T>): T {

@@ -19,10 +19,12 @@ import {
 } from "@grouch/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
+import { useConfidence } from "../../di/use-confidence";
 import { useEffectiveResults, useScenario } from "../../di/use-scenario";
 import { useSettings } from "../../di/use-settings";
 import { fmtDate, pct } from "../../shared/format";
 import { ContenderPicker } from "../../shared/ui/ContenderPicker";
+import "./what-if.css";
 
 export function WhatIfPage() {
   const results = useEffectiveResults();
@@ -33,6 +35,7 @@ export function WhatIfPage() {
   const catalog = useService(CatalogService);
   const resultsService = useService(ResultsService);
   const base = resultsService.all;
+  const hasScenario = results !== base;
 
   const events = catalog.events
     .filter((e) => e.status === "upcoming")
@@ -42,6 +45,19 @@ export function WhatIfPage() {
   const gg = prediction.getTarget("gg");
   const sag = prediction.getTarget("sag");
   const oscars = prediction.getTarget("oscars");
+  const scenarioConfidence = useConfidence(
+    "oscars",
+    oscars.cats,
+    results,
+    settings,
+  );
+  const baseConfidence = useConfidence(
+    "oscars",
+    oscars.cats,
+    base,
+    settings,
+    hasScenario,
+  );
   const target = prediction.targets.find(
     (t) => t.nomEvent === event?.id || t.winEvent === event?.id,
   );
@@ -253,40 +269,92 @@ export function WhatIfPage() {
                   <th>Category</th>
                   <th>Leader now</th>
                   <th>Movers (win Δ)</th>
+                  <th>Confidence</th>
                 </tr>
               </thead>
               <tbody>
-                {impact.map(({ c, now, wasTop, movers }) => (
-                  <tr key={c.id}>
-                    <td className="muted small">{c.label}</td>
-                    <td>
-                      {now?.label}{" "}
-                      <span className="muted small">{pct(now?.winP ?? 0)}</span>
-                      {wasTop && now && wasTop.key !== now.key && (
-                        <Tag minimal intent={Intent.WARNING} className="ml">
-                          new
-                        </Tag>
-                      )}
-                    </td>
-                    <td className="small">
-                      {movers.length ? (
-                        movers.map((m) => (
-                          <div key={m.p.key}>
-                            <span className={m.d >= 0 ? "up" : "down"}>
-                              {m.d >= 0 ? "▲" : "▼"}
-                              {(Math.abs(m.d) * 100).toFixed(0)}
-                            </span>{" "}
-                            {m.p.label}
-                          </div>
-                        ))
-                      ) : (
-                        <span className="muted">—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {impact.map(({ c, now, wasTop, movers }) => {
+                  const after = scenarioConfidence?.get(c.id);
+                  const before = hasScenario
+                    ? baseConfidence?.get(c.id)
+                    : after;
+                  const cov = prediction.coverage(
+                    "oscars",
+                    c,
+                    results,
+                    settings,
+                  );
+                  const holdDelta =
+                    after?.holdRate != null && before?.holdRate != null
+                      ? Math.round((after.holdRate - before.holdRate) * 100)
+                      : null;
+                  return (
+                    <tr key={c.id}>
+                      <td className="muted small">{c.label}</td>
+                      <td>
+                        {now?.label}{" "}
+                        <span className="muted small">
+                          {pct(now?.winP ?? 0)}
+                        </span>
+                        {wasTop && now && wasTop.key !== now.key && (
+                          <Tag minimal intent={Intent.WARNING} className="ml">
+                            new
+                          </Tag>
+                        )}
+                      </td>
+                      <td className="small">
+                        {movers.length ? (
+                          movers.map((m) => (
+                            <div key={m.p.key}>
+                              <span className={m.d >= 0 ? "up" : "down"}>
+                                {m.d >= 0 ? "▲" : "▼"}
+                                {(Math.abs(m.d) * 100).toFixed(0)}
+                              </span>{" "}
+                              {m.p.label}
+                            </div>
+                          ))
+                        ) : (
+                          <span className="muted">—</span>
+                        )}
+                      </td>
+                      <td className="small whatif-confidence">
+                        {after === undefined ||
+                        (hasScenario && before === undefined) ? (
+                          <span className="muted">Calculating…</span>
+                        ) : !hasScenario ? (
+                          after.label
+                        ) : (
+                          <>
+                            <div>
+                              {before?.label !== after.label
+                                ? `${before?.label} → ${after.label}`
+                                : after.label}
+                            </div>
+                            <div className="muted">
+                              {holdDelta === null
+                                ? "Leader hold unavailable"
+                                : holdDelta === 0
+                                  ? "Leader hold unchanged"
+                                  : `Leader hold ${holdDelta > 0 ? "+" : ""}${holdDelta} pp`}
+                            </div>
+                            {cov.withSimulated !== cov.real && (
+                              <div className="muted">
+                                Real {pct(cov.real)} · Real + simulated{" "}
+                                {pct(cov.withSimulated)}
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </HTMLTable>
+            <p className="muted small whatif-confidence-note">
+              Confidence compares leader hold and uncertainty under your
+              simulated picks; real evidence and its tempering do not change.
+            </p>
           </SectionCard>
         </Section>
       </div>

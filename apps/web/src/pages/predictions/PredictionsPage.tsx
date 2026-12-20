@@ -17,9 +17,12 @@ import {
 } from "@grouch/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
+import { useConfidence } from "../../di/use-confidence";
 import { useEffectiveResults, useScenario } from "../../di/use-scenario";
 import { useSettings } from "../../di/use-settings";
 import { ProbBar } from "../../shared/charts";
+import { pct } from "../../shared/format";
+import { ConfidenceBadge } from "../../shared/ui/ConfidenceBadge";
 import { ContenderPicker } from "../../shared/ui/ContenderPicker";
 import { ContenderTitle } from "../../shared/ui/ContenderTitle";
 import { MiniBar } from "../../shared/ui/MiniBar";
@@ -54,6 +57,15 @@ export function PredictionsPage() {
       ),
     [prediction, tid, tc, base, settings],
   );
+  const cats = useMemo(() => [tc], [tc]);
+  const confidence = useConfidence(tid, cats, results, settings)?.get(tc.id);
+  const coverage = prediction.coverage(tid, tc, results, settings);
+  const confidenceParts = [
+    confidence?.holdRate != null && `Leader holds ${pct(confidence.holdRate)}`,
+    confidence?.decisiveness != null &&
+      `Decisiveness ${pct(confidence.decisiveness)}`,
+    confidence?.gap != null && `Win gap ${Math.round(confidence.gap * 100)} pp`,
+  ].filter((x): x is string => typeof x === "string");
   const winLeaders = [...preds].sort((a, b) => b.winP - a.winP);
   const leader = winLeaders[0];
   const chart = winLeaders.slice(0, 8).map((p) => ({
@@ -211,6 +223,12 @@ export function PredictionsPage() {
           ? "Nominees announced, so only the winner is predicted."
           : `${tc.slots} nomination slots predicted.`}
       </p>
+      <div className="confidence-bar">
+        <ConfidenceBadge coverage={coverage} confidence={confidence} />
+        {confidenceParts.length > 0 && (
+          <span className="muted small">{confidenceParts.join(" · ")}</span>
+        )}
+      </div>
       <div className="grid2">
         <div className="prediction-table-column">
           <div className="prediction-picker">
@@ -257,6 +275,7 @@ export function PredictionsPage() {
                 {preds.map((p) => {
                   const b = basePreds[p.key];
                   const d = b ? p.winP - b.winP : p.winP;
+                  const range = confidence?.ranges.get(p.key);
                   return (
                     <tr key={p.key}>
                       <td>
@@ -272,6 +291,15 @@ export function PredictionsPage() {
                       )}
                       <td className="prediction-odds">
                         <MiniBar v={p.winP} />
+                        {range && (
+                          <span
+                            className="prediction-win-range muted small"
+                            title={`10th–90th percentile win range: ${Math.round(range[0] * 100)}% to ${Math.round(range[1] * 100)}%`}
+                          >
+                            ({Math.round(range[0] * 100)}–
+                            {Math.round(range[1] * 100)})
+                          </span>
+                        )}
                       </td>
                       <td className="hide-sm small">
                         {Math.abs(d) >= 0.005 ? (

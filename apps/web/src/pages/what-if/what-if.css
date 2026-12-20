@@ -1,0 +1,10 @@
+.whatif-confidence {
+  min-width: 0;
+  white-space: normal;
+}
+
+.whatif-confidence-note {
+  padding: 8px 12px;
+  margin: 0;
+  border-top: 1px solid var(--g-line);
+}
