@@ -54,7 +54,7 @@ describe("SettingsService defaults", () => {
     const { values, store } = fakeStore();
     const { scenario, settings } = compose(store);
     const s = settings.getSnapshot();
-    expect(s.weights[PGA_NOMS]).toBe(6);
+    expect(s.weights[PGA_NOMS]).toBe(7);
     expect(s.weights[PGA_WINS]).toBe(10);
     expect(s.nomValue).toBe(0.35);
     expect(s.crossBlend).toBe(true);
@@ -67,7 +67,7 @@ describe("SettingsService defaults", () => {
     const s0 = settings.getSnapshot();
     expect(settings.getSnapshot()).toBe(s0);
     settings.setNomValue(0.35);
-    settings.setWeight(PGA_NOMS, 6);
+    settings.setWeight(PGA_NOMS, 7);
     settings.setCrossBlend(true);
     settings.resetWeights();
     expect(settings.getSnapshot()).toBe(s0);
@@ -89,7 +89,7 @@ describe("SettingsService actions", () => {
     expect(s1).not.toBe(s0);
     expect(s1.weights).not.toBe(s0.weights);
     expect(s1.weights[PGA_NOMS]).toBe(2.5);
-    expect(s0.weights[PGA_NOMS]).toBe(6);
+    expect(s0.weights[PGA_NOMS]).toBe(7);
     expect(notified).toBe(1);
     expect(seen).toBe(s1);
 
@@ -127,7 +127,7 @@ describe("SettingsService actions", () => {
     settings.resetWeights();
     const s = settings.getSnapshot();
     expect(s.weights[PGA_WINS]).toBe(10);
-    expect(s.weights[PGA_NOMS]).toBe(6);
+    expect(s.weights[PGA_NOMS]).toBe(7);
     expect(s.nomValue).toBe(0.7);
     expect(s.crossBlend).toBe(false);
   });
@@ -335,7 +335,7 @@ describe("SettingsService persistence", () => {
     const env = envelope(values);
     expect(env?.version).toBe(1);
     expect(env?.nomValue).toBe(0.5);
-    expect(env?.weights?.[PGA_NOMS]).toBe(6);
+    expect(env?.weights?.[PGA_NOMS]).toBe(7);
     expect(env?.scenario).toEqual([]);
     expect(values.has(LEGACY_KEY)).toBe(false);
   });
@@ -547,7 +547,7 @@ describe("stored payload handling", () => {
       const s = compose(store).settings.getSnapshot();
       // Malformed current data does not revisit the legacy key.
       expect(s.nomValue).toBe(0.35);
-      expect(s.weights[PGA_NOMS]).toBe(6);
+      expect(s.weights[PGA_NOMS]).toBe(7);
     }
   });
 
@@ -563,7 +563,7 @@ describe("stored payload handling", () => {
     });
     const services = compose(store);
     const s = services.settings.getSnapshot();
-    expect(s.weights[PGA_NOMS]).toBe(6);
+    expect(s.weights[PGA_NOMS]).toBe(7);
     expect(s.weights[PGA_WINS]).toBe(10);
     expect(s.nomValue).toBe(0.35);
     expect(s.crossBlend).toBe(true);
@@ -602,7 +602,7 @@ describe("stored payload handling", () => {
       }),
     });
     const { scenario, settings } = compose(store);
-    expect(settings.getSnapshot().weights[PGA_NOMS]).toBe(6);
+    expect(settings.getSnapshot().weights[PGA_NOMS]).toBe(7);
     expect(scenario.getSnapshot()).toEqual([]);
   });
 

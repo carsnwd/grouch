@@ -118,11 +118,17 @@ const percentile = (sorted: readonly number[], p: number): number => {
   return sorted[lo] + (sorted[hi] - sorted[lo]) * (index - lo);
 };
 
-const labelFor = (real: number, hold: number): ConfidenceLabel =>
-  real < CONFIDENCE_CONFIG.lowCoverage || hold < CONFIDENCE_CONFIG.lowHoldRate
+/** Coverage asks whether the evidence has arrived, hold rate whether the
+ *  leader survives weight noise, and gap whether the race is close: a
+ *  stable leader in a near tie is still a coin flip. */
+const labelFor = (real: number, hold: number, gap: number): ConfidenceLabel =>
+  real < CONFIDENCE_CONFIG.lowCoverage ||
+  hold < CONFIDENCE_CONFIG.lowHoldRate ||
+  gap < CONFIDENCE_CONFIG.lowGap
     ? "Low"
     : real >= CONFIDENCE_CONFIG.highCoverage &&
-        hold >= CONFIDENCE_CONFIG.highHoldRate
+        hold >= CONFIDENCE_CONFIG.highHoldRate &&
+        gap >= CONFIDENCE_CONFIG.highGap
       ? "High"
       : "Medium";
 
@@ -177,7 +183,7 @@ export function computeConfidence(
 
   if (s.stabilitySigma === 0) {
     return {
-      label: labelFor(realCoverage, 1),
+      label: labelFor(realCoverage, 1, gap),
       holdRate: 1,
       decisiveness,
       gap,
@@ -235,7 +241,7 @@ export function computeConfidence(
   }
   const holdRate = holds / draws;
   return {
-    label: labelFor(realCoverage, holdRate),
+    label: labelFor(realCoverage, holdRate, gap),
     holdRate,
     decisiveness,
     gap,

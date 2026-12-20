@@ -81,7 +81,7 @@ describe("CatalogService", () => {
       kind: "nominations",
       date: "2027-01-08",
       status: "upcoming",
-      weight: 6,
+      weight: 7,
     });
     // A body's events carry independent weights (PGA noms 6 vs winners 10).
     expect(catalog.getEvent(eventIdSchema.parse("pga.winners"))?.weight).toBe(
