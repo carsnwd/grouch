@@ -12,7 +12,28 @@ import {
 } from "./golden-harness";
 
 const defaults = prediction.defaultSettings();
-const effective = [...results.all, ...SCENARIO_RESULTS];
+const precursorLocks = [
+  { event: "cca.winners", cat: "pic", type: "win", film: "odyssey" },
+  {
+    event: "dga.nominations",
+    cat: "dir",
+    type: "nom",
+    film: "odyssey",
+    person: "Christopher Nolan",
+  },
+  {
+    event: "dga.winners",
+    cat: "dir",
+    type: "win",
+    film: "whn",
+    person: "Martin McDonagh",
+  },
+  { event: "pga.nominations", cat: "pic", type: "nom", film: "odyssey" },
+  { event: "pga.winners", cat: "pic", type: "win", film: "whn" },
+  { event: "wga.nominations", cat: "oscr", type: "nom", film: "whn" },
+  { event: "wga.winners", cat: "oscr", type: "win", film: "artificial" },
+].map((row) => resultSchema.parse(row));
+const effective = [...results.all, ...SCENARIO_RESULTS, ...precursorLocks];
 
 const isPersonOf = (tc: TargetCat) =>
   catalog.categories.find((c) => c.id === tc.base)?.person;
@@ -41,6 +62,8 @@ describe("predict() invariants", () => {
           const lockWinKey = winRow ? toKey(tc)(winRow) : undefined;
 
           it(`${v.name} ${target.id}.${tc.id}: win probabilities sum to 1`, () => {
+            if (["cca", "dga", "pga", "wga"].includes(target.id))
+              expect(preds.length).toBeGreaterThan(0);
             if (!preds.length) return;
             const sum = preds.reduce((a, p) => a + p.winP, 0);
             expect(Math.abs(sum - 1)).toBeLessThanOrEqual(1e-9);
@@ -252,4 +275,72 @@ describe("topPredictions", () => {
       prediction.topPredictions("oscars", pic, results.all, defaults),
     ).toHaveLength(12);
   });
+});
+
+describe("precursor targets", () => {
+  const cases = [
+    [
+      "cca",
+      [
+        ["pic", 10],
+        ["dir", 6],
+        ["act", 6],
+        ["actr", 5],
+        ["sact", 6],
+        ["sactr", 6],
+        ["oscr", 6],
+        ["ascr", 6],
+        ["anim", 6],
+        ["intl", 6],
+      ],
+    ],
+    ["dga", [["dir", 5]]],
+    [
+      "pga",
+      [
+        ["pic", 10],
+        ["anim", 5],
+        ["doc", 5],
+      ],
+    ],
+    [
+      "wga",
+      [
+        ["oscr", 5],
+        ["ascr", 5],
+      ],
+    ],
+  ] as const;
+  for (const [id, cats] of cases) {
+    it(`${id} exposes its modeled categories and event references`, () => {
+      const target = prediction.getTarget(id);
+      expect(target.cats.map((cat) => [cat.id, cat.slots])).toEqual(cats);
+      expect(target.nomEvent).toBe(`${id}.nominations`);
+      expect(target.winEvent).toBe(`${id}.winners`);
+      for (const cat of target.cats) {
+        expect(cat.fixedFrom).toBe(id === "cca" ? target.nomEvent : undefined);
+      }
+    });
+    it(`${id} uses own results for fields and locks, never for scoring`, () => {
+      const target = prediction.getTarget(id);
+      const weights = {
+        ...defaults.weights,
+        [`${id}.nominations`]: 1000,
+        [`${id}.winners`]: 1000,
+      };
+      for (const cat of target.cats) {
+        const baseline = prediction.predict(id, cat, effective, defaults);
+        expect(
+          prediction.predict(id, cat, effective, { ...defaults, weights }),
+        ).toEqual(baseline);
+        for (const contender of baseline) {
+          expect(
+            contender.sources.some((source) =>
+              source.event.startsWith(`${id}.`),
+            ),
+          ).toBe(false);
+        }
+      }
+    });
+  }
 });

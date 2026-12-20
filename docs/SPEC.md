@@ -83,7 +83,7 @@ Tooling: pnpm, Node 22, TypeScript (current repo version), Vite, Vitest, Biome f
 |---|---|---|
 | `catalog` | Films, award bodies and their events, tiers, categories, category labels, screenplay routing (`scr` → `oscr`/`ascr` by `film.scr`), Globe category → base category mapping | `CatalogService` |
 | `results` | `Result` type, contender identity (`film\|person`), Oscar shortlists, results by event/body/category | `ResultsService` |
-| `prediction` | Targets (Oscars, Globes, BAFTA, SAG) and their categories/slots, scoring, target boosts, cross-category lift, nomination curve, win probabilities, eligibility, `filmTotals` | `PredictionService` |
+| `prediction` | Targets (Oscars, Globes, BAFTA, SAG, CCA, DGA, PGA, WGA) and their categories/slots, scoring, target boosts, cross-category lift, nomination curve, win probabilities, eligibility, `filmTotals` | `PredictionService` |
 | `scenario` | What-If: hypothetical results, nomination/win locks, merging with real results | `ScenarioService` (stateful) |
 | `settings` | Event weights, nomination value, cross-blend toggle, defaults, versioned persistence and migration | `SettingsService` (stateful) |
 | `calendar` | Upcoming events + extra calendar dates, countdowns, relative to an injected clock | `CalendarService` |
@@ -105,7 +105,7 @@ export type FilmId = Brand<string, "FilmId">;
 export type BodyId = Brand<string, "BodyId">;
 export type EventId = Brand<string, "EventId">;     // see §3.3
 export type CategoryId = Brand<string, "CategoryId">;
-export type TargetId = "oscars" | "gg" | "bafta" | "sag";
+export type TargetId = "oscars" | "gg" | "bafta" | "sag" | "cca" | "dga" | "pga" | "wga";
 ```
 
 Brands are applied in exactly one place: the zod schemas in `core/src/data`. Nothing else casts strings to IDs.
@@ -383,7 +383,7 @@ One PR per phase. Each PR leaves `main` green and deployable.
 - **Result**: one outcome at an event: win, nom, runner-up or list mention, for a film (and person) in a category.
 - **Category**: base categories `pic dir act actr sact sactr oscr ascr intl anim doc`; `scr` is generic screenplay routed by the film; `cast` is SAG ensemble; `*_d` / `*_mc` are Globe drama / musical-comedy splits.
 - **Contender**: a `film|person` pair competing in a category. Person names must match exactly across bodies.
-- **Target**: a show we predict (Oscars, Globes, BAFTA, SAG). Has target categories with **slots**.
+- **Target**: a show we predict (Oscars, Globes, BAFTA, SAG, CCA, DGA, PGA, WGA). Has target categories with **slots**.
 - **Fixed field**: a target category whose nominees are already announced (e.g. Globes).
 - **Scenario**: the user's What-If results, layered on top of real results.
 - **Lock**: a scenario result that forces a nomination (`nomP = 1`) or a win (`winP = 1`).

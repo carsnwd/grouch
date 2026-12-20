@@ -9,7 +9,8 @@ import {
 } from "../data";
 import type { BodyId, CategoryId, EventId } from "../data";
 
-export type TargetId = "oscars" | "gg" | "bafta" | "sag";
+export type TargetId =
+  "oscars" | "gg" | "bafta" | "sag" | "cca" | "dga" | "pga" | "wga";
 export interface TargetCat {
   readonly id: CategoryId;
   readonly label: string;
@@ -20,6 +21,7 @@ export interface TargetCat {
 export interface Target {
   readonly id: TargetId;
   readonly name: string;
+  readonly shortName: string;
   readonly date: string;
   readonly nomEvent?: EventId;
   readonly winEvent: EventId;
@@ -183,40 +185,66 @@ const event = (body: string, kind: "nominations" | "winners"): EventId =>
   toEventId(legacyBodyId(body), kind);
 const own = (...ids: string[]): BodyId[] => ids.map(legacyBodyId);
 
-/** Build the prediction targets (Oscars, Globes, BAFTA, Actor Awards) from the
- *  catalog's categories. Oscar/BAFTA categories are the shared film-award
- *  list; the registry also holds non-prediction categories (Globe splits,
- *  `scr`, `cast`). Preserves the prototype's order, dates, slot counts, labels
- *  and own-body exclusions. */
+/** Build the prediction targets and modeled categories independently of the
+ *  categories listed by each event. */
 export function buildTargets(
   categories: readonly Category[],
 ): readonly Target[] {
   const byId = new Map(categories.map((c) => [c.id, c]));
   const filmCats = (
+    ids: readonly Cat[],
     label: (c: Category) => string,
     slots: (c: Category) => number,
+    fixedFrom?: EventId,
   ): TargetCat[] => {
     const out: TargetCat[] = [];
-    for (const id of FILM_TARGET_CATS) {
+    for (const id of ids) {
       const c = byId.get(legacyCategoryId(id));
       const base = baseCategoryIdSchema.safeParse(c?.base ?? id);
       if (c === undefined || !base.success) continue;
-      out.push({ id: c.id, label: label(c), base: base.data, slots: slots(c) });
+      out.push({
+        id: c.id,
+        label: label(c),
+        base: base.data,
+        slots: slots(c),
+        ...(fixedFrom === undefined ? {} : { fixedFrom }),
+      });
     }
     return out;
   };
   const oscarCats = filmCats(
+    FILM_TARGET_CATS,
     (c) => c.label,
     (c) => (c.id === "pic" ? 10 : 5),
   );
   const baftaCats = filmCats(
+    FILM_TARGET_CATS,
     (c) => (c.id === "intl" ? "Film Not in the English Language" : c.label),
     (c) => baftaSlots[c.id] ?? 5,
+  );
+  const ccaNoms = event("cca", "nominations");
+  const ccaCats = filmCats(
+    [
+      "pic",
+      "dir",
+      "act",
+      "actr",
+      "sact",
+      "sactr",
+      "oscr",
+      "ascr",
+      "anim",
+      "intl",
+    ],
+    (c) => c.label,
+    (c) => (c.id === "pic" ? 10 : c.id === "actr" ? 5 : 6),
+    ccaNoms,
   );
   return [
     {
       id: "oscars",
       name: "Academy Awards",
+      shortName: "Oscars",
       date: "Noms Jan 21 · Ceremony Mar 14",
       nomEvent: event("oscar", "nominations"),
       winEvent: event("oscar", "winners"),
@@ -226,6 +254,7 @@ export function buildTargets(
     {
       id: "gg",
       name: "Golden Globes",
+      shortName: "Globes",
       date: "Ceremony Jan 10",
       nomEvent: GG_NOMS,
       winEvent: event("gg", "winners"),
@@ -235,6 +264,7 @@ export function buildTargets(
     {
       id: "bafta",
       name: "BAFTA",
+      shortName: "BAFTA",
       date: "Noms Jan 19 · Ceremony Feb 21",
       nomEvent: event("bafta", "nominations"),
       winEvent: event("bafta", "winners"),
@@ -244,11 +274,64 @@ export function buildTargets(
     {
       id: "sag",
       name: "Actor Awards (SAG)",
+      shortName: "Actor Awards",
       date: "Noms Jan 6 · Ceremony Feb 28",
       nomEvent: event("sag", "nominations"),
       winEvent: event("sag", "winners"),
       own: own("sag"),
       cats: SAG_CATS.map(tc),
+    },
+    {
+      id: "cca",
+      name: "Critics Choice Awards",
+      shortName: "CCA",
+      date: "Ceremony Jan 3",
+      nomEvent: ccaNoms,
+      winEvent: event("cca", "winners"),
+      own: own("cca"),
+      cats: ccaCats,
+    },
+    {
+      id: "dga",
+      name: "Directors Guild",
+      shortName: "DGA",
+      date: "Noms Jan 7 · Ceremony Feb 6",
+      nomEvent: event("dga", "nominations"),
+      winEvent: event("dga", "winners"),
+      own: own("dga"),
+      cats: filmCats(
+        ["dir"],
+        (c) => c.label,
+        () => 5,
+      ),
+    },
+    {
+      id: "pga",
+      name: "Producers Guild",
+      shortName: "PGA",
+      date: "Noms Jan 8 · Ceremony Feb 27",
+      nomEvent: event("pga", "nominations"),
+      winEvent: event("pga", "winners"),
+      own: own("pga"),
+      cats: filmCats(
+        ["pic", "anim", "doc"],
+        (c) => c.label,
+        (c) => (c.id === "pic" ? 10 : 5),
+      ),
+    },
+    {
+      id: "wga",
+      name: "Writers Guild",
+      shortName: "WGA",
+      date: "Noms Jan 15 · Ceremony Feb 14 (dates tentative)",
+      nomEvent: event("wga", "nominations"),
+      winEvent: event("wga", "winners"),
+      own: own("wga"),
+      cats: filmCats(
+        ["oscr", "ascr"],
+        (c) => c.label,
+        () => 5,
+      ),
     },
   ];
 }

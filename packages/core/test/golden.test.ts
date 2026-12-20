@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LEGACY_EVENT_IDS } from "../src";
-import type { FilmTotal, TargetId } from "../src";
+import type { FilmTotal } from "../src";
 import filmTotalsDefaultsJson from "./golden/film-totals-defaults.json";
 import filmTotalsNomValueJson from "./golden/film-totals-nom-value-0.5.json";
 import predictCrossBlendOffJson from "./golden/predict-cross-blend-off.json";
@@ -11,6 +11,8 @@ import {
   captureFilmTotals,
   capturePredictions,
   filmTotalVariants,
+  FROZEN_TARGET_IDS,
+  type FrozenTargetId,
   type NormalizedPrediction,
   predictVariants,
   prediction,
@@ -23,7 +25,7 @@ type FrozenPrediction = Omit<NormalizedPrediction, "sources"> & {
     body: string;
   })[];
 };
-type PredictGolden = Record<TargetId, Record<string, FrozenPrediction[]>>;
+type PredictGolden = Record<FrozenTargetId, Record<string, FrozenPrediction[]>>;
 
 const PREDICT_GOLDENS = {
   "predict-defaults": predictDefaultsJson,
@@ -62,6 +64,11 @@ const unorderedSources = (row: NormalizedPrediction): NormalizedPrediction => ({
   sources: [...row.sources].sort(bySourceKey),
 });
 
+const frozenTargets = FROZEN_TARGET_IDS.map((id) => ({
+  ...prediction.getTarget(id),
+  id,
+}));
+
 describe("predict() golden snapshots", () => {
   for (const v of predictVariants()) {
     describe(v.name, () => {
@@ -69,12 +76,12 @@ describe("predict() golden snapshots", () => {
       const golden = PREDICT_GOLDENS[v.name];
       it("covers all frozen targets and categories", () => {
         expect(Object.keys(actual).sort()).toEqual(Object.keys(golden).sort());
-        for (const target of prediction.targets)
+        for (const target of frozenTargets)
           expect(Object.keys(actual[target.id]).sort()).toEqual(
             Object.keys(golden[target.id]).sort(),
           );
       });
-      for (const target of prediction.targets) {
+      for (const target of frozenTargets) {
         for (const tc of target.cats) {
           it(`${target.id}.${tc.id} matches golden`, () => {
             expect(actual[target.id][tc.id].map(unorderedSources)).toEqual(

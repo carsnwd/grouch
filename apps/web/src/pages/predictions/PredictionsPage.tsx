@@ -22,6 +22,7 @@ import { ProbBar } from "../../shared/charts";
 import { ContenderTitle } from "../../shared/ui/ContenderTitle";
 import { MiniBar } from "../../shared/ui/MiniBar";
 import { useAppState } from "../../state/app-state";
+import "./predictions.css";
 
 export function PredictionsPage() {
   const { results, addScenario } = useAppState();
@@ -54,7 +55,7 @@ export function PredictionsPage() {
       name: p.label.length > 20 ? p.label.slice(0, 19) + "…" : p.label,
       win: p.winP * 100,
     }));
-  const fixed = preds[0]?.fixed;
+  const fixed = tc.fixedFrom !== undefined;
   const isPerson = catalog.categories.find((c) => c.id === tc.base)?.person;
 
   const lock = (p: Prediction, type: "nom" | "win") => {
@@ -69,28 +70,37 @@ export function PredictionsPage() {
     });
   };
 
+  const targetOptions = prediction.targets.map((t) => ({
+    value: t.id,
+    label: t.shortName,
+  }));
+  const selectTarget = (value: string) => {
+    const next = targetOptions.find((option) => option.value === value);
+    if (next) setTid(next.value);
+  };
+
   return (
     <div className="page">
       <div className="filters">
-        <SegmentedControl
-          value={tid}
-          onValueChange={(v) => {
-            const t = prediction.targets.find((t) => t.id === v);
-            if (t) setTid(t.id);
-          }}
-          options={prediction.targets.map((t) => ({
-            value: t.id,
-            label:
-              t.id === "sag"
-                ? "Actor Awards"
-                : t.id === "gg"
-                  ? "Globes"
-                  : t.id === "oscars"
-                    ? "Oscars"
-                    : "BAFTA",
-          }))}
-        />
+        <div className="prediction-target-segments">
+          <SegmentedControl
+            aria-label="Award target"
+            value={tid}
+            onValueChange={selectTarget}
+            options={targetOptions}
+          />
+        </div>
+        <div className="prediction-target-select">
+          <HTMLSelect
+            aria-label="Award target"
+            fill
+            value={tid}
+            onChange={(e) => selectTarget(e.currentTarget.value)}
+            options={targetOptions}
+          />
+        </div>
         <HTMLSelect
+          aria-label="Award category"
           value={tc.id}
           onChange={(e) => setCid(e.currentTarget.value)}
           options={target.cats.map((c) => ({ value: c.id, label: c.label }))}

@@ -7,7 +7,7 @@
 <p align="center">
   An awards-season tracker and predictor for the 2026–27 film season.<br />
   It follows festival, critics and guild results, weights them, and predicts nominees and winners for the
-  <b>Oscars</b>, <b>Golden Globes</b>, <b>BAFTA</b> and the <b>Actor Awards (SAG)</b>.
+  <b>Oscars</b>, <b>Golden Globes</b>, <b>BAFTA</b>, the <b>Actor Awards (SAG)</b>, <b>Critics Choice</b> and the <b>DGA</b>, <b>PGA</b> and <b>WGA</b> guilds.
 </p>
 
 <p align="center">
@@ -33,15 +33,15 @@ Grouch is a fully static site, deployed to GitHub Pages, with no backend. The li
 
 ## What's in the app
 
-| Tab              | What it does                                                                                                                                                                                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Dashboard**    | The season at a glance: the films leading on weighted score (broken down by tier of award body), the current Oscar frontrunner in every category, and a countdown to upcoming announcements.                                                            |
-| **Predictions**  | Nomination and win probabilities for every category of each target show. Shows how each contender's odds move under your What-If scenario, and which bodies drive their score. You can lock a contender as a nominee or winner straight from the table. |
-| **What-If**      | Simulate results that haven't been announced, e.g. "PGA goes to _The Odyssey_", and watch every prediction recalculate. Lists the biggest movers in each Oscar category.                                                                                |
-| **Award Bodies** | Every festival, critics group, guild and televised show being tracked, with its tier, date and status (upcoming / nominations in / winners in), and a slider to change how much it counts. Click a body to see all its results.                         |
-| **Films**        | Every film's wins, nominations and weighted score, its score over the season, and where that score comes from.                                                                                                                                          |
-| **Festivals**    | Recaps of Sundance, Berlin, Cannes, Venice, TIFF and NYFF/Telluride, with each prize-winner's path through the season since.                                                                                                                            |
-| **Method**       | How the model works, plus the controls for the nomination value and cross-category lift.                                                                                                                                                                |
+| Tab              | What it does                                                                                                                                                                                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dashboard**    | The season at a glance: the films leading on weighted score (broken down by tier of award body), the current Oscar frontrunner in every category, and a countdown to upcoming announcements.                                                                                              |
+| **Predictions**  | Nomination and win probabilities for every category of each target show. Shows how each contender's odds move under your What-If scenario, and which bodies drive their score. Lock a contender as a nominee or winner straight from the table; announced fields allow winner locks only. |
+| **What-If**      | Simulate results that haven't been announced, e.g. "PGA goes to _The Odyssey_", and watch every prediction recalculate. Lists the biggest movers in each Oscar category.                                                                                                                  |
+| **Award Bodies** | Every festival, critics group, guild and televised show being tracked, with its tier, date and status (upcoming / nominations in / winners in), and a slider to change how much it counts. Click a body to see all its results.                                                           |
+| **Films**        | Every film's wins, nominations and weighted score, its score over the season, and where that score comes from.                                                                                                                                                                            |
+| **Festivals**    | Recaps of Sundance, Berlin, Cannes, Venice, TIFF and NYFF/Telluride, with each prize-winner's path through the season since.                                                                                                                                                              |
+| **Method**       | How the model works, plus the controls for the nomination value and cross-category lift.                                                                                                                                                                                                  |
 
 Your weight changes and What-If scenario are saved in your browser (`localStorage`). Nothing is sent anywhere.
 
