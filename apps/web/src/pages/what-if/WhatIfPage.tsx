@@ -44,31 +44,25 @@ export function WhatIfPage() {
   const gg = prediction.getTarget("gg");
   const sag = prediction.getTarget("sag");
   const oscars = prediction.getTarget("oscars");
-  const isSagEvent =
-    ev === sag.nomEvent || ev === sag.winEvent || event?.body === sag.own[0];
-
+  const target = prediction.targets.find(
+    (t) => t.nomEvent === event?.id || t.winEvent === event?.id,
+  );
   const catOpts =
     event === undefined
       ? []
-      : ev === gg.winEvent
-        ? gg.cats.map((c) => ({ value: c.id, label: c.label }))
-        : isSagEvent
-          ? sag.cats.map((c) => ({ value: c.id, label: c.label }))
-          : event.cats.map((c) => ({
-              value: c,
-              label: catalog.categoryLabel(c),
-            }));
+      : (target?.cats.map((c) => c.id) ?? event.cats).map((id) => ({
+          value: id,
+          label:
+            target?.cats.find((c) => c.id === id)?.label ??
+            catalog.categoryLabel(id),
+        }));
   const [cat, setCat] = useState<CategoryId | undefined>(catOpts[0]?.value);
   useEffect(() => setCat(catOpts[0]?.value), [ev]);
   const type: "win" | "nom" = event?.kind === "nominations" ? "nom" : "win";
-  const target =
-    prediction.targets.find(
-      (t) => t.nomEvent === event?.id || t.winEvent === event?.id,
-    ) ?? oscars;
   const tcat =
     cat === undefined
       ? undefined
-      : (target.cats.find((c) => c.id === cat) ??
+      : ((target ?? oscars).cats.find((c) => c.id === cat) ??
         (cat === "cast"
           ? sag.cats.find((c) => c.id === cat)
           : oscars.cats.find((c) => c.id === catalog.baseCategory(cat))));
@@ -86,7 +80,9 @@ export function WhatIfPage() {
         : (catalog.getFilm(r.film)?.title ?? r.film),
     }));
   if (!options.length && tcat) {
-    options = [...prediction.predict(target.id, tcat, results, settings)]
+    options = [
+      ...prediction.predict((target ?? oscars).id, tcat, results, settings),
+    ]
       .sort((a, b) => b.nomP - a.nomP)
       .slice(0, 15)
       .map((p) => ({
