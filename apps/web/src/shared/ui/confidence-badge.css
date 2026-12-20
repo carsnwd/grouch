@@ -31,6 +31,27 @@
   border-color: var(--g-line);
 }
 
+[data-confidence="High"] {
+  --confidence-tone: #72ca9b;
+}
+[data-confidence="Medium"] {
+  --confidence-tone: var(--g-gold);
+}
+[data-confidence="Low"] {
+  --confidence-tone: #fa999c;
+}
+.confidence-badge[data-confidence] {
+  color: var(--confidence-tone);
+  border-color: color-mix(in srgb, var(--confidence-tone) 52%, var(--g-line));
+}
+button.confidence-badge[data-confidence]:hover {
+  border-color: var(--confidence-tone);
+}
+.confidence-level {
+  color: var(--confidence-tone);
+  font-weight: 600;
+}
+
 .confidence-details {
   max-width: 260px;
   font-size: 12px;

@@ -2,6 +2,7 @@ import { Card, H4, H5, Slider, Switch } from "@blueprintjs/core";
 import { CONFIDENCE_CONFIG, SettingsService } from "@grouch/core";
 import { useService } from "../../di/ServicesProvider";
 import { useSettings } from "../../di/use-settings";
+import { ConfidenceLevel } from "../../shared/ui/ConfidenceBadge";
 
 export function MethodPage() {
   const settings = useSettings();
@@ -95,14 +96,14 @@ export function MethodPage() {
             field; neither feeds the label.
           </li>
           <li>
-            <b>Label.</b> Low when real coverage is under{" "}
-            {Math.round(CONFIDENCE_CONFIG.lowCoverage * 100)}%, when there is no
-            leader, or when the hold rate is under{" "}
-            {Math.round(CONFIDENCE_CONFIG.lowHoldRate * 100)}%; High when
-            coverage is at least{" "}
+            <b>Label.</b> <ConfidenceLevel level="Low" /> when real coverage is
+            under {Math.round(CONFIDENCE_CONFIG.lowCoverage * 100)}%, when there
+            is no leader, or when the hold rate is under{" "}
+            {Math.round(CONFIDENCE_CONFIG.lowHoldRate * 100)}%;{" "}
+            <ConfidenceLevel level="High" /> when coverage is at least{" "}
             {Math.round(CONFIDENCE_CONFIG.highCoverage * 100)}% and the hold
-            rate at least {Math.round(CONFIDENCE_CONFIG.highHoldRate * 100)}%;
-            Medium otherwise.
+            rate at least {Math.round(CONFIDENCE_CONFIG.highHoldRate * 100)}
+            %; <ConfidenceLevel level="Medium" /> otherwise.
           </li>
           <li>
             <b>Tempering.</b> With the switch on, win odds are flattened when

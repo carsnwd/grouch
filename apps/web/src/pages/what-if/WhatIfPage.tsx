@@ -23,6 +23,7 @@ import { useConfidence } from "../../di/use-confidence";
 import { useEffectiveResults, useScenario } from "../../di/use-scenario";
 import { useSettings } from "../../di/use-settings";
 import { fmtDate, pct } from "../../shared/format";
+import { ConfidenceLevel } from "../../shared/ui/ConfidenceBadge";
 import { ContenderPicker } from "../../shared/ui/ContenderPicker";
 import "./what-if.css";
 
@@ -322,13 +323,17 @@ export function WhatIfPage() {
                         (hasScenario && before === undefined) ? (
                           <span className="muted">Calculating…</span>
                         ) : !hasScenario ? (
-                          after.label
+                          <ConfidenceLevel level={after.label} />
                         ) : (
                           <>
                             <div>
-                              {before?.label !== after.label
-                                ? `${before?.label} → ${after.label}`
-                                : after.label}
+                              {before && before.label !== after.label && (
+                                <>
+                                  <ConfidenceLevel level={before.label} />
+                                  {" → "}
+                                </>
+                              )}
+                              <ConfidenceLevel level={after.label} />
                             </div>
                             <div className="muted">
                               {holdDelta === null

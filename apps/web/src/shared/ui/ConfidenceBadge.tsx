@@ -1,6 +1,7 @@
 import { Popover } from "@blueprintjs/core";
 import {
   CatalogService,
+  type ConfidenceLabel,
   type EvidenceCoverage,
   type PredictionConfidence,
 } from "@grouch/core";
@@ -8,6 +9,15 @@ import { useId, useState } from "react";
 import { useService } from "../../di/ServicesProvider";
 import { pct } from "../format";
 import "./confidence-badge.css";
+
+/** Standalone colored label, e.g. inline legend or a before/after arrow. */
+export function ConfidenceLevel({ level }: { level: ConfidenceLabel }) {
+  return (
+    <span className="confidence-level" data-confidence={level}>
+      {level}
+    </span>
+  );
+}
 
 /** Evidence/stability pill. The full badge is a button whose controlled
  *  popover opens on hover, focus or tap and lists the pending evidence;
@@ -30,7 +40,10 @@ export function ConfidenceBadge({
 
   if (compact) {
     return (
-      <span className="confidence-badge confidence-badge-compact">
+      <span
+        className="confidence-badge confidence-badge-compact"
+        data-confidence={confidence?.label}
+      >
         {label} · {realPct}%
       </span>
     );
@@ -94,6 +107,7 @@ export function ConfidenceBadge({
           aria-expanded={isOpen}
           aria-controls={isOpen ? detailsId : undefined}
           aria-describedby={isOpen ? detailsId : undefined}
+          data-confidence={confidence?.label}
           className={
             targetProps.className
               ? `confidence-badge ${targetProps.className}`
