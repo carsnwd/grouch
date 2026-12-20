@@ -23,18 +23,21 @@ function startApp() {
       values.set(key, value);
     },
   };
-  return () =>
-    render(
-      <ServicesProvider
-        services={createServices({
-          data: seasonData,
-          clock: { today: () => "2026-12-19" },
-          store,
-        })}
-      >
-        <App />
-      </ServicesProvider>,
-    );
+  return () => {
+    const services = createServices({
+      data: seasonData,
+      clock: { today: () => "2026-12-19" },
+      store,
+    });
+    return {
+      ...render(
+        <ServicesProvider services={services}>
+          <App />
+        </ServicesProvider>,
+      ),
+      services,
+    };
+  };
 }
 
 function openTab(name: string) {
@@ -53,6 +56,17 @@ function firstContender() {
         name: new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
       }),
     );
+}
+
+function searchContender(input: HTMLElement, query: string): HTMLElement[] {
+  fireEvent.focus(input);
+  fireEvent.change(input, { target: { value: query } });
+  const listbox = screen.getByRole("listbox");
+  return within(listbox).getAllByRole("option");
+}
+
+function chooseOption(option: HTMLElement, text: string) {
+  fireEvent.click(within(option).getByText(text, { exact: false }));
 }
 
 it("renders all seven tabs with real season data", () => {
@@ -139,6 +153,75 @@ it("toggles nominee and winner locks from the Predictions table", () => {
   expect(nomButton().getAttribute("aria-pressed")).toBe("false");
 });
 
+it("locks a contender outside the default top 12 from the Predictions picker", () => {
+  const { services } = startApp()();
+  openTab("Predictions");
+
+  // Digger starts outside the displayed top 12.
+  expect(screen.queryByRole("row", { name: /Digger/ })).toBeNull();
+
+  const picker = screen.getByRole("combobox", {
+    name: /Find a contender to lock/,
+  });
+  const options = searchContender(picker, "Digger");
+  expect(options).toHaveLength(1);
+  chooseOption(options[0], "Digger");
+
+  // Selecting a contender focuses its lock actions.
+  const group = within(
+    screen.getByRole("group", { name: "Selected contender locks" }),
+  );
+  const lockNominee = group.getByRole("button", { name: "Lock nominee" });
+  expect(document.activeElement).toBe(lockNominee);
+  fireEvent.click(lockNominee);
+
+  // The locked contender joins the table at 100% nomination.
+  const row = () => within(screen.getByRole("row", { name: /Digger/ }));
+  const cells = row().getAllByRole("cell");
+  expect(cells[1].textContent).toBe("100%");
+  expect(
+    row()
+      .getByRole("button", { name: "Lock as nominee" })
+      .getAttribute("aria-pressed"),
+  ).toBe("true");
+
+  // Nomination expectation still respects the slot count (10 slots, 0.99 cap).
+  const oscars = services.prediction.getTarget("oscars");
+  const pic = oscars.cats[0];
+  const settings = services.settings.getSnapshot();
+  const preds = services.prediction.predict(
+    "oscars",
+    pic,
+    services.scenario.effectiveResults(),
+    settings,
+  );
+  const capped = preds.filter((p) => p.nomP === 0.99).length;
+  const expected = Math.min(pic.slots, preds.length);
+  const sum = preds.reduce((a, p) => a + p.nomP, 0);
+  expect(sum).toBeLessThanOrEqual(expected + 1e-3);
+  expect(sum).toBeGreaterThanOrEqual(expected - capped * 0.01 - 1e-3);
+
+  // The pool entry reports its lock state.
+  const optionsAfter = searchContender(picker, "Digger");
+  expect(optionsAfter).toHaveLength(1);
+  expect(optionsAfter[0].textContent).toContain("Locked nominee");
+  fireEvent.keyDown(picker, { key: "Escape" });
+
+  // The pick is listed under What-If.
+  openTab("What-If");
+  const scenarioSection = screen.getByRole("group", {
+    name: "Your scenario (1)",
+  });
+  expect(within(scenarioSection).getByText("Digger")).toBeTruthy();
+
+  // Unlocking from the row removes the pick and the extra table row.
+  openTab("Predictions");
+  fireEvent.click(row().getByRole("button", { name: "Lock as nominee" }));
+  expect(screen.queryByRole("row", { name: /Digger/ })).toBeNull();
+  openTab("What-If");
+  expect(screen.getByText("No simulated results")).toBeTruthy();
+});
+
 it("shares What-If picks with Predictions and restores them on reload", () => {
   const renderApp = startApp();
   let app = renderApp();
@@ -146,6 +229,10 @@ it("shares What-If picks with Predictions and restores them on reload", () => {
   fireEvent.change(screen.getByRole("combobox", { name: /^Event/ }), {
     target: { value: "oscar.winners" },
   });
+  // Pick a contender explicitly; the picker does not preselect.
+  const winner = screen.getByRole("combobox", { name: /^Winner$/ });
+  const options = searchContender(winner, "Digger");
+  chooseOption(options[0], "Digger");
   fireEvent.click(screen.getByRole("button", { name: "Add win" }));
   expect(screen.getByText("1 simulated")).toBeTruthy();
   openTab("Predictions");
@@ -173,6 +260,61 @@ it("shares What-If picks with Predictions and restores them on reload", () => {
   ).toBe(false);
   openTab("What-If");
   expect(screen.getByText("No simulated results")).toBeTruthy();
+});
+
+it("offers winner locks only for announced fields from the Predictions picker", () => {
+  startApp()();
+  openTab("Predictions");
+  fireEvent.change(screen.getByRole("combobox", { name: "Award target" }), {
+    target: { value: "cca" },
+  });
+
+  const picker = screen.getByRole("combobox", {
+    name: /Find a contender to lock/,
+  });
+  const options = searchContender(picker, "You Can See Everything");
+  expect(options).toHaveLength(1);
+  chooseOption(options[0], "You Can See Everything");
+
+  const group = within(
+    screen.getByRole("group", { name: "Selected contender locks" }),
+  );
+  expect(group.queryByRole("button", { name: "Lock nominee" })).toBeNull();
+  fireEvent.click(group.getByRole("button", { name: "Lock winner" }));
+
+  const row = () =>
+    within(screen.getByRole("row", { name: /You Can See Everything/ }));
+  expect(row().getAllByRole("cell")[1].textContent).toBe("100%");
+  expect(
+    row()
+      .getByRole("button", { name: "Lock as winner" })
+      .getAttribute("aria-pressed"),
+  ).toBe("true");
+});
+
+it("lists announced nominees first for unmodeled events in What-If", () => {
+  startApp()();
+  openTab("What-If");
+  fireEvent.change(screen.getByRole("combobox", { name: /^Event/ }), {
+    target: { value: "london.winners" },
+  });
+  fireEvent.change(screen.getByRole("combobox", { name: /^Category/ }), {
+    target: { value: "pic" },
+  });
+  const winner = screen.getByRole("combobox", { name: /^Winner$/ });
+  fireEvent.focus(winner);
+  const listbox = screen.getByRole("listbox");
+  const options = within(listbox).getAllByRole("option");
+  const announced = options.findIndex((o) =>
+    o.textContent?.includes("You Can See Everything"),
+  );
+  const digger = options.findIndex((o) => o.textContent?.includes("Digger"));
+  expect(announced).toBeGreaterThanOrEqual(0);
+  expect(digger).toBeGreaterThanOrEqual(0);
+  expect(announced).toBeLessThan(digger);
+  chooseOption(options[announced], "You Can See Everything");
+  fireEvent.click(screen.getByRole("button", { name: "Add win" }));
+  expect(screen.getByText("1 simulated")).toBeTruthy();
 });
 
 it("opens mobile navigation and selects a tab", () => {

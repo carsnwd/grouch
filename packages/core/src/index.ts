@@ -29,6 +29,7 @@ export type {
 } from "./data";
 export { PredictionService } from "./prediction";
 export type {
+  ContenderPoolEntry,
   FilmTotal,
   Prediction,
   Settings,

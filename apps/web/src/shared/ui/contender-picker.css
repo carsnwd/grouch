@@ -1,0 +1,14 @@
+.contender-picker-popover .bp6-menu {
+  max-height: min(300px, 50vh);
+  overflow-y: auto;
+}
+
+.contender-picker-popover .bp6-menu-item {
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .contender-picker-popover .bp6-menu-item {
+    min-height: 44px;
+  }
+}
