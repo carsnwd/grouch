@@ -1,0 +1,13 @@
+winners:
+  pic:
+    - { type: win, film: ycse, order: 432 }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan, order: 447 }
+  act:
+    - { type: win, film: whn, person: John Malkovich, order: 460 }
+  sact:
+    - { type: win, film: odyssey, person: John Leguizamo, order: 489 }
+  doc:
+    - { type: win, film: ycse, order: 540 }
+  anim:
+    - { type: win, film: wildwood, order: 553 }

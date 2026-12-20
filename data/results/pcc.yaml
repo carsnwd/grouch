@@ -1,0 +1,21 @@
+winners:
+  pic:
+    - { type: win, film: ycse, order: 434 }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan, order: 451 }
+  act:
+    - { type: win, film: whn, person: John Malkovich, order: 463 }
+  actr:
+    - { type: win, film: debut, person: Julianne Moore, order: 476 }
+  sact:
+    - { type: win, film: odyssey, person: John Leguizamo, order: 491 }
+  sactr:
+    - { type: win, film: odyssey, person: Samantha Morton, order: 499 }
+  scr:
+    - { type: win, film: whn, order: 520 }
+  intl:
+    - { type: win, film: bola, order: 532 }
+  doc:
+    - { type: win, film: ycse, order: 543 }
+  anim:
+    - { type: win, film: wildwood, order: 556 }

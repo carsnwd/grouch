@@ -1,0 +1,19 @@
+winners:
+  pic:
+    - { type: win, film: ycse, order: 436 }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan, order: 453 }
+  act:
+    - { type: win, film: elsinore, person: Andrew Scott, order: 469 }
+  actr:
+    - { type: win, film: debut, person: Julianne Moore, order: 478 }
+  sact:
+    - { type: win, film: debut, person: Paul Giamatti, order: 488 }
+  sactr:
+    - { type: win, film: mouse, person: Sophie Okonedo, order: 503 }
+  intl:
+    - { type: win, film: sudden, order: 524 }
+  doc:
+    - { type: win, film: ycse, order: 546 }
+  anim:
+    - { type: win, film: coyote, order: 561 }

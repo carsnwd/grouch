@@ -1,0 +1,19 @@
+winners:
+  pic:
+    - { type: win, film: ycse, order: 433 }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan, order: 450 }
+  actr:
+    - { type: win, film: possible, person: Jeon Do-yeon, order: 480 }
+  sact:
+    - { type: win, film: artificial, person: Andrew Garfield, order: 483 }
+  sactr:
+    - { type: win, film: odyssey, person: Samantha Morton, order: 498 }
+  scr:
+    - { type: win, film: possible, order: 518 }
+  intl:
+    - { type: win, film: possible, order: 530 }
+  doc:
+    - { type: win, film: ycse, order: 542 }
+  anim:
+    - { type: win, film: wildwood, order: 555 }

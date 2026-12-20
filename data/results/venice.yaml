@@ -1,0 +1,27 @@
+winners:
+  pic:
+    - { type: win, film: womanunknown, note: Golden Lion }
+    - { type: runner, film: possible, note: Silver Lion Grand Jury Prize }
+  doc:
+    - { type: win, film: naza, note: Special Jury Prize }
+  dir:
+    - {
+        type: win,
+        film: dau,
+        person: Ilya Khrzhanovsky,
+        note: "Silver Lion, Director",
+      }
+  act:
+    - {
+        type: win,
+        film: whn,
+        person: John Malkovich,
+        note: "Volpi Cup, Best Actor",
+      }
+  actr:
+    - {
+        type: win,
+        film: womanunknown,
+        person: Mathilde Arcel,
+        note: "Volpi Cup, Best Actress",
+      }

@@ -1,0 +1,14 @@
+winners:
+  pic:
+    - { type: list, film: odyssey, note: AFI Top 10 }
+    - { type: list, film: dune3, note: AFI Top 10 }
+    - { type: list, film: whn, note: AFI Top 10 }
+    - { type: list, film: cliff, note: AFI Top 10 }
+    - { type: list, film: obsession, note: AFI Top 10 }
+    - { type: list, film: phm, note: AFI Top 10 }
+    - { type: list, film: elsinore, note: AFI Top 10 }
+    - { type: list, film: iplay, note: AFI Top 10 }
+    - { type: list, film: invite, note: AFI Top 10 }
+    - { type: list, film: disclosure, note: AFI Top 10 }
+    - { type: list, film: bola, note: AFI Special Award }
+    - { type: list, film: ycse, note: AFI Special Award }

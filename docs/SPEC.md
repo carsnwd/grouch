@@ -279,15 +279,17 @@ The model constants (`TYPE_VALUE`, boost multipliers, cross-lift percentages, cu
 
 Moving targets into `targets.yaml` is optional. If it complicates the snapshot work, keep `TARGETS` in `prediction/targets.ts` and note it.
 
-**Current slice.** Only the six simple files have moved: `films.yaml`, `bodies.yaml`, `categories.yaml`, `shortlists.yaml`, `festivals.yaml`, `calendar.yaml`. Bodies still carry their pseudo-body fields (`tier`, `weight`, `date`, `status`); the Body+event remodel (§3.3) hasn't landed. `targets.yaml` and `results/<bodyId>.yaml` are still TypeScript (`prediction/targets.ts`, `results/prototype.ts` via `buildPrototypeResults`). `pnpm validate` (`packages/core/scripts/validate.ts`) is the canonical check for editors; `apps/web/season-data-plugin.ts` parses the same files at build/dev time and full-reloads on YAML edits (see the plugin docs links in that file). Two legacy exceptions are intentional: bodies may list the `cast` category that the prediction catalog omits, and the `nyff` recap row has no award body.
+**Current slice.** `films.yaml`, `bodies.yaml`, `categories.yaml`, `shortlists.yaml`, `festivals.yaml`, `calendar.yaml` and `results/<bodyId>.yaml` have all moved; the legacy `results/prototype.ts` result rows are gone. Bodies still carry their pseudo-body fields (`tier`, `weight`, `date`, `status`), and a results file name maps to that pseudo-body id; the Body+event remodel (§3.3) hasn't landed, so `nominations:`/`winners:` sections are only a presentational grouping, not events. `targets.yaml` is still TypeScript (`prediction/targets.ts`). `pnpm validate` (`packages/core/scripts/validate.ts`) is the canonical check for editors; `apps/web/season-data-plugin.ts` parses the same files at build/dev time and full-reloads on YAML edits (see the plugin docs links in that file). Three legacy exceptions are intentional: bodies may list the `cast` category that the prediction catalog omits, `spirit` and `london` list the combined `scr` screenplay award, and the `nyff` recap row has no award body.
 
 ### 5.2 Schema and validation
 
 - Zod schemas in `core/src/data/schema.ts` parse each file and brand IDs.
-- `parseSeasonData(files): SeasonData` parses everything, then checks referential integrity. It throws an aggregated error listing every problem with file and path.
-- Integrity checks (errors): unknown film / body / event / category id; result category not in the event's `cats` (when set); duplicate results (same event, cat, type, film, person); event id not matching `${body}.${kind}`; shortlist film not in `films.yaml`.
+- `parseSeasonData(files, warn): SeasonData` parses everything, then checks referential integrity. It throws an aggregated error listing every problem with file and path, and reports non-fatal warnings through the `warn` callback.
+- Integrity checks (errors): unknown film / body / category id; result category not in the body's `cats` (when set); duplicate results (same body, cat, type, film, person — across `nominations:`/`winners:` and against the derived shortlist rows); duplicate `order` ranks; shortlist film not in `films.yaml`.
+- Special category ids: `cast` (legacy SAG ensemble), `scr` (combined screenplay, valid while the catalog has `oscr` or `ascr`), and the six Globe splits `pic_d`/`pic_mc`/`act_d`/`act_mc`/`actr_d`/`actr_mc`, valid only for `gg`/`gg_w` and allowlisted via their base category.
+- Result rows may carry an optional `order` rank restoring the legacy cross-body/source order (NBR's win/Top-list split, LAFCA acting categories, the regional critics block); new rows don't need it. `shortlists.yaml` remains canonical for Oscar shortlists; its rows are derived into `results` at the `oscars_sl` catalog position.
 - Warnings (printed, not fatal): person names within edit distance ≤ 2 of each other for the same film (e.g. "Inde Navarrette" vs "Inde Navarete").
-- `pnpm validate` runs `core/scripts/validate.ts`, which reads `data/` from disk and calls `parseSeasonData`. It exits non-zero on errors.
+- `pnpm validate` runs `core/scripts/validate.ts`, which reads `data/` from disk (or an optional fixture directory argument) and calls `parseSeasonData`. It exits non-zero on errors.
 
 ### 5.3 Loading
 

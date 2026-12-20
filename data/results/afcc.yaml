@@ -1,0 +1,23 @@
+winners:
+  pic:
+    - { type: win, film: odyssey, order: 439 }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan, order: 445 }
+  act:
+    - { type: win, film: whn, person: John Malkovich, order: 458 }
+  actr:
+    - { type: win, film: debut, person: Julianne Moore, order: 472 }
+  sact:
+    - { type: win, film: artificial, person: Andrew Garfield, order: 482 }
+  sactr:
+    - { type: win, film: ycse, person: Amanda Seyfried, order: 492 }
+  oscr:
+    - { type: win, film: whn, order: 505 }
+  ascr:
+    - { type: win, film: odyssey, order: 511 }
+  intl:
+    - { type: win, film: possible, order: 527 }
+  doc:
+    - { type: win, film: ycse, order: 537 }
+  anim:
+    - { type: win, film: wildwood, order: 549 }

@@ -13,7 +13,7 @@ export interface ServiceDeps {
 
 export function createServices({
   data,
-  results: rows = [],
+  results: rows = data.results,
   clock,
 }: ServiceDeps) {
   const catalog = new CatalogService(data);

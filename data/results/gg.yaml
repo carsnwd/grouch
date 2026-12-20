@@ -1,0 +1,85 @@
+nominations:
+  pic_d:
+    - { type: nom, film: sudden }
+    - { type: nom, film: clubkid }
+    - { type: nom, film: fjord }
+    - { type: nom, film: bola }
+    - { type: nom, film: odyssey }
+    - { type: nom, film: possible }
+  pic_mc:
+    - { type: nom, film: debut }
+    - { type: nom, film: iplay }
+    - { type: nom, film: invite }
+    - { type: nom, film: obsession }
+    - { type: nom, film: phm }
+    - { type: nom, film: whn }
+  anim:
+    - { type: nom, film: coyote }
+    - { type: nom, film: ironboy }
+    - { type: nom, film: raygunn }
+    - { type: nom, film: tangles }
+    - { type: nom, film: toystory5 }
+    - { type: nom, film: wildwood }
+  intl:
+    - { type: nom, film: sudden }
+    - { type: nom, film: fatherland }
+    - { type: nom, film: fjord }
+    - { type: nom, film: bola }
+    - { type: nom, film: minotaur }
+    - { type: nom, film: possible }
+  act_d:
+    - { type: nom, film: odyssey, person: Matt Damon }
+    - { type: nom, film: behemoth, person: Pedro Pascal }
+    - { type: nom, film: primetime, person: Robert Pattinson }
+    - { type: nom, film: elsinore, person: Andrew Scott }
+    - { type: nom, film: fjord, person: Sebastian Stan }
+    - { type: nom, film: pickpocket, person: John Turturro }
+  actr_d:
+    - { type: nom, film: disclosure, person: Emily Blunt }
+    - { type: nom, film: possible, person: Jeon Do-yeon }
+    - { type: nom, film: sudden, person: Virginie Efira }
+    - { type: nom, film: rose, person: Sandra Hüller }
+    - { type: nom, film: fjord, person: Renate Reinsve }
+    - { type: nom, film: gentle, person: Léa Seydoux }
+  act_mc:
+    - { type: nom, film: artificial, person: Yura Borisov }
+    - { type: nom, film: digger, person: Tom Cruise }
+    - { type: nom, film: phm, person: Ryan Gosling }
+    - { type: nom, film: iplay, person: Anthony Ippolito }
+    - { type: nom, film: whn, person: John Malkovich }
+    - { type: nom, film: invite, person: Seth Rogen }
+  actr_mc:
+    - { type: nom, film: wicker, person: Olivia Colman }
+    - { type: nom, film: camp, person: Hannah Einbinder }
+    - { type: nom, film: debut, person: Julianne Moore }
+    - { type: nom, film: obsession, person: Inde Navarrette }
+    - { type: nom, film: invite, person: Olivia Wilde }
+    - { type: nom, film: drama, person: Zendaya }
+  sact:
+    - { type: nom, film: artificial, person: Andrew Garfield }
+    - { type: nom, film: debut, person: Paul Giamatti }
+    - { type: nom, film: bola, person: Guitarricadelafuente }
+    - { type: nom, film: odyssey, person: John Leguizamo }
+    - { type: nom, film: invite, person: Edward Norton }
+    - { type: nom, film: whn, person: Sam Rockwell }
+  sactr:
+    - { type: nom, film: invite, person: Penélope Cruz }
+    - { type: nom, film: odyssey, person: Anne Hathaway }
+    - { type: nom, film: fatherland, person: Sandra Hüller }
+    - { type: nom, film: odyssey, person: Samantha Morton }
+    - { type: nom, film: tlc, person: Kate O'Flynn }
+    - { type: nom, film: sudden, person: Tao Okamoto }
+  dir:
+    - { type: nom, film: bola, person: Javier Calvo & Javier Ambrossi }
+    - { type: nom, film: debut, person: Jesse Eisenberg }
+    - { type: nom, film: digger, person: Alejandro G. Iñárritu }
+    - { type: nom, film: whn, person: Martin McDonagh }
+    - { type: nom, film: odyssey, person: Christopher Nolan }
+    - { type: nom, film: invite, person: Olivia Wilde }
+  scr:
+    - { type: nom, film: bola }
+    - { type: nom, film: possible }
+    - { type: nom, film: debut }
+    - { type: nom, film: sudden }
+    - { type: nom, film: invite }
+    - { type: nom, film: whn }

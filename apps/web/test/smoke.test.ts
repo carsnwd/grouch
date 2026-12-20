@@ -27,4 +27,14 @@ describe("smoke", () => {
       intl && services.results.isOnOscarShortlist(intl.cat, intl.film),
     ).toBe(true);
   });
+
+  it("serves the YAML results through the composed services", () => {
+    expect(services.results.all).toEqual(seasonData.results);
+    expect(services.results.all).toContainEqual({
+      body: "afca",
+      cat: "pic",
+      type: "win",
+      film: "ycse",
+    });
+  });
 });

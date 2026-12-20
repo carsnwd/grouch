@@ -16,8 +16,7 @@ export type CategoryId = z.output<typeof categoryIdSchema>;
 export type Cat = z.input<typeof baseCategoryIdSchema>;
 export type ParsedResult = z.output<typeof resultSchema>;
 
-// Legacy TypeScript data and browser scenarios still cross this boundary until
-// results migrate.
+// Browser scenario rows still cross this boundary unvalidated.
 export const legacyBodyId = (id: string): BodyId => id as BodyId;
 export const legacyCategoryId = (id: string): CategoryId => id as CategoryId;
 export const legacyBaseCategoryId = <T extends Cat>(id: T): T & CategoryId =>

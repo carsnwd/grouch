@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { readSeasonFiles } from "@grouch/core/read-season-files";
 import {
+  isResultFile,
   parseSeasonData,
   seasonFiles,
-  type SeasonFiles,
 } from "@grouch/core/season-data";
 import { normalizePath, type Plugin } from "vite";
 
@@ -12,21 +12,13 @@ import { normalizePath, type Plugin } from "vite";
 const directory = new URL("../../data/", import.meta.url);
 const virtualId = "virtual:season-data";
 const resolvedId = `\0${virtualId}`;
+const dataPath = normalizePath(fileURLToPath(directory));
+const resultsPath = normalizePath(
+  fileURLToPath(new URL("results/", directory)),
+);
 const files = seasonFiles.map((name) =>
   normalizePath(fileURLToPath(new URL(name, directory))),
 );
-
-function loadSeasonFiles(): SeasonFiles {
-  const loaded: SeasonFiles = {};
-  for (const name of seasonFiles) {
-    try {
-      loaded[name] = readFileSync(new URL(name, directory), "utf8");
-    } catch (error) {
-      loaded[name] = error instanceof Error ? error : new Error(String(error));
-    }
-  }
-  return loaded;
-}
 
 export function seasonDataPlugin(): Plugin {
   return {
@@ -36,15 +28,26 @@ export function seasonDataPlugin(): Plugin {
     },
     load(id) {
       if (id !== resolvedId) return;
-      for (const file of files) this.addWatchFile(file);
-      const json = JSON.stringify(parseSeasonData(loadSeasonFiles()));
+      const loaded = readSeasonFiles(directory);
+      for (const name of Object.keys(loaded)) {
+        this.addWatchFile(
+          normalizePath(fileURLToPath(new URL(name, directory))),
+        );
+      }
+      const json = JSON.stringify(
+        parseSeasonData(loaded, (message) => this.warn(message)),
+      );
       return `export default JSON.parse(${JSON.stringify(json)});`;
     },
     configureServer(server) {
-      server.watcher.add(files);
+      server.watcher.add([...files, resultsPath]);
     },
     async hotUpdate({ file, timestamp, type, read }) {
-      if (!files.includes(normalizePath(file))) return;
+      const path = normalizePath(file);
+      const relative = path.startsWith(dataPath)
+        ? path.slice(dataPath.length)
+        : "";
+      if (!files.includes(path) && !isResultFile(relative)) return;
       if (type === "update") await read();
       const { moduleGraph, hot } = this.environment;
       const module = moduleGraph.getModuleById(resolvedId);

@@ -29,6 +29,17 @@ export const resultSchema = z.object({
   note: z.string().optional(),
 });
 
+export const seasonResultSchema = z.strictObject({
+  ...resultSchema.pick({ type: true, film: true, person: true, note: true })
+    .shape,
+  order: z.int().nonnegative().optional(),
+});
+
+export const resultFileSchema = z.strictObject({
+  nominations: z.record(categoryIdSchema, z.unknown()).optional(),
+  winners: z.record(categoryIdSchema, z.unknown()).optional(),
+});
+
 const text = z.string().min(1);
 const tier = z.enum(["S", "A", "B", "C", "D"]);
 

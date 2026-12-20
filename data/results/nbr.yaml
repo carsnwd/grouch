@@ -1,0 +1,45 @@
+winners:
+  pic:
+    - { type: win, film: phm, order: 54 }
+    - { type: list, film: clubkid, note: Top Films, order: 65 }
+    - { type: list, film: cliff, note: Top Films, order: 66 }
+    - { type: list, film: heartbeast, note: Top Films, order: 67 }
+    - { type: list, film: iplay, note: Top Films, order: 68 }
+    - { type: list, film: odyssey, note: Top Films, order: 69 }
+    - { type: list, film: paper, note: Top Films, order: 70 }
+    - { type: list, film: tlc, note: Top Films, order: 71 }
+    - { type: list, film: whn, note: Top Films, order: 72 }
+    - { type: list, film: ycse, note: Top Films, order: 73 }
+  dir:
+    - {
+        type: win,
+        film: phm,
+        person: Phil Lord & Christopher Miller,
+        order: 55,
+      }
+  act:
+    - { type: win, film: whn, person: John Malkovich, order: 56 }
+  actr:
+    - { type: win, film: rose, person: Sandra Hüller, order: 57 }
+  sact:
+    - { type: win, film: whn, person: Steve Buscemi, order: 58 }
+  sactr:
+    - { type: win, film: paper, person: Scarlett Johansson, order: 59 }
+  oscr:
+    - { type: win, film: whn, order: 60 }
+  ascr:
+    - { type: win, film: phm, order: 61 }
+  anim:
+    - { type: win, film: wildwood, order: 62 }
+  intl:
+    - { type: win, film: minotaur, order: 63 }
+    - { type: list, film: dreamed, note: Top 5 International, order: 74 }
+    - { type: list, film: everytime, note: Top 5 International, order: 75 }
+    - { type: list, film: gradiva, note: Top 5 International, order: 76 }
+    - { type: list, film: possible, note: Top 5 International, order: 77 }
+    - { type: list, film: rose, note: Top 5 International, order: 78 }
+  doc:
+    - { type: win, film: harlem, order: 64 }
+    - { type: list, film: amdoctor, note: Top 5 Documentaries, order: 79 }
+    - { type: list, film: oneinmillion, note: Top 5 Documentaries, order: 80 }
+    - { type: list, film: rehearsals, note: Top 5 Documentaries, order: 81 }

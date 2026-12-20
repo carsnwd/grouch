@@ -1,0 +1,24 @@
+winners:
+  pic:
+    - {
+        type: win,
+        film: josephine,
+        note: U.S. Grand Jury Prize + Audience Award (Dramatic),
+      }
+  intl:
+    - {
+        type: win,
+        film: shamemoney,
+        note: "World Cinema Grand Jury Prize: Dramatic",
+      }
+  doc:
+    - {
+        type: win,
+        film: tohold,
+        note: "World Cinema Grand Jury Prize: Documentary",
+      }
+    - {
+        type: win,
+        film: nuisancebear,
+        note: "U.S. Grand Jury Prize: Documentary",
+      }

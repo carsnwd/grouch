@@ -1,0 +1,16 @@
+winners:
+  pic:
+    - { type: win, film: bola, note: People's Choice Award }
+    - { type: runner, film: iplay, note: "People's Choice, 1st runner-up" }
+    - {
+        type: runner,
+        film: beingheumann,
+        note: "People's Choice, 2nd runner-up",
+      }
+    - {
+        type: runner,
+        film: elsinore,
+        note: International People's Choice Award,
+      }
+  doc:
+    - { type: win, film: darlene, note: People's Choice Documentary }

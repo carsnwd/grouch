@@ -1,21 +1,14 @@
-import { readFileSync } from "node:fs";
-import {
-  parseSeasonData,
-  seasonFiles,
-  type SeasonFiles,
-} from "../src/data/season-data.ts";
+import { resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import { parseSeasonData } from "../src/data/season-data.ts";
+import { readSeasonFiles } from "./read-season-files.ts";
 
 try {
-  const files: SeasonFiles = {};
-  const directory = new URL("../../../data/", import.meta.url);
-  for (const name of seasonFiles) {
-    try {
-      files[name] = readFileSync(new URL(name, directory), "utf8");
-    } catch (error) {
-      files[name] = error instanceof Error ? error : new Error(String(error));
-    }
-  }
-  parseSeasonData(files);
+  const directory = process.argv[2]
+    ? pathToFileURL(resolve(process.argv[2]) + sep)
+    : new URL("../../../data/", import.meta.url);
+  const files = readSeasonFiles(directory);
+  parseSeasonData(files, (message) => console.warn(`Warning: ${message}`));
   console.log("Season data is valid.");
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);

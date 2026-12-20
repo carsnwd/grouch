@@ -1,0 +1,17 @@
+winners:
+  pic:
+    - { type: win, film: ycse, order: 435 }
+  act:
+    - { type: win, film: elsinore, person: Andrew Scott, order: 468 }
+  sactr:
+    - { type: win, film: odyssey, person: Samantha Morton, order: 500 }
+  oscr:
+    - { type: win, film: whn, order: 507 }
+  ascr:
+    - { type: win, film: odyssey, order: 512 }
+  intl:
+    - { type: win, film: bola, order: 533 }
+  doc:
+    - { type: win, film: ycse, order: 544 }
+  anim:
+    - { type: win, film: wildwood, order: 557 }

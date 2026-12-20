@@ -29,7 +29,5 @@ export type {
 } from "./prediction";
 export { ResultsService } from "./results";
 export type { Result, RType } from "./results";
-// Legacy TypeScript result rows until non-shortlist results migrate to YAML.
-export { buildPrototypeResults } from "./results";
 export { createServices } from "./services";
 export type { ServiceDeps, Services } from "./services";

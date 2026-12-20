@@ -88,6 +88,7 @@ bodies:
       - oscr
       - intl
       - doc
+      - scr
   - id: afi
     name: AFI Awards Top 10
     short: AFI
@@ -188,6 +189,7 @@ bodies:
       - sactr
       - intl
       - doc
+      - scr
   - id: aafca
     name: African American Film Critics Association
     short: AAFCA
