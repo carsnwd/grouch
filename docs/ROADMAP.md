@@ -1,6 +1,6 @@
 # Roadmap
 
-Work is tracked in [GitHub issues](https://github.com/carsnwd/grouch/issues); each issue is one PR. Site deployment to GitHub Pages is pending [#2](https://github.com/carsnwd/grouch/issues/2) — the site is not deployed yet.
+Work is tracked in [GitHub issues](https://github.com/carsnwd/grouch/issues); each issue is one PR. The site is hosted on GitHub Pages at [grouchawards.com](https://grouchawards.com).
 
 ## Next: Claude data-update pipeline
 

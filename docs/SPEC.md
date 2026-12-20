@@ -303,9 +303,13 @@ Only these. Anything else that changes visible behavior is a bug.
    - ESLint forbids `react`, `react-dom` and `@blueprintjs/*` imports in `core`
 5. `pnpm format:check` (Biome)
 6. `pnpm test` (Vitest, all packages)
-7. `pnpm build` with `BASE_PATH=/grouch/`
+7. `pnpm build` (Vite's default base path is `/`)
 
-Deployment to [GitHub Pages](https://carsnwd.github.io/grouch/) is pending [#2](https://github.com/carsnwd/grouch/issues/2): Pages source will be "GitHub Actions", a deploy workflow on push to `main` comes with that issue, and deploy requires passing CI.
+On a push to `main`, CI uploads `apps/web/dist` after all checks pass, and the deploy job publishes that same artifact to [grouchawards.com](https://grouchawards.com). Pull requests only run the checks and build. The `github-pages` environment gets deployment permissions only in the deploy job.
+
+In the repository's **Settings → Pages**, use **GitHub Actions** as the source and set `grouchawards.com` as the custom domain. GitHub ignores artifact `CNAME` files for custom workflows. Verify the domain on the GitHub account before directing DNS to Pages, then enable **Enforce HTTPS** once the certificate is ready. See GitHub's [custom domain setup](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) and [verification instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages).
+
+If the deployment fails, check the CI run in Actions. If its artifact has expired, rerun all jobs to rebuild it. To roll back a bad release, revert the offending change on `main` so CI builds and deploys the prior behavior.
 
 Root scripts: `dev`, `build`, `preview`, `typecheck`, `lint`, `format`, `format:check`, `test`, `validate`.
 
@@ -320,7 +324,7 @@ The restructure was tracked in these issues:
 - [#10](https://github.com/carsnwd/grouch/issues/10)–[#11](https://github.com/carsnwd/grouch/issues/11) stateful `SettingsService` and `ScenarioService` with `grouch-v1` persistence and legacy migration, the app shell, and the UI smoke test
 - [#12](https://github.com/carsnwd/grouch/issues/12) these docs
 
-Everything remaining — the Pages deploy, the data-update pipeline, the fitted model — is tracked in [`docs/ROADMAP.md`](ROADMAP.md) and the [issue list](https://github.com/carsnwd/grouch/issues).
+Everything remaining — the data-update pipeline, the fitted model — is tracked in [`docs/ROADMAP.md`](ROADMAP.md) and the [issue list](https://github.com/carsnwd/grouch/issues).
 
 ## 11. Glossary
 

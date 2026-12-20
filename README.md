@@ -11,12 +11,13 @@
 </p>
 
 <p align="center">
+  <a href="https://grouchawards.com">grouchawards.com</a> ·
   <a href="https://github.com/carsnwd/grouch/actions/workflows/ci.yml"><img src="https://github.com/carsnwd/grouch/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
 </p>
 
 ---
 
-Grouch is a fully static site with no backend. Deployment to [GitHub Pages](https://carsnwd.github.io/grouch/) is tracked in [#2](https://github.com/carsnwd/grouch/issues/2).
+Grouch is a fully static site with no backend. [Visit the live site](https://grouchawards.com), hosted on GitHub Pages.
 
 > **Grouch is an independent fan project.** It isn't affiliated with the Academy of Motion Picture Arts and Sciences, the HFPA/Golden Globes, BAFTA, SAG-AFTRA or any guild. Predictions are **heuristic estimates** from weighted precursor results, not a trained model (yet; see [Roadmap](#roadmap)).
 
@@ -117,16 +118,16 @@ pnpm install
 pnpm dev          # local dev server
 ```
 
-| Script                              | What it does                                                             |
-| ----------------------------------- | ------------------------------------------------------------------------ |
-| `pnpm dev`                          | Start the Vite dev server (YAML edits reload automatically)              |
-| `pnpm build`                        | Production build to `apps/web/dist` (set `BASE_PATH=/grouch/` for Pages) |
-| `pnpm preview`                      | Serve the production build locally                                       |
-| `pnpm test`                         | Run all Vitest suites                                                    |
-| `pnpm validate`                     | Validate everything in `data/`                                           |
-| `pnpm typecheck`                    | Type-check every package                                                 |
-| `pnpm lint`                         | Biome lint plus ESLint boundary rules                                    |
-| `pnpm format` / `pnpm format:check` | Format with Biome / check formatting                                     |
+| Script                              | What it does                                                |
+| ----------------------------------- | ----------------------------------------------------------- |
+| `pnpm dev`                          | Start the Vite dev server (YAML edits reload automatically) |
+| `pnpm build`                        | Production build to `apps/web/dist` (served at `/`)         |
+| `pnpm preview`                      | Serve the production build locally                          |
+| `pnpm test`                         | Run all Vitest suites                                       |
+| `pnpm validate`                     | Validate everything in `data/`                              |
+| `pnpm typecheck`                    | Type-check every package                                    |
+| `pnpm lint`                         | Biome lint plus ESLint boundary rules                       |
+| `pnpm format` / `pnpm format:check` | Format with Biome / check formatting                        |
 
 ## Updating season data
 
