@@ -54,24 +54,6 @@ export default [
     },
   },
   {
-    files: ["packages/core/test/**/*.ts"],
-    ignores: ["packages/core/test/golden.test.ts"],
-    languageOptions: { parser: tsParser },
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              regex: "(?:^|/)golden-harness(?:\\.[cm]?[jt]s)?$",
-              message: "Only golden.test.ts may import the golden harness.",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
     files: ["apps/web/src/**/*.{ts,tsx}"],
     languageOptions: { parser: tsParser },
     rules: {

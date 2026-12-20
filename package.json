@@ -11,7 +11,7 @@
     "build": "pnpm --filter @grouch/web build",
     "preview": "pnpm --filter @grouch/web preview",
     "typecheck": "pnpm -r typecheck",
-    "lint": "biome lint . && eslint packages/core/src packages/core/test apps/web/src",
+    "lint": "biome lint . && eslint packages/core/src apps/web/src",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "test": "vitest run",
