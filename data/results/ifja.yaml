@@ -1,0 +1,173 @@
+nominations:
+  pic:
+    - { type: nom, film: bonetemple }
+    - { type: nom, film: blueheron }
+    - { type: nom, film: debut }
+    - { type: nom, film: digger }
+    - { type: nom, film: drama }
+    - { type: nom, film: elsinore }
+    - { type: nom, film: invite }
+    - { type: nom, film: josephine }
+    - { type: nom, film: mouse }
+    - { type: nom, film: nirvanna }
+    - { type: nom, film: obsession }
+    - { type: nom, film: odyssey }
+    - { type: nom, film: primetime }
+    - { type: nom, film: phm }
+    - { type: nom, film: samurai }
+    - { type: nom, film: sheepdetectives }
+    - { type: nom, film: camp }
+    - { type: nom, film: whn }
+    - { type: nom, film: wildwood }
+    - { type: nom, film: ycse }
+    - { type: nom, film: ymymym }
+  dir:
+    - { type: nom, film: obsession, person: Curry Barker }
+    - { type: nom, film: bonetemple, person: Nia DaCosta }
+    - { type: nom, film: josephine, person: Beth de Araújo }
+    - { type: nom, film: ycse, person: Nathan Fielder & Lance Oppenheim }
+    - { type: nom, film: digger, person: Alejandro G. Iñárritu }
+    - { type: nom, film: nirvanna, person: Matt Johnson }
+    - { type: nom, film: samurai, person: Kiyoshi Kurosawa }
+    - { type: nom, film: phm, person: Phil Lord & Christopher Miller }
+    - { type: nom, film: whn, person: Martin McDonagh }
+    - { type: nom, film: odyssey, person: Christopher Nolan }
+    - { type: nom, film: blueheron, person: Sophy Romvari }
+    - { type: nom, film: camp, person: Jane Schoenbrun }
+    - { type: nom, film: ymymym, person: Bassam Tariq }
+    - { type: nom, film: invite, person: Olivia Wilde }
+  act:
+    - { type: nom, film: ymymym, person: Mahershala Ali }
+    - { type: nom, film: digger, person: Tom Cruise }
+    - { type: nom, film: odyssey, person: Matt Damon }
+    - { type: nom, film: bonetemple, person: Ralph Fiennes }
+    - { type: nom, film: phm, person: Ryan Gosling }
+    - { type: nom, film: whn, person: John Malkovich }
+    - { type: nom, film: primetime, person: Robert Pattinson }
+    - { type: nom, film: elsinore, person: Andrew Scott }
+  actr:
+    - { type: nom, film: camp, person: Hannah Einbinder }
+    - { type: nom, film: mouse, person: Katherine Mallen Kupferer }
+    - { type: nom, film: sendhelp, person: Rachel McAdams }
+    - { type: nom, film: debut, person: Julianne Moore }
+    - { type: nom, film: josephine, person: Mason Reeves }
+    - { type: nom, film: invite, person: Olivia Wilde }
+  sact:
+    - { type: nom, film: digger, person: Riz Ahmed }
+    - { type: nom, film: debut, person: Paul Giamatti }
+    - { type: nom, film: digger, person: John Goodman }
+    - { type: nom, film: odyssey, person: John Leguizamo }
+    - { type: nom, film: odyssey, person: Robert Pattinson }
+    - { type: nom, film: whn, person: Sam Rockwell }
+  sactr:
+    - { type: nom, film: ymymym, person: Adia }
+    - { type: nom, film: camp, person: Gillian Anderson }
+    - { type: nom, film: invite, person: Penélope Cruz }
+    - { type: nom, film: phm, person: Sandra Hüller }
+    - { type: nom, film: odyssey, person: Samantha Morton }
+    - { type: nom, film: obsession, person: Inde Navarrette }
+    - { type: nom, film: mouse, person: Sophie Okonedo }
+    - { type: nom, film: primetime, person: Merritt Wever }
+    - { type: nom, film: drama, person: Zendaya }
+  oscr:
+    - { type: nom, film: obsession }
+    - { type: nom, film: drama }
+    - { type: nom, film: josephine }
+    - { type: nom, film: debut }
+    - { type: nom, film: buffetinfinity }
+    - { type: nom, film: digger }
+    - { type: nom, film: whn }
+    - { type: nom, film: blueheron }
+    - { type: nom, film: camp }
+    - { type: nom, film: ymymym }
+  ascr:
+    - { type: nom, film: coyote }
+    - { type: nom, film: bola }
+    - { type: nom, film: bonetemple }
+    - { type: nom, film: phm }
+    - { type: nom, film: nirvanna }
+    - { type: nom, film: samurai }
+    - { type: nom, film: sheepdetectives }
+    - { type: nom, film: invite }
+    - { type: nom, film: odyssey }
+    - { type: nom, film: primetime }
+  intl:
+    - { type: nom, film: sudden }
+    - { type: nom, film: bola }
+    - { type: nom, film: colony }
+    - { type: nom, film: fatherland }
+    - { type: nom, film: fjord }
+    - { type: nom, film: godzilla0 }
+    - { type: nom, film: hope }
+    - { type: nom, film: minotaur }
+    - { type: nom, film: possible }
+    - { type: nom, film: samurai }
+  anim:
+    - { type: nom, film: coyote }
+    - { type: nom, film: forgottenisland }
+    - { type: nom, film: hoppers }
+    - { type: nom, film: tangles }
+    - { type: nom, film: toystory5 }
+    - { type: nom, film: wildwood }
+  doc:
+    - { type: nom, film: fourteenth }
+    - { type: nom, film: aidoc }
+    - { type: nom, film: amdoctor }
+    - { type: nom, film: fishrain }
+    - { type: nom, film: concrete }
+    - { type: nom, film: naza }
+    - { type: nom, film: harlem }
+    - { type: nom, film: seized }
+    - { type: nom, film: ycse }
+winners:
+  pic:
+    - { type: win, film: ycse }
+    - { type: runner, film: digger }
+    - { type: list, film: bonetemple, note: Top 10 }
+    - { type: list, film: debut, note: Top 10 }
+    - { type: list, film: invite, note: Top 10 }
+    - { type: list, film: odyssey, note: Top 10 }
+    - { type: list, film: samurai, note: Top 10 }
+    - { type: list, film: sheepdetectives, note: Top 10 }
+    - { type: list, film: whn, note: Top 10 }
+    - { type: list, film: wildwood, note: Top 10 }
+  dir:
+    - { type: win, film: digger, person: Alejandro G. Iñárritu }
+    - { type: runner, film: odyssey, person: Christopher Nolan }
+  act:
+    - {
+        type: runner,
+        film: whn,
+        person: John Malkovich,
+        note: Lead Performance,
+      }
+  actr:
+    - { type: win, film: debut, person: Julianne Moore, note: Lead Performance }
+  sactr:
+    - {
+        type: win,
+        film: obsession,
+        person: Inde Navarrette,
+        note: Supporting Performance,
+      }
+    - {
+        type: runner,
+        film: primetime,
+        person: Merritt Wever,
+        note: Supporting Performance,
+      }
+  oscr:
+    - { type: win, film: digger }
+    - { type: runner, film: whn }
+  ascr:
+    - { type: win, film: sheepdetectives }
+    - { type: runner, film: odyssey }
+  intl:
+    - { type: win, film: samurai }
+    - { type: runner, film: bola }
+  anim:
+    - { type: win, film: wildwood }
+    - { type: runner, film: coyote }
+  doc:
+    - { type: win, film: ycse }
+    - { type: runner, film: harlem }

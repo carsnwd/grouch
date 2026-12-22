@@ -1,0 +1,36 @@
+winners:
+  pic:
+    - { type: win, film: odyssey }
+    - { type: runner, film: whn }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan }
+    - { type: runner, film: whn, person: Martin McDonagh }
+  act:
+    - { type: win, film: whn, person: John Malkovich }
+    - { type: runner, film: elsinore, person: Andrew Scott }
+  actr:
+    - { type: win, film: obsession, person: Inde Navarrette }
+    - { type: runner, film: debut, person: Julianne Moore }
+  sact:
+    - { type: win, film: artificial, person: Andrew Garfield }
+    - { type: runner, film: whn, person: Sam Rockwell }
+  sactr:
+    - { type: win, film: mouse, person: Sophie Okonedo }
+    - { type: runner, film: ycse, person: Amanda Seyfried }
+  oscr:
+    - { type: win, film: whn }
+    - { type: runner, film: artificial }
+    - { type: runner, film: digger }
+  ascr:
+    - { type: win, film: sudden }
+    - { type: runner, film: phm }
+  intl:
+    - { type: win, film: sudden }
+    - { type: runner, film: fjord }
+    - { type: runner, film: bola }
+  anim:
+    - { type: win, film: wildwood }
+    - { type: runner, film: ironboy }
+  doc:
+    - { type: win, film: ycse }
+    - { type: runner, film: harlem }
