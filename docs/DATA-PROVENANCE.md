@@ -16,7 +16,7 @@ Most regional-critic results come from the AwardsWatch "Who's Won What 2026/2027
 
 African American Film Critics Association, Atlanta Film Critics Circle, Austin Film Critics Association, Boston Society of Film Critics, Dallas-Fort Worth Film Critics, Florida Film Critics Circle, Kansas City Film Critics Circle, Las Vegas Film Critics Society, Michigan Movie Critics Guild, New York Film Critics Online, Phoenix Critics Circle, San Diego Film Critics Society, San Francisco Bay Area Film Critics, Seattle Film Critics Society, Southeastern Film Critics Association, Toronto Film Critics Association.
 
-[Philadelphia Film Critics Circle](https://awardswatch.com/2026-philadelphia-film-critics-circle-pfcc-winners-you-can-see-everything-obsession-wild-horse-nine/) winners and runners-up were added directly from Dec 19 coverage.
+Philadelphia Film Critics Circle winners and runners-up were added directly from Dec 19 coverage by [AwardsWatch](https://awardswatch.com/2026-philadelphia-film-critics-circle-pfcc-winners-you-can-see-everything-obsession-wild-horse-nine/) and [Awards Radar](https://awardsradar.com/2026/12/19/2026-philadelphia-film-critics-circle-winners-include-a-top-prize-for-you-can-see-everything/).
 
 ## Known gaps and caveats
 
