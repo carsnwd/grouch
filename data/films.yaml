@@ -324,3 +324,49 @@
   fest: TIFF
 - id: blueheron
   title: Blue Heron
+- id: bonetemple
+  title: "28 Years Later: The Bone Temple"
+  scr: a
+- id: nirvanna
+  title: Nirvanna the Band the Show the Movie
+  scr: a
+- id: samurai
+  title: The Samurai and the Prisoner
+  country: Japan
+  intl: true
+  scr: a
+- id: sheepdetectives
+  title: The Sheep Detectives
+  scr: a
+- id: forgottenisland
+  title: Forgotten Island
+  anim: true
+- id: colony
+  title: Colony
+  country: South Korea
+  intl: true
+- id: godzilla0
+  title: Godzilla Minus Zero
+  country: Japan
+  intl: true
+- id: hope
+  title: Hope
+  country: South Korea
+  intl: true
+- id: aidoc
+  title: "The AI Doc: Or How I Became an Apocaloptimist"
+  doc: true
+- id: fishrain
+  title: The Fish Don't Care When It Rains
+  doc: true
+- id: concrete
+  title: The History of Concrete
+  doc: true
+- id: seized
+  title: Seized
+  doc: true
+- id: buffetinfinity
+  title: Buffet Infinity
+  scr: o
+- id: sendhelp
+  title: Send Help

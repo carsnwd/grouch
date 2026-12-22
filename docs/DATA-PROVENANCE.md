@@ -18,6 +18,11 @@ African American Film Critics Association, Atlanta Film Critics Circle, Austin F
 
 Philadelphia Film Critics Circle winners and runners-up were added directly from Dec 19 coverage by [AwardsWatch](https://awardswatch.com/2026-philadelphia-film-critics-circle-pfcc-winners-you-can-see-everything-obsession-wild-horse-nine/) and [Awards Radar](https://awardsradar.com/2026/12/19/2026-philadelphia-film-critics-circle-winners-include-a-top-prize-for-you-can-see-everything/).
 
+- **Indiana Film Journalists Association:** [Dec 14 nominations](https://midwestfilmjournal.com/2026/12/14/nominations-announced-for-the-2026-indiana-film-journalists-association-awards/) and [Dec 21 winners and runners-up](https://awardswatch.com/2026-indiana-film-journalists-association-ifja-winners-you-can-see-everything-digger/). The group gives one lead and one supporting performance award; Grouch maps each performance to its existing acting categories without treating it as a separate award.
+- **Online Association of Female Film Critics:** [Dec 18 nominations](https://oaffc.com/2026/12/18/online-association-of-female-film-critics-2026-awards-nominees/) and [Dec 21 winners and runners-up](https://oaffc.com/2026/12/21/online-association-of-female-film-critics-2026-awards-winners/).
+- **St. Louis Film Critics Association:** [Dec 20 winners](https://www.stlfilmcritics.org/awards) and [runners-up](https://awardswatch.com/2026-st-louis-film-critics-association-stlfca-awards-the-odyssey-tops-winners-list-with-8/).
+- **Phoenix Film Critics Society:** [Dec 21 winners and Best Picture top ten](https://nextbestpicture.com/the-2026-phoenix-film-critics-society-pfcs-winners/). This is a separate group from the Phoenix Critics Circle.
+
 ## Known gaps and caveats
 
 - **Tally codes:** the AwardsWatch codes were mapped as `afca` = Austin and `afcc` = Atlanta; this is assumed, not verified.

@@ -1,0 +1,32 @@
+winners:
+  pic:
+    - { type: win, film: odyssey }
+    - { type: list, film: debut, note: Top 10 }
+    - { type: list, film: dune3, note: Top 10 }
+    - { type: list, film: iplay, note: Top 10 }
+    - { type: list, film: invite, note: Top 10 }
+    - { type: list, film: phm, note: Top 10 }
+    - { type: list, film: wicker, note: Top 10 }
+    - { type: list, film: whn, note: Top 10 }
+    - { type: list, film: wildwood, note: Top 10 }
+    - { type: list, film: ycse, note: Top 10 }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan }
+  act:
+    - { type: win, film: whn, person: John Malkovich }
+  actr:
+    - { type: win, film: debut, person: Julianne Moore }
+  sact:
+    - { type: win, film: whn, person: Sam Rockwell }
+  sactr:
+    - { type: win, film: invite, person: Penélope Cruz }
+  oscr:
+    - { type: win, film: whn }
+  ascr:
+    - { type: win, film: odyssey }
+  intl:
+    - { type: win, film: bola }
+  anim:
+    - { type: win, film: coyote }
+  doc:
+    - { type: win, film: ycse }

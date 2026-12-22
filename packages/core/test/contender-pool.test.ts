@@ -62,25 +62,23 @@ describe("contenderPool", () => {
       expect(e.person).toBeUndefined();
       expect(e.label).toBe(catalog.getFilm(e.film)?.title);
     }
-    // Digger has no Picture results but is eligible, so it must be pickable.
-    const digger = pool.find((e) => e.film === "digger");
-    expect(digger).toMatchObject({
-      key: "digger|",
-      film: "digger",
-      label: "Digger",
+    // Send Help only has an Actress nomination: default cross-blend lifts it
+    // into the pic field, but it drops out again with blending off.
+    expect(pool.find((e) => e.film === "sendhelp")).toMatchObject({
+      key: "sendhelp|",
+      film: "sendhelp",
+      label: "Send Help",
+      inScoredField: true,
     });
-    // Default cross-blend lifts Digger into the pic field off its Globe
-    // director/actor noms, so it counts as scored under default settings.
-    expect(digger?.inScoredField).toBe(true);
     expect(
       prediction
         .contenderPool("oscars", pic, results.all, {
           settings: { ...defaults, crossBlend: false },
         })
-        .find((e) => e.film === "digger")?.inScoredField,
+        .find((e) => e.film === "sendhelp")?.inScoredField,
     ).toBe(false);
     // A film with no results anywhere is never in the scored field.
-    expect(pool.find((e) => e.film === "blueheron")?.inScoredField).toBe(false);
+    expect(pool.find((e) => e.film === "remake")?.inScoredField).toBe(false);
   });
 
   it("oscars acting pools include the split Globe categories", () => {
@@ -402,12 +400,12 @@ describe("topPredictions locked visibility", () => {
           event: "oscar.nominations",
           cat: "pic",
           type: "nom",
-          film: "digger",
+          film: "sendhelp",
         },
       ]),
     ];
     const preds = prediction.predict("oscars", pic, locks, settings);
-    expect(preds.find((p) => p.film === "digger")).toMatchObject({
+    expect(preds.find((p) => p.film === "sendhelp")).toMatchObject({
       locked: "nom",
       nomP: 1,
       score: 0,
