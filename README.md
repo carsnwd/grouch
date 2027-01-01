@@ -42,7 +42,7 @@ Grouch is a fully static site with no backend. [Visit the live site](https://gro
 | **Award Bodies** | Browse award bodies by tier and status (upcoming / nominations in / winners in). Each event has its own date and weight slider; select an event to view its results.                                          |
 | **Films**        | Every film's wins, nominations and weighted score, its score over the season, and where that score comes from.                                                                                                |
 | **Festivals**    | Recaps of Sundance, Berlin, Cannes, Venice, TIFF and NYFF/Telluride, with each prize-winner's path through the season since.                                                                                  |
-| **Method**       | How the model works, plus the controls for the nomination value and cross-category lift.                                                                                                                      |
+| **Method**       | How the model works, plus the controls for the nomination value, snub penalty and cross-category lift.                                                                                                        |
 
 Select a category in the Dashboard's Oscar frontrunners table to open its Oscar predictions. Predictions remembers your last target and category as you switch tabs.
 
@@ -55,11 +55,12 @@ Your weight changes and What-If scenario are saved in your browser (`localStorag
 The full write-up is in the app's **Method** tab. In short:
 
 1. **Score.** Each result adds `event weight × result value`: a win counts 1, runner-up 0.5, a list mention 0.4, and a nomination 0.35 (adjustable). Bodies are tiered: **S** guilds and BAFTA · **A** televised precursors · **B** major critics and honors · **C** festivals and shortlists · **D** regional critics.
+   Missing an announced Critics Choice, Globes, SAG, PGA or DGA field costs an eligible contender event weight × the snub penalty (0.15 by default). Events opt in with `snubs: true` in `data/bodies.yaml`.
 2. **Target boosts.** For BAFTA, UK bodies count ×1.6 and British films ×1.25. Festivals count less for SAG and the Globes. A show's own results are excluded when predicting that show.
 3. **Cross-category lift.** A film's strength in Director, acting and Screenplay lifts its Best Picture score, and its Picture strength lifts Director.
 4. **Nominations.** A logistic curve whose threshold is solved so that the expected number of nominees equals the open slots. Already-announced fields (e.g. the Globes) are used as-is, and What-If locks force a nomination.
 5. **Winners.** Proportional to nomination probability × `exp((score − leader) / τ)`, then normalized.
-6. **Eligibility.** Oscar International and Documentary are limited to the December shortlists, and the SAG ensemble excludes documentaries and animation. Documentaries can't compete for SAG acting awards or the DGA feature award (`excludesDocs` in `data/bodies.yaml`), and only the Oscars and Critics Choice consider them for Picture.
+6. **Eligibility.** Oscar International and Documentary are limited to the December shortlists, and the SAG ensemble excludes documentaries and animation. Documentaries can't compete at the Globes, for SAG acting awards or the DGA feature award (`excludesDocs` in `data/bodies.yaml`), and only the Oscars and Critics Choice consider them for Picture.
 
 ## Roadmap
 

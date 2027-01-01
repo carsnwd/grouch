@@ -175,7 +175,7 @@ Services are **classes with constructor injection**, in the style of Angular ser
 
 **Stateful services** (`SettingsService`, `ScenarioService`) own mutable state and follow the `useSyncExternalStore` contract by extending `Store<S>` in [`packages/core/src/shared/index.ts`](../packages/core/src/shared/index.ts): `subscribe` / `getSnapshot`, and a `setState` that stores the new immutable snapshot (no-op on identical state), calls `persist`, and notifies listeners. Snapshot identity changes exactly when state does. No RxJS.
 
-- `SettingsService`: `setWeight(event, w)`, `resetWeights()`, `setNomValue(v)`, `setCrossBlend(b)`.
+- `SettingsService`: `setWeight(event, w)`, `resetWeights()`, `setNomValue(v)`, `setSnubValue(v)`, `setCrossBlend(b)`.
 - `ScenarioService`: `add(result)`, `remove(index)`, `removeByMatch(result)` (drops every row sharing the result's event, category, type and contender key), `has(result)` (whether a row with the same event, category, type and contender key is in the scenario), `clear()`, and `effectiveResults()`, which returns base results + scenario, memoized per scenario snapshot.
 
 Both persist through `KeyValueStore` under one key (§6).
@@ -251,7 +251,7 @@ The `seasonDataPlugin` in [`apps/web/season-data-plugin.ts`](../apps/web/season-
 
 ## 6. Persistence
 
-- `createServices` reads and writes `grouch-v1` through the injected `KeyValueStore`. The shape is `{ version: 1, weights, nomValue, crossBlend, scenario }`. `weights` is keyed by `EventId`, and scenario results use `event`.
+- `createServices` reads and writes `grouch-v1` through the injected `KeyValueStore`. The shape is `{ version: 1, weights, nomValue, snubValue, crossBlend, scenario }`. `weights` is keyed by `EventId`, and scenario results use `event`.
 - If `grouch-v1` is missing and `awards-tracker-v1` exists, migrate it once: map legacy weight keys and scenario `body` fields through `LEGACY_EVENT_IDS`, drop entries that don't map, and write `grouch-v1` immediately. Canonical weight keys take precedence over aliases. The old key is left in place.
 - Corrupt or unversioned data falls back to defaults without retrying migration. An unsupported numeric version also falls back to defaults but is left untouched by writes.
 - `SettingsService` and `ScenarioService` persist through one shared record: the record is read once at composition, and every write carries the latest snapshots of both, so saving either preserves the other.

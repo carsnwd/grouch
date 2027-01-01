@@ -215,6 +215,7 @@ bodies:
         date: 2026-12-04
         status: announced
         weight: 7
+        snubs: true
         note: Winners Jan 3, 2027
         cats:
           - pic
@@ -309,12 +310,14 @@ bodies:
     short: Globes
     tier: A
     kind: target
+    excludesDocs: true
     events:
       - id: gg.nominations
         kind: nominations
         date: 2026-12-07
         status: announced
         weight: 7
+        snubs: true
         note: Ceremony Jan 10, 2027
         cats:
           - pic_d
@@ -1061,6 +1064,7 @@ bodies:
         date: 2027-01-06
         status: upcoming
         weight: 7
+        snubs: true
         cats:
           - act
           - actr
@@ -1090,6 +1094,7 @@ bodies:
         date: 2027-01-07
         status: upcoming
         weight: 7
+        snubs: true
         cats:
           - dir
       - id: dga.winners
@@ -1111,6 +1116,7 @@ bodies:
         date: 2027-01-08
         status: upcoming
         weight: 7
+        snubs: true
         cats:
           - pic
           - anim

@@ -16,6 +16,7 @@ const legacyEvent = (id: string): EventId | undefined => {
 interface NormalizedState {
   weights: Settings["weights"];
   nomValue?: number;
+  snubValue?: number;
   crossBlend?: boolean;
   temperProbabilities?: boolean;
   stabilitySigma?: number;
@@ -65,6 +66,14 @@ function normalize(
     raw.nomValue <= 1
   ) {
     out.nomValue = raw.nomValue;
+  }
+  if (
+    typeof raw.snubValue === "number" &&
+    Number.isFinite(raw.snubValue) &&
+    raw.snubValue >= 0 &&
+    raw.snubValue <= 1
+  ) {
+    out.snubValue = raw.snubValue;
   }
   if (typeof raw.crossBlend === "boolean") {
     out.crossBlend = raw.crossBlend;
@@ -124,6 +133,7 @@ const merged = (
   settings: {
     weights: { ...defaults.weights, ...n.weights },
     nomValue: n.nomValue ?? defaults.nomValue,
+    snubValue: n.snubValue ?? defaults.snubValue,
     crossBlend: n.crossBlend ?? defaults.crossBlend,
     temperProbabilities: n.temperProbabilities ?? defaults.temperProbabilities,
     stabilitySigma: n.stabilitySigma ?? defaults.stabilitySigma,
