@@ -5,7 +5,7 @@ import { GrouchWordmark } from "./shared/brand";
 import { fmtDate } from "./shared/format";
 import { useTabNavigation } from "./state/tab-navigation";
 
-const DATA_THROUGH = "2026-12-19";
+const DATA_THROUGH = "2026-12-31";
 
 export function AppNavbar() {
   const { go } = useTabNavigation();
