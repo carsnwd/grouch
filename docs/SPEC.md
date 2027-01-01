@@ -140,6 +140,7 @@ interface Body {
   readonly tier: Tier;
   readonly kind: "critics" | "industry" | "festival" | "target" | "honors";
   readonly uk?: boolean;
+  readonly excludesDocs?: boolean; // documentaries can't compete in feature or acting awards
   readonly note?: string;
   readonly events: readonly AwardEvent[];
 }
@@ -275,7 +276,7 @@ For every target × category under default settings and under scenario (d):
 - For non-fixed, non-full, oversubscribed fields, the raw logistic curve sums to the open slots (±1e-3). The 0.99 cap can reduce the published sum by at most 0.01 per capped contender; undersubscribed fields use the 0.97-capped fallback (`prediction/model.ts`). The frozen snapshots retain both behaviors.
 - Fixed categories: every `nomP = 1`, and the candidate set equals the fixed field
 - A locked nominee has `nomP = 1`; a locked winner has `winP = 1` and everyone else `0`
-- Eligibility: Oscar intl/doc candidates are all on the shortlist; SAG cast excludes docs and animation
+- Eligibility: Oscar intl/doc candidates are all on the shortlist; SAG cast excludes docs and animation; bodies flagged `excludesDocs` (SAG, DGA) have no documentary contenders outside Documentary
 
 ### 7.3 Other tests
 - `parseSeasonData` accepts the real `data/` and rejects fixtures for each integrity error.

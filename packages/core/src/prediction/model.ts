@@ -225,7 +225,11 @@ export function eligible(
   if (cat === "anim") return !!f.anim;
   if (cat === "cast") return !f.doc && !f.anim;
   if (f.anim) return false;
-  if (cat === "pic" && f.doc && target !== "oscars") return false;
+  if (f.doc) {
+    if (deps.catalog.getBody(legacyBodyId(target))?.excludesDocs) return false;
+    // The Oscars and Critics Choice let documentaries compete for Picture.
+    if (cat === "pic" && target !== "oscars" && target !== "cca") return false;
+  }
   return true;
 }
 

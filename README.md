@@ -59,7 +59,7 @@ The full write-up is in the app's **Method** tab. In short:
 3. **Cross-category lift.** A film's strength in Director, acting and Screenplay lifts its Best Picture score, and its Picture strength lifts Director.
 4. **Nominations.** A logistic curve whose threshold is solved so that the expected number of nominees equals the open slots. Already-announced fields (e.g. the Globes) are used as-is, and What-If locks force a nomination.
 5. **Winners.** Proportional to nomination probability × `exp((score − leader) / τ)`, then normalized.
-6. **Eligibility.** Oscar International and Documentary are limited to the December shortlists, and the SAG ensemble excludes documentaries and animation.
+6. **Eligibility.** Oscar International and Documentary are limited to the December shortlists, and the SAG ensemble excludes documentaries and animation. Documentaries can't compete for SAG acting awards or the DGA feature award (`excludesDocs` in `data/bodies.yaml`), and only the Oscars and Critics Choice consider them for Picture.
 
 ## Roadmap
 
