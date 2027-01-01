@@ -82,7 +82,7 @@ bodies:
         kind: winners
         date: 2026-09-20
         status: announced
-        weight: 3.5
+        weight: 6
         cats:
           - pic
           - doc
@@ -200,7 +200,7 @@ bodies:
         kind: winners
         date: 2026-12-03
         status: announced
-        weight: 3.5
+        weight: 6
         note: List-based honor
         cats:
           - pic
@@ -214,7 +214,7 @@ bodies:
         kind: nominations
         date: 2026-12-04
         status: announced
-        weight: 5
+        weight: 7
         note: Winners Jan 3, 2027
         cats:
           - pic
@@ -232,7 +232,7 @@ bodies:
         kind: winners
         date: 2027-01-03
         status: upcoming
-        weight: 6
+        weight: 8
         cats:
           - pic
           - dir
@@ -314,7 +314,7 @@ bodies:
         kind: nominations
         date: 2026-12-07
         status: announced
-        weight: 4.5
+        weight: 7
         note: Ceremony Jan 10, 2027
         cats:
           - pic_d
@@ -333,7 +333,7 @@ bodies:
         kind: winners
         date: 2027-01-10
         status: upcoming
-        weight: 5.5
+        weight: 8
         cats:
           - pic_d
           - pic_mc
