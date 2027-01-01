@@ -295,7 +295,7 @@ export function buildTargets(
       id: "dga",
       name: "Directors Guild",
       shortName: "DGA",
-      date: "Noms Jan 7 · Ceremony Feb 6",
+      date: "Noms Jan 7 · Ceremony Jan 30",
       nomEvent: event("dga", "nominations"),
       winEvent: event("dga", "winners"),
       own: own("dga"),
