@@ -549,7 +549,7 @@ bodies:
         kind: nominations
         date: 2026-12-14
         status: announced
-        weight: 0.75
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -566,7 +566,7 @@ bodies:
         kind: winners
         date: 2026-12-21
         status: announced
-        weight: 0.75
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -669,7 +669,7 @@ bodies:
         kind: nominations
         date: 2026-12-18
         status: announced
-        weight: 0.75
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -686,7 +686,7 @@ bodies:
         kind: winners
         date: 2026-12-21
         status: announced
-        weight: 0.75
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -753,7 +753,7 @@ bodies:
         kind: winners
         date: 2026-12-21
         status: announced
-        weight: 0.75
+        weight: 0.35
         cats:
           - pic
           - dir
@@ -862,7 +862,7 @@ bodies:
         kind: winners
         date: 2026-12-20
         status: announced
-        weight: 1
+        weight: 0.35
         cats:
           - pic
           - dir
