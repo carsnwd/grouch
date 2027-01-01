@@ -9,11 +9,13 @@ winners:
     - { type: win, film: debut, person: Julianne Moore }
   sact:
     - { type: win, film: debut, person: Paul Giamatti }
+  sactr:
+    - { type: win, film: odyssey, person: Anne Hathaway }
   scr:
     - { type: win, film: whn }
   intl:
     - { type: win, film: sudden }
-  doc:
-    - { type: win, film: ycse }
   anim:
     - { type: win, film: wildwood }
+  doc:
+    - { type: win, film: ycse }

@@ -9,13 +9,15 @@ winners:
     - { type: win, film: debut, person: Julianne Moore }
   sact:
     - { type: win, film: odyssey, person: John Leguizamo }
+  sactr:
+    - { type: win, film: invite, person: Penélope Cruz }
   oscr:
     - { type: win, film: whn }
   ascr:
     - { type: win, film: invite }
   intl:
     - { type: win, film: bola }
-  doc:
-    - { type: win, film: ycse }
   anim:
     - { type: win, film: wildwood }
+  doc:
+    - { type: win, film: ycse }

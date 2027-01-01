@@ -5,9 +5,19 @@ winners:
     - { type: win, film: odyssey, person: Christopher Nolan }
   act:
     - { type: win, film: whn, person: John Malkovich }
+  actr:
+    - { type: win, film: obsession, person: Inde Navarrette }
   sact:
     - { type: win, film: odyssey, person: John Leguizamo }
-  doc:
-    - { type: win, film: ycse }
+  sactr:
+    - { type: win, film: primetime, person: Merritt Wever }
+  oscr:
+    - { type: win, film: obsession }
+  ascr:
+    - { type: win, film: coyote }
+  intl:
+    - { type: win, film: spiral }
   anim:
     - { type: win, film: wildwood }
+  doc:
+    - { type: win, film: ycse }

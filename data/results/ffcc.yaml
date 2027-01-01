@@ -1,11 +1,24 @@
 winners:
+  pic:
+    - { type: win, film: sudden }
   dir:
     - { type: win, film: sudden, person: Ryusuke Hamaguchi }
+  act:
+    - { type: win, film: possible, person: Sul Kyung-gu }
+  actr:
+    - { type: win, film: sudden, person: Virginie Efira }
+    - { type: win, film: sudden, person: Tao Okamoto }
+  sact:
+    - { type: win, film: primetime, person: Skyler Gisondo }
   sactr:
     - { type: win, film: ycse, person: Amanda Seyfried }
+  oscr:
+    - { type: win, film: chronovisor }
   ascr:
     - { type: win, film: sudden }
   intl:
     - { type: win, film: possible }
   anim:
     - { type: win, film: wildwood }
+  doc:
+    - { type: win, film: naza }

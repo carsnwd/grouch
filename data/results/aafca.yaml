@@ -1,3 +1,21 @@
 winners:
+  pic:
+    - { type: win, film: michael }
+  dir:
+    - { type: win, film: michael, person: Antoine Fuqua }
+  act:
+    - { type: win, film: ymymym, person: Mahershala Ali }
+  actr:
+    - { type: win, film: mistygreen, person: Rosalind Eleazar }
+  sact:
+    - { type: win, film: michael, person: Colman Domingo }
+  sactr:
+    - { type: win, film: michael, person: Nia Long }
+  scr:
+    - { type: win, film: isgodis }
   intl:
     - { type: win, film: possible }
+  anim:
+    - { type: win, film: goat }
+  doc:
+    - { type: win, film: fourteenth }

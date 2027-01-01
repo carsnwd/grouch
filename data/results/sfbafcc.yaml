@@ -11,9 +11,13 @@ winners:
     - { type: win, film: debut, person: Paul Giamatti }
   sactr:
     - { type: win, film: mouse, person: Sophie Okonedo }
+  oscr:
+    - { type: win, film: possible }
+  ascr:
+    - { type: win, film: bola }
   intl:
     - { type: win, film: sudden }
-  doc:
-    - { type: win, film: ycse }
   anim:
     - { type: win, film: coyote }
+  doc:
+    - { type: win, film: ycse }
