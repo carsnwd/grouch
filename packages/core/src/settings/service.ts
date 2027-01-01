@@ -51,6 +51,18 @@ export class SettingsService extends Store<Settings> {
     this.setState({ ...s, nomValue });
   };
 
+  setSnubValue = (snubValue: number): void => {
+    const s = this.getSnapshot();
+    if (
+      !Number.isFinite(snubValue) ||
+      snubValue < 0 ||
+      snubValue > 1 ||
+      s.snubValue === snubValue
+    )
+      return;
+    this.setState({ ...s, snubValue });
+  };
+
   setCrossBlend = (crossBlend: boolean): void => {
     const s = this.getSnapshot();
     if (s.crossBlend === crossBlend) return;

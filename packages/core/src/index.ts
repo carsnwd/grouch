@@ -46,6 +46,7 @@ export { ScenarioService } from "./scenario";
 export { createServices } from "./services";
 export {
   CONFIDENCE_CONFIG,
+  DEFAULT_SNUB_VALUE,
   DEFAULT_NOM_VALUE,
   defaultSettings,
   LEGACY_EVENT_IDS,

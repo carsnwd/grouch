@@ -656,4 +656,17 @@ describe("unavailable storage", () => {
     expect(settings.getSnapshot().nomValue).toBe(0.5);
     expect(scenario.getSnapshot()).toHaveLength(1);
   });
+
+  it("persists the snub value and drops invalid ones", () => {
+    const load = (snubValue: unknown) =>
+      compose(
+        fakeStore({
+          [CURRENT_KEY]: JSON.stringify({ version: 1, snubValue }),
+        }).store,
+      ).settings.getSnapshot().snubValue;
+    expect(load(0)).toBe(0);
+    expect(load(0.3)).toBe(0.3);
+    expect(load(1.5)).toBe(0.15);
+    expect(load("high")).toBe(0.15);
+  });
 });

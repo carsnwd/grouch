@@ -8,6 +8,7 @@ export function MethodPage() {
   const settings = useSettings();
   const {
     setNomValue,
+    setSnubValue,
     setCrossBlend,
     setTemperProbabilities,
     setStabilitySigma,
@@ -26,6 +27,18 @@ export function MethodPage() {
           value={settings.nomValue}
           onChange={setNomValue}
           labelStepSize={0.25}
+        />
+        <label className="small">
+          Snub penalty: {settings.snubValue.toFixed(2)}
+        </label>
+        <Slider
+          min={0}
+          max={1}
+          stepSize={0.05}
+          value={settings.snubValue}
+          onChange={setSnubValue}
+          labelStepSize={0.25}
+          handleHtmlProps={{ "aria-label": "Snub penalty" }}
         />
         <Switch
           className="mt"
@@ -56,9 +69,9 @@ export function MethodPage() {
           fixed.
         </p>
         <p className="muted small mt">
-          Tier defaults: S industry guilds/BAFTA (6–10), A Critics Choice/Globes
-          (4.5–5), B NYFCC/LAFCA/NBR/AFI (2.5–3.5), C festivals and shortlists
-          (1.5–3.5), D regional critics (0.75–1.5).
+          Tier defaults: S industry guilds/BAFTA (4–10), A Critics Choice/Globes
+          (7–8), B NYFCC/LAFCA/NBR (1.5–2) and AFI (6), C festivals and
+          shortlists (1–6), D regional critics (0.25–0.35).
         </p>
       </Card>
       <Card className="mb">
@@ -69,6 +82,13 @@ export function MethodPage() {
             <i>event weight × result value</i>. A win counts 1, a runner-up 0.5
             and a list mention (AFI, NBR Top 10, shortlists) 0.4. A nomination
             counts as set below.
+          </li>
+          <li>
+            <b>Snubs.</b> Missing an announced Critics Choice, Globes, Actor
+            Awards, PGA or DGA field costs a contender{" "}
+            <i>event weight × snub penalty</i> in that category. It applies only
+            to contenders who were eligible there, and never to awards still to
+            come. Zero turns it off.
           </li>
           <li>
             <b>Target relevance.</b> For BAFTA, UK bodies (London Critics, BIFA)
@@ -94,9 +114,9 @@ export function MethodPage() {
           </li>
           <li>
             <b>Eligibility.</b> Oscar International and Documentary are limited
-            to the Dec 15 shortlists. Documentaries can't compete for the Actor
-            Awards or the Directors Guild feature award, and only the Oscars and
-            Critics Choice consider them for Picture.
+            to the Dec 15 shortlists. Documentaries can't compete at the Globes,
+            for the Actor Awards or the Directors Guild feature award, and only
+            the Oscars and Critics Choice consider them for Picture.
           </li>
         </ol>
         <p className="muted small">

@@ -335,6 +335,20 @@ export function PredictionsPage() {
                 .filter((v, i, a) => a.indexOf(v) === i)
                 .join(", ") || "nominations only so far"}
               .
+              {leader.sources.some((s) => s.type === "snub") && (
+                <>
+                  {" "}
+                  <b>Missed:</b>{" "}
+                  {leader.sources
+                    .filter((s) => s.type === "snub")
+                    .map((s) => {
+                      const e = catalog.getEvent(s.event);
+                      return e ? catalog.eventShortLabel(e) : s.event;
+                    })
+                    .join(", ")}
+                  .
+                </>
+              )}
             </div>
           )}
         </Card>

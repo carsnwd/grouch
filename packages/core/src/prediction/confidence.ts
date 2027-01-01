@@ -7,6 +7,8 @@ import {
   fieldProbabilities,
   type ModelDeps,
   type Prediction,
+  type ScoringRow,
+  withSnubs,
 } from "./model";
 import type { Target, TargetCat } from "./targets";
 
@@ -52,6 +54,7 @@ export function prepareDraw(
   s: Settings,
 ): PreparedDraw {
   const field = fieldCandidates(deps, target, tc, results, s);
+  const scoringRows = withSnubs(deps, target, tc, results);
 
   const keyIndices = new Map(field.cands.map((c, i) => [c.key, i]));
   // Seed event-local scoring with the central scored field (not the
@@ -62,11 +65,11 @@ export function prepareDraw(
   // other events.
   const fieldContenders =
     tc.base === CAST || tc.base === "dir"
-      ? categoryContenders(deps, target, tc, results, s)
+      ? categoryContenders(deps, target, tc, scoringRows, s)
       : undefined;
 
-  const rowsByEvent = new Map<string, Result[]>();
-  for (const r of results) {
+  const rowsByEvent = new Map<string, ScoringRow[]>();
+  for (const r of scoringRows) {
     const list = rowsByEvent.get(r.event);
     if (list) list.push(r);
     else rowsByEvent.set(r.event, [r]);

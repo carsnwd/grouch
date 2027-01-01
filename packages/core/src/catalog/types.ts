@@ -34,6 +34,8 @@ export interface AwardEvent {
   readonly date: string;
   readonly status: EventStatus;
   readonly weight: number;
+  /** Once announced, missing this field counts against eligible contenders. */
+  readonly snubs?: boolean;
   readonly cats: readonly CategoryId[];
   readonly note?: string;
   /** Display override for calendar rows; defaults to the event label. */

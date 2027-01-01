@@ -6,7 +6,12 @@ import { DEFAULT_NOM_VALUE, type Settings } from "../settings";
 import { eventRelevanceMultiplier } from "./coverage";
 import type { Target, TargetCat, TargetId } from "./targets";
 
-type Source = Pick<Result, "event" | "type" | "cat" | "note">;
+/** A result row, or a derived "snub" row for missing an announced field. */
+export type ScoringRow = Omit<Result, "type"> & {
+  readonly type: RType | "snub";
+};
+
+type Source = Pick<ScoringRow, "event" | "type" | "cat" | "note">;
 
 export const TYPE_VALUE: Record<RType, number> = {
   win: 1,
@@ -50,19 +55,24 @@ export interface Contender {
 export function scoreCategory(
   deps: ModelDeps,
   cat: Cat,
-  results: readonly Result[],
+  results: readonly ScoringRow[],
   s: Settings,
   target: Target | null,
   castFilms?: readonly FilmId[],
 ): Map<string, Contender> {
   const own = target ? target.own : [];
   const m = new Map<string, Contender>();
-  const add = (res: Result, k: string, scale = 1) => {
+  const add = (res: ScoringRow, k: string, scale = 1) => {
     const event = deps.catalog.getEvent(res.event);
     const body = event && deps.catalog.getBody(event.body);
     if (event && own.includes(event.body)) return;
     const w = s.weights[res.event] ?? 0;
-    const v = res.type === "nom" ? s.nomValue : TYPE_VALUE[res.type];
+    const v =
+      res.type === "nom"
+        ? s.nomValue
+        : res.type === "snub"
+          ? -s.snubValue
+          : TYPE_VALUE[res.type];
     let c = m.get(k);
     if (!c) {
       c = {
@@ -79,7 +89,7 @@ export function scoreCategory(
     c.score += w * v * boost(deps, target?.id ?? null, body, res.film) * scale;
     if (scale === 1) {
       if (res.type === "win") c.wins++;
-      else c.noms++;
+      else if (res.type !== "snub") c.noms++;
       c.sources.push({
         event: res.event,
         type: res.type,
@@ -144,7 +154,7 @@ export function scoreCategory(
 function blended(
   deps: ModelDeps,
   cat: Cat,
-  results: readonly Result[],
+  results: readonly ScoringRow[],
   s: Settings,
   target: Target | null,
   fieldContenders?: readonly Contender[],
@@ -152,8 +162,11 @@ function blended(
   const base = scoreCategory(deps, cat, results, s, target);
   if (!s.crossBlend || (cat !== "pic" && cat !== "dir"))
     return [...base.values()];
+  // A miss counts only in its own category: lifting it would punish films
+  // for having several minor contenders.
+  const lifting = results.filter((r) => r.type !== "snub");
   if (cat === "dir") {
-    const pic = scoreCategory(deps, "pic", results, s, target);
+    const pic = scoreCategory(deps, "pic", lifting, s, target);
     // A seeded central field lets event-local scoring still land the
     // picture lift on contenders with no direct director row at this event.
     for (const f of fieldContenders ?? []) {
@@ -185,7 +198,7 @@ function blended(
     "ascr",
   ];
   const others = liftCats.map((c) =>
-    scoreCategory(deps, c, results, s, target),
+    scoreCategory(deps, c, lifting, s, target),
   );
   const perFilm = new Map<FilmId, number>();
   for (const mm of others) {
@@ -283,6 +296,69 @@ export interface Prediction {
   readonly sources: readonly Source[];
 }
 
+const SCREENPLAYS: readonly Cat[] = ["oscr", "ascr"];
+
+/** `results` plus a derived snub row for every contender in the target
+ *  category who was eligible for an announced `snubs` field and missed it.
+ *  Upcoming events never snub, so a single What-If nomination doesn't turn
+ *  everyone else into a miss. */
+export function withSnubs(
+  deps: ModelDeps,
+  target: Target,
+  tc: TargetCat,
+  results: readonly Result[],
+): readonly ScoringRow[] {
+  const { catalog, resultsService } = deps;
+  const events = catalog.events.filter(
+    (e) =>
+      e.snubs &&
+      e.kind === "nominations" &&
+      e.status === "announced" &&
+      !target.own.includes(e.body),
+  );
+  if (tc.base === "cast" || events.length === 0) return results;
+  const bases: readonly Cat[] =
+    target.id === "gg" && tc.id === "scr" ? SCREENPLAYS : [tc.base];
+  const snubs: ScoringRow[] = [];
+  for (const base of bases) {
+    const person = catalog.categories.find((c) => c.id === base)?.person;
+    const contenders = new Map<string, Result>();
+    const nominated = new Map<string, Set<string>>();
+    for (const r of results) {
+      // The target's own rows aren't evidence, so they can't make a contender.
+      const body = catalog.getEvent(r.event)?.body;
+      if (!body || target.own.includes(body)) continue;
+      if (catalog.baseCategory(r.cat, r.film) !== base) continue;
+      if (!catalog.getFilm(r.film) || (person && !r.person)) continue;
+      const key = resultsService.keyOf(r.film, person ? r.person : undefined);
+      if (!contenders.has(key)) contenders.set(key, r);
+      if (r.type !== "nom") continue;
+      const keys = nominated.get(r.event);
+      if (keys) keys.add(key);
+      else nominated.set(r.event, new Set([key]));
+    }
+    for (const event of events) {
+      // No recorded nominees here means no field to miss.
+      const field = nominated.get(event.id);
+      if (!field) continue;
+      for (const [key, r] of contenders) {
+        if (field.has(key)) continue;
+        // Snub events belong to bodies that are also prediction targets.
+        const body = event.body as string as TargetId;
+        if (!eligible(deps, body, base, r.film)) continue;
+        snubs.push({
+          event: event.id,
+          cat: legacyBaseCategoryId(base),
+          type: "snub",
+          film: r.film,
+          person: person ? r.person : undefined,
+        });
+      }
+    }
+  }
+  return snubs.length ? [...results, ...snubs] : results;
+}
+
 /** The pre-lock scored field for a target category: blended scores filtered
  *  to eligible films. The Globes' combined screenplay merges both
  *  screenplay bases. */
@@ -290,7 +366,7 @@ export function categoryContenders(
   deps: ModelDeps,
   target: Target,
   tc: TargetCat,
-  results: readonly Result[],
+  results: readonly ScoringRow[],
   s: Settings,
   fieldContenders?: readonly Contender[],
 ): Contender[] {
@@ -336,7 +412,13 @@ export function fieldCandidates(
   s: Settings,
 ): ScoredField {
   const { resultsService } = deps;
-  let cands = categoryContenders(deps, target, tc, results, s);
+  let cands = categoryContenders(
+    deps,
+    target,
+    tc,
+    withSnubs(deps, target, tc, results),
+    s,
+  );
 
   const isPerson = deps.catalog.categories.find(
     (c) => c.id === tc.base,
@@ -445,7 +527,7 @@ export function fieldProbabilities(
             temperatureFactor === 1
               ? relative
               : mean + temperatureFactor * (relative - mean);
-          nomP[i] = Math.min(0.97, 0.55 + 0.45 * adjusted);
+          nomP[i] = Math.max(0, Math.min(0.97, 0.55 + 0.45 * adjusted));
         });
       } else {
         const curve = nominationCurve(

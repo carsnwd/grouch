@@ -64,6 +64,7 @@ export const eventSchema = z.strictObject({
   date: z.iso.date(),
   status: z.enum(["upcoming", "announced"]),
   weight: z.number().nonnegative(),
+  snubs: z.boolean().optional(),
   cats: z.array(categoryIdSchema).min(1),
   note: z.string().optional(),
   calendarLabel: text.optional(),
