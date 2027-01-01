@@ -1,0 +1,13 @@
+winners:
+  pic:
+    - { type: win, film: ycse }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan }
+  act:
+    - { type: win, film: whn, person: John Malkovich }
+  actr:
+    - { type: win, film: obsession, person: Inde Navarrette }
+  sact:
+    - { type: win, film: odyssey, person: John Leguizamo }
+  sactr:
+    - { type: win, film: odyssey, person: Samantha Morton }

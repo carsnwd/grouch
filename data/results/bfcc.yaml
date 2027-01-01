@@ -1,0 +1,24 @@
+winners:
+  pic:
+    - { type: win, film: odyssey }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan }
+  act:
+    - { type: win, film: ymymym, person: Mahershala Ali }
+  actr:
+    - { type: win, film: debut, person: Julianne Moore }
+  sact:
+    - { type: win, film: michael, person: Colman Domingo }
+  sactr:
+    - { type: win, film: mouse, person: Sophie Okonedo }
+  oscr:
+    - { type: win, film: debut }
+    - { type: win, film: ymymym }
+  ascr:
+    - { type: win, film: odyssey }
+  intl:
+    - { type: win, film: bola }
+  anim:
+    - { type: win, film: wildwood }
+  doc:
+    - { type: win, film: harlem }

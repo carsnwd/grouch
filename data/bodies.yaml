@@ -82,7 +82,7 @@ bodies:
         kind: winners
         date: 2026-09-20
         status: announced
-        weight: 3.5
+        weight: 6
         cats:
           - pic
           - doc
@@ -200,7 +200,7 @@ bodies:
         kind: winners
         date: 2026-12-03
         status: announced
-        weight: 3.5
+        weight: 6
         note: List-based honor
         cats:
           - pic
@@ -214,7 +214,7 @@ bodies:
         kind: nominations
         date: 2026-12-04
         status: announced
-        weight: 5
+        weight: 7
         note: Winners Jan 3, 2027
         cats:
           - pic
@@ -232,7 +232,7 @@ bodies:
         kind: winners
         date: 2027-01-03
         status: upcoming
-        weight: 6
+        weight: 8
         cats:
           - pic
           - dir
@@ -314,7 +314,7 @@ bodies:
         kind: nominations
         date: 2026-12-07
         status: announced
-        weight: 4.5
+        weight: 7
         note: Ceremony Jan 10, 2027
         cats:
           - pic_d
@@ -333,7 +333,7 @@ bodies:
         kind: winners
         date: 2027-01-10
         status: upcoming
-        weight: 5.5
+        weight: 8
         cats:
           - pic_d
           - pic_mc
@@ -894,6 +894,161 @@ bodies:
           - oscr
           - ascr
           - intl
+  - id: bfcc
+    name: Black Film Critics Circle
+    short: BFCC
+    tier: D
+    kind: critics
+    events:
+      - id: bfcc.winners
+        kind: winners
+        date: 2026-12-22
+        status: announced
+        weight: 0.35
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
+          - doc
+  - id: mnfca
+    name: Minnesota Film Critics Association
+    short: Minnesota
+    tier: D
+    kind: critics
+    events:
+      - id: mnfca.winners
+        kind: winners
+        date: 2026-12-26
+        status: announced
+        weight: 0.35
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
+  - id: gafca
+    name: Georgia Film Critics Association
+    short: Georgia
+    tier: D
+    kind: critics
+    events:
+      - id: gafca.winners
+        kind: winners
+        date: 2026-12-28
+        status: announced
+        weight: 0.35
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
+          - doc
+  - id: ntfca
+    name: North Texas Film Critics Association
+    short: North Texas
+    tier: D
+    kind: critics
+    events:
+      - id: ntfca.winners
+        kind: winners
+        date: 2026-12-29
+        status: announced
+        weight: 0.35
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - anim
+          - doc
+  - id: ukfca
+    name: Film Critics Association UK
+    short: FCA UK
+    tier: D
+    kind: critics
+    uk: true
+    events:
+      - id: ukfca.winners
+        kind: winners
+        date: 2026-12-30
+        status: announced
+        weight: 0.35
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+  - id: njfcc
+    name: New Jersey Film Critics Circle
+    short: New Jersey
+    tier: D
+    kind: critics
+    events:
+      - id: njfcc.winners
+        kind: winners
+        date: 2026-12-31
+        status: announced
+        weight: 0.35
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
+          - doc
+  - id: ofcc
+    name: Oklahoma Film Critics Circle
+    short: Oklahoma
+    tier: D
+    kind: critics
+    events:
+      - id: ofcc.winners
+        kind: winners
+        date: 2026-12-31
+        status: announced
+        weight: 0.35
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - oscr
+          - ascr
+          - intl
+          - anim
+          - doc
   - id: sag
     name: Actor Awards (SAG)
     short: Actor Awards
@@ -937,10 +1092,9 @@ bodies:
           - dir
       - id: dga.winners
         kind: winners
-        date: 2027-02-06
+        date: 2027-01-30
         status: upcoming
         weight: 10
-        note: Date TBA
         calendarLabel: Directors Guild — winner
         cats:
           - dir

@@ -1,0 +1,42 @@
+winners:
+  pic:
+    - { type: win, film: ycse }
+    - { type: list, film: odyssey, note: Top 10 }
+    - { type: list, film: phm, note: Top 10 }
+    - { type: list, film: invite, note: Top 10 }
+    - { type: list, film: whn, note: Top 10 }
+    - { type: list, film: debut, note: Top 10 }
+    - { type: list, film: digger, note: Top 10 }
+    - { type: list, film: bonetemple, note: Top 10 }
+    - { type: list, film: nirvanna, note: Top 10 }
+    - { type: list, film: fjord, note: Top 10 }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan }
+    - { type: runner, film: ycse, person: Nathan Fielder & Lance Oppenheim }
+  act:
+    - { type: win, film: whn, person: John Malkovich }
+    - { type: runner, film: digger, person: Tom Cruise }
+  actr:
+    - { type: win, film: debut, person: Julianne Moore }
+    - { type: runner, film: obsession, person: Inde Navarrette }
+  sact:
+    - { type: win, film: debut, person: Paul Giamatti }
+    - { type: runner, film: whn, person: Sam Rockwell }
+  sactr:
+    - { type: win, film: ycse, person: Amanda Seyfried }
+    - { type: runner, film: odyssey, person: Samantha Morton }
+  oscr:
+    - { type: win, film: whn }
+    - { type: runner, film: debut }
+  ascr:
+    - { type: win, film: phm }
+    - { type: runner, film: odyssey }
+  intl:
+    - { type: win, film: fjord }
+    - { type: runner, film: possible }
+  anim:
+    - { type: win, film: wildwood }
+    - { type: runner, film: coyote }
+  doc:
+    - { type: win, film: ycse }
+    - { type: runner, film: naza }
