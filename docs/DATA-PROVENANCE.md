@@ -22,6 +22,14 @@ Philadelphia Film Critics Circle winners and runners-up were added directly from
 - **Online Association of Female Film Critics:** [Dec 18 nominations](https://oaffc.com/2026/12/18/online-association-of-female-film-critics-2026-awards-nominees/) and [Dec 21 winners and runners-up](https://oaffc.com/2026/12/21/online-association-of-female-film-critics-2026-awards-winners/).
 - **St. Louis Film Critics Association:** [Dec 20 winners](https://www.stlfilmcritics.org/awards) and [runners-up](https://awardswatch.com/2026-st-louis-film-critics-association-stlfca-awards-the-odyssey-tops-winners-list-with-8/).
 - **Phoenix Film Critics Society:** [Dec 21 winners and Best Picture top ten](https://nextbestpicture.com/the-2026-phoenix-film-critics-society-pfcs-winners/). This is a separate group from the Phoenix Critics Circle.
+- **Late-December critics (winners, plus runners-up where published):**
+  - Black Film Critics Circle: [Dec 22 winners](https://nextbestpicture.com/the-2026-black-film-critics-circle-bfcc-winners/) and the [AwardsWatch tally](https://awardswatch.com/whos-won-what-the-2026-2027-critics-awards-leaders/). Original Screenplay was a tie.
+  - Minnesota Film Critics Association: [Dec 26 winners](https://mnfca.com/2026/12/26/mnfca-awards-2026/). No documentary result was found.
+  - Georgia Film Critics Association: [Dec 28 winners and runners-up](https://nextbestpicture.com/the-2026-georgia-film-critics-association-gafca-winners).
+  - North Texas Film Critics Association: [Dec 29 winners](https://awardsradar.com/2026/12/29/north-texas-film-critics-association-gives-2026-best-picture-prize-to-wild-horse-nine/). Separate from Dallas-Fort Worth Film Critics.
+  - Film Critics Association UK: [Dec 30 winners](https://nextbestpicture.com/the-2026-uk-film-critics-association-ukfca-winners/). Separate from the London Critics' Circle.
+  - New Jersey Film Critics Circle: [Dec 31 winners and runners-up](https://nextbestpicture.com/the-2026-new-jersey-film-critics-circle-njfcc-winners/).
+  - Oklahoma Film Critics Circle: [Dec 31 winners, runners-up and top ten](https://nextbestpicture.com/the-2026-oklahoma-film-critics-circle-ofcc-winners/).
 
 ## Known gaps and caveats
 
@@ -29,7 +37,7 @@ Philadelphia Film Critics Circle winners and runners-up were added directly from
 - **Critics Choice Best Actress:** only 5 of the 6 nominees were found; see [`data/results/cca.yaml`](../data/results/cca.yaml).
 - **Gotham screenplay:** sources disagree on whether *Possible Love* won original or adapted screenplay; it's stored as the generic `scr` award in [`data/results/gotham.yaml`](../data/results/gotham.yaml).
 - **Craft and society awards untracked:** craft guild/society nominations (Artios, SCL, CDG, MUAHS, Satellite, Astra, etc.) are not tracked. The model covers 11 base categories plus the SAG ensemble (`cast`) and Golden Globes splits.
-- **Dates marked "Date TBA":** the DGA winners event and both WGA events in [`data/bodies.yaml`](../data/bodies.yaml) carry placeholder dates pending confirmation.
+- **Dates marked "Date TBA":** both WGA events in [`data/bodies.yaml`](../data/bodies.yaml) carry placeholder dates pending confirmation. The DGA Awards date (Jan 30, 2027) comes from [Deadline's calendar](https://deadline.com/feature/awards-season-calendar-oscars-emmys-golden-globes-list-1234814076/).
 
 ## Corrections
 

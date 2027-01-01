@@ -1,0 +1,34 @@
+winners:
+  pic:
+    - { type: win, film: odyssey }
+    - { type: runner, film: ycse }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan }
+    - { type: runner, film: ycse, person: Nathan Fielder & Lance Oppenheim }
+  act:
+    - { type: win, film: whn, person: John Malkovich }
+    - { type: runner, film: pickpocket, person: John Turturro }
+  actr:
+    - { type: win, film: obsession, person: Inde Navarrette }
+    - { type: runner, film: debut, person: Julianne Moore }
+  sact:
+    - { type: win, film: artificial, person: Andrew Garfield }
+    - { type: runner, film: debut, person: Paul Giamatti }
+  sactr:
+    - { type: win, film: ycse, person: Amanda Seyfried }
+    - { type: runner, film: odyssey, person: Samantha Morton }
+  oscr:
+    - { type: win, film: whn }
+    - { type: runner, film: obsession }
+  ascr:
+    - { type: win, film: phm }
+    - { type: runner, film: odyssey }
+  intl:
+    - { type: win, film: possible }
+    - { type: runner, film: sudden }
+  anim:
+    - { type: win, film: wildwood }
+    - { type: runner, film: tangles }
+  doc:
+    - { type: win, film: ycse }
+    - { type: runner, film: harlem }
