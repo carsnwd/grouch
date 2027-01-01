@@ -77,6 +77,7 @@ export const bodySchema = z
     tier,
     kind: z.enum(["critics", "industry", "festival", "target", "honors"]),
     uk: z.boolean().optional(),
+    excludesDocs: z.boolean().optional(),
     note: z.string().optional(),
     events: z.array(eventSchema).min(1),
   })

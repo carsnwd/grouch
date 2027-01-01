@@ -94,8 +94,9 @@ export function MethodPage() {
           </li>
           <li>
             <b>Eligibility.</b> Oscar International and Documentary are limited
-            to the Dec 15 shortlists. The Actor Awards cast category excludes
-            documentaries.
+            to the Dec 15 shortlists. Documentaries can't compete for the Actor
+            Awards or the Directors Guild feature award, and only the Oscars and
+            Critics Choice consider them for Picture.
           </li>
         </ol>
         <p className="muted small">

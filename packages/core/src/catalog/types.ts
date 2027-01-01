@@ -47,6 +47,8 @@ export interface Body {
   readonly tier: Tier;
   readonly kind: "critics" | "industry" | "festival" | "target" | "honors";
   readonly uk?: boolean;
+  /** Documentaries can't compete in this body's feature or acting awards. */
+  readonly excludesDocs?: boolean;
   readonly note?: string;
   readonly events: readonly AwardEvent[];
 }

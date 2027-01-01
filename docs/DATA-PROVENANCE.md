@@ -33,6 +33,7 @@ Philadelphia Film Critics Circle winners and runners-up were added directly from
 
 ## Known gaps and caveats
 
+- **Documentary eligibility:** SAG and the DGA are marked `excludesDocs`. The DGA has ruled *You Can See Everything* out of its feature award; SAG-AFTRA's rules bar documentaries, though there is no official ruling on Amanda Seyfried yet ([Forbes, Dec 31](https://www.forbes.com/sites/sophiamorano/2026/12/31/you-can-see-everything-could-upset-the-odyssey-at-critics-choice/)). If SAG-AFTRA rules otherwise, remove its flag. Critics Choice [allows documentaries in every category](https://www.goldderby.com/film/2026/you-can-see-everything-awards-eligibility-oscars-golden-globes-explainer/).
 - **Tally codes:** the AwardsWatch codes were mapped as `afca` = Austin and `afcc` = Atlanta; this is assumed, not verified.
 - **Critics Choice Best Actress:** only 5 of the 6 nominees were found; see [`data/results/cca.yaml`](../data/results/cca.yaml).
 - **Gotham screenplay:** sources disagree on whether *Possible Love* won original or adapted screenplay; it's stored as the generic `scr` award in [`data/results/gotham.yaml`](../data/results/gotham.yaml).

@@ -162,7 +162,27 @@ describe("eligibility", () => {
         expect(f?.anim ?? false).toBe(false);
       }
     });
+
+    for (const id of ["sag", "dga"] as const) {
+      it(`${id} has no documentary contenders (${v.name})`, () => {
+        for (const tc of prediction.getTarget(id).cats) {
+          const preds = prediction.predict(id, tc, v.rows, defaults);
+          expect(preds.length).toBeGreaterThan(0);
+          for (const p of preds)
+            expect(catalog.getFilm(p.film)?.doc ?? false).toBe(false);
+        }
+      });
+    }
   }
+
+  it("scores a documentary nominated for Critics Choice Picture", () => {
+    const pic = prediction.getTarget("cca").cats.find((c) => c.id === "pic");
+    if (!pic) throw new Error("cca pic category missing");
+    const ycse = prediction
+      .predict("cca", pic, results.all, defaults)
+      .find((p) => p.film === "ycse");
+    expect(ycse?.score).toBeGreaterThan(0);
+  });
 });
 
 describe("nominationCurve", () => {

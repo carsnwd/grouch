@@ -1054,6 +1054,7 @@ bodies:
     short: Actor Awards
     tier: S
     kind: target
+    excludesDocs: true
     events:
       - id: sag.nominations
         kind: nominations
@@ -1082,6 +1083,7 @@ bodies:
     short: DGA
     tier: S
     kind: industry
+    excludesDocs: true
     events:
       - id: dga.nominations
         kind: nominations
