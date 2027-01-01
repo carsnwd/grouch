@@ -3,6 +3,8 @@ winners:
     - { type: win, film: ycse }
   dir:
     - { type: win, film: odyssey, person: Christopher Nolan }
+  act:
+    - { type: win, film: odyssey, person: Matt Damon }
   actr:
     - { type: win, film: possible, person: Jeon Do-yeon }
   sact:
@@ -13,7 +15,7 @@ winners:
     - { type: win, film: possible }
   intl:
     - { type: win, film: possible }
-  doc:
-    - { type: win, film: ycse }
   anim:
     - { type: win, film: wildwood }
+  doc:
+    - { type: win, film: ycse }

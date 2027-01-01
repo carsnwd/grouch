@@ -8,9 +8,12 @@ winners:
     - { type: win, film: elsinore, person: Andrew Scott }
   sactr:
     - { type: win, film: ycse, person: Amanda Seyfried }
+    - { type: win, film: fatherland, person: Sandra Hüller }
   oscr:
     - { type: win, film: debut }
   ascr:
     - { type: win, film: invite }
   intl:
     - { type: win, film: minotaur }
+  anim:
+    - { type: win, film: tangles }

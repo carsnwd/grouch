@@ -12,9 +12,11 @@ Manually entered from news coverage:
 
 ### Regional critics
 
-Most regional-critic results come from the AwardsWatch "Who's Won What 2026/2027" tally, which lists only contenders with **two or more wins** — one-off wins are missing from the dataset. The original 16 groups:
+Most regional-critic results come from the AwardsWatch "Who's Won What 2026/2027" [tally](https://awardswatch.com/whos-won-what-the-2026-2027-critics-awards-leaders/). It now lists one-off wins too, and all tracked categories were compared against it on Dec 31, 2026. Runners-up are mostly not recorded for these groups. The original 16:
 
 African American Film Critics Association, Atlanta Film Critics Circle, Austin Film Critics Association, Boston Society of Film Critics, Dallas-Fort Worth Film Critics, Florida Film Critics Circle, Kansas City Film Critics Circle, Las Vegas Film Critics Society, Michigan Movie Critics Guild, New York Film Critics Online, Phoenix Critics Circle, San Diego Film Critics Society, San Francisco Bay Area Film Critics, Seattle Film Critics Society, Southeastern Film Critics Association, Toronto Film Critics Association.
+
+The groups with the most one-off wins were checked against their own results: [African American](https://nextbestpicture.com/the-2026-african-american-film-critics-association-aafca-winners/), [Boston](https://nextbestpicture.com/the-2026-boston-society-of-film-critics-bsfc-winners/), [Florida](https://www.floridafilmcritics.com/2026/12/18/all-of-a-sudden-goes-all-the-way-at-ffcc-awards/), [Kansas City](https://kcfcc.org/2026/12/06/kansas-city-film-critics-winners-2026/), [New York Online](https://nextbestpicture.com/the-2026-new-york-film-critics-online-nyfco-winners/), [San Diego](https://www.sdfcs.org/2026-award-winners/) and [Toronto](https://nextbestpicture.com/the-2026-toronto-film-critics-association-tfca-winners/). Florida's joint Best Actress win is stored as one win each for Virginie Efira and Tao Okamoto.
 
 Philadelphia Film Critics Circle winners and runners-up were added directly from Dec 19 coverage by [AwardsWatch](https://awardswatch.com/2026-philadelphia-film-critics-circle-pfcc-winners-you-can-see-everything-obsession-wild-horse-nine/) and [Awards Radar](https://awardsradar.com/2026/12/19/2026-philadelphia-film-critics-circle-winners-include-a-top-prize-for-you-can-see-everything/).
 
@@ -34,7 +36,7 @@ Philadelphia Film Critics Circle winners and runners-up were added directly from
 ## Known gaps and caveats
 
 - **Documentary eligibility:** SAG and the DGA are marked `excludesDocs`. The DGA has ruled *You Can See Everything* out of its feature award; SAG-AFTRA's rules bar documentaries, though there is no official ruling on Amanda Seyfried yet ([Forbes, Dec 31](https://www.forbes.com/sites/sophiamorano/2026/12/31/you-can-see-everything-could-upset-the-odyssey-at-critics-choice/)). If SAG-AFTRA rules otherwise, remove its flag. Critics Choice [allows documentaries in every category](https://www.goldderby.com/film/2026/you-can-see-everything-awards-eligibility-oscars-golden-globes-explainer/).
-- **Tally codes:** the AwardsWatch codes were mapped as `afca` = Austin and `afcc` = Atlanta; this is assumed, not verified.
+- **Tally errors:** the AwardsWatch tally credits St. Louis's animated award to *Coyote vs. Acme* and omits *You Can See Everything*'s WAFCA documentary win. Grouch keeps *Wildwood* and the WAFCA win, as [St. Louis](https://nextbestpicture.com/the-2026-st-louis-film-critics-association-stlfca-winners/) and [WAFCA](https://moviemom.com/washington-dc-film-critics-awards-2026/) announced.
 - **Critics Choice Best Actress:** only 5 of the 6 nominees were found; see [`data/results/cca.yaml`](../data/results/cca.yaml).
 - **Gotham screenplay:** sources disagree on whether *Possible Love* won original or adapted screenplay; it's stored as the generic `scr` award in [`data/results/gotham.yaml`](../data/results/gotham.yaml).
 - **Craft and society awards untracked:** craft guild/society nominations (Artios, SCL, CDG, MUAHS, Satellite, Astra, etc.) are not tracked. The model covers 11 base categories plus the SAG ensemble (`cast`) and Golden Globes splits.

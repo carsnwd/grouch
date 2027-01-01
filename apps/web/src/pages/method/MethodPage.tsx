@@ -121,9 +121,8 @@ export function MethodPage() {
         </ol>
         <p className="muted small">
           These are heuristic estimates, not a trained model. Most
-          regional-critics data comes from the AwardsWatch critics tally, which
-          lists only contenders with 2+ wins, so single wins from those
-          tally-only groups aren't counted.
+          regional-critics data comes from the AwardsWatch critics tally, and
+          runners-up from those groups mostly aren't counted.
         </p>
       </Card>
       <Card>

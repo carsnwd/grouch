@@ -438,7 +438,16 @@ bodies:
         status: announced
         weight: 0.35
         cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
           - intl
+          - anim
+          - doc
   - id: afcc
     name: Atlanta Film Critics Circle
     short: Atlanta
@@ -498,12 +507,16 @@ bodies:
         weight: 0.35
         cats:
           - pic
+          - dir
           - act
+          - actr
+          - sact
           - sactr
+          - oscr
           - ascr
           - intl
-          - doc
           - anim
+          - doc
   - id: dfwfca
     name: Dallas-Fort Worth Film Critics
     short: DFW
@@ -521,10 +534,11 @@ bodies:
           - act
           - actr
           - sact
+          - sactr
           - scr
           - intl
-          - doc
           - anim
+          - doc
   - id: ffcc
     name: Florida Film Critics Circle
     short: Florida
@@ -537,11 +551,17 @@ bodies:
         status: announced
         weight: 0.35
         cats:
+          - pic
           - dir
+          - act
+          - actr
+          - sact
           - sactr
+          - oscr
           - ascr
           - intl
           - anim
+          - doc
   - id: ifja
     name: Indiana Film Journalists Association
     short: IFJA
@@ -596,9 +616,14 @@ bodies:
           - pic
           - dir
           - act
+          - actr
           - sact
-          - doc
+          - sactr
+          - oscr
+          - ascr
+          - intl
           - anim
+          - doc
   - id: lvfcs
     name: Las Vegas Film Critics Society
     short: Las Vegas
@@ -616,11 +641,12 @@ bodies:
           - act
           - actr
           - sact
+          - sactr
           - oscr
           - ascr
           - intl
-          - doc
           - anim
+          - doc
   - id: mmcg
     name: Michigan Movie Critics Guild
     short: Michigan
@@ -639,6 +665,7 @@ bodies:
           - actr
           - sact
           - sactr
+          - scr
           - anim
   - id: nyfco
     name: New York Film Critics Online
@@ -660,8 +687,8 @@ bodies:
           - sactr
           - scr
           - intl
-          - doc
           - anim
+          - doc
   - id: oaffc
     name: Online Association of Female Film Critics
     short: OAFFC
@@ -782,13 +809,16 @@ bodies:
         weight: 0.25
         cats:
           - pic
+          - dir
           - act
+          - actr
+          - sact
           - sactr
           - oscr
           - ascr
           - intl
-          - doc
           - anim
+          - doc
   - id: sfbafcc
     name: San Francisco Bay Area Film Critics
     short: SF Bay Area
@@ -807,9 +837,11 @@ bodies:
           - actr
           - sact
           - sactr
+          - oscr
+          - ascr
           - intl
-          - doc
           - anim
+          - doc
   - id: sfcs
     name: Seattle Film Critics Society
     short: Seattle
@@ -897,6 +929,7 @@ bodies:
           - oscr
           - ascr
           - intl
+          - anim
   - id: bfcc
     name: Black Film Critics Circle
     short: BFCC

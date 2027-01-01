@@ -11,5 +11,7 @@ winners:
     - { type: win, film: debut, person: Paul Giamatti }
   sactr:
     - { type: win, film: ycse, person: Amanda Seyfried }
+  scr:
+    - { type: win, film: invite }
   anim:
     - { type: win, film: coyote }

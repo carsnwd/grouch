@@ -372,3 +372,15 @@
   title: Send Help
 - id: michael
   title: Michael
+- id: isgodis
+  title: Is God Is
+  scr: a
+- id: goat
+  title: GOAT
+  anim: true
+- id: spiral
+  title: The Spiral
+  intl: true
+- id: chronovisor
+  title: Chronovisor
+  scr: o
