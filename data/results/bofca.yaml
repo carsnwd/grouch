@@ -1,0 +1,30 @@
+winners:
+  pic:
+    - { type: win, film: odyssey }
+    - { type: list, film: ycse, note: Top 10 }
+    - { type: list, film: sudden, note: Top 10 }
+    - { type: list, film: possible, note: Top 10 }
+    - { type: list, film: whn, note: Top 10 }
+    - { type: list, film: phm, note: Top 10 }
+    - { type: list, film: obsession, note: Top 10 }
+    - { type: list, film: tlc, note: Top 10 }
+    - { type: list, film: cliff, note: Top 10 }
+    - { type: list, film: invite, note: Top 10 }
+  dir:
+    - { type: win, film: odyssey, person: Christopher Nolan }
+  act:
+    - { type: win, film: elsinore, person: Andrew Scott }
+  actr:
+    - { type: win, film: possible, person: Jeon Do-yeon }
+  sact:
+    - { type: win, film: odyssey, person: John Leguizamo }
+  sactr:
+    - { type: win, film: odyssey, person: Samantha Morton }
+  scr:
+    - { type: win, film: possible }
+  intl:
+    - { type: win, film: sudden }
+  anim:
+    - { type: win, film: wildwood }
+  doc:
+    - { type: win, film: ycse }

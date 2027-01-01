@@ -1085,6 +1085,46 @@ bodies:
           - intl
           - anim
           - doc
+  - id: bofca
+    name: Boston Online Film Critics Association
+    short: Boston Online
+    tier: D
+    kind: critics
+    events:
+      - id: bofca.winners
+        kind: winners
+        date: 2026-12-19
+        status: announced
+        weight: 0.35
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - sact
+          - sactr
+          - scr
+          - intl
+          - anim
+          - doc
+  - id: dfcc
+    name: Dublin Film Critics Circle
+    short: Dublin
+    tier: D
+    kind: critics
+    events:
+      - id: dfcc.winners
+        kind: winners
+        date: 2026-12-18
+        status: announced
+        weight: 0.35
+        cats:
+          - pic
+          - dir
+          - act
+          - actr
+          - scr
+          - doc
   - id: sag
     name: Actor Awards (SAG)
     short: Actor Awards

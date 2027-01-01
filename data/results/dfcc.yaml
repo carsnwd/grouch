@@ -1,0 +1,20 @@
+winners:
+  pic:
+    - { type: win, film: odyssey }
+    - { type: list, film: ycse, note: Top 10 }
+    - { type: list, film: bola, note: Top 10 }
+    - { type: list, film: wildwood, note: Top 10 }
+    - { type: list, film: obsession, note: Top 10 }
+    - { type: list, film: invite, note: Top 10 }
+    - { type: list, film: whn, note: Top 10 }
+    - { type: list, film: fatherland, note: Top 10 }
+  dir:
+    - { type: win, film: invite, person: Olivia Wilde }
+  act:
+    - { type: win, film: whn, person: John Malkovich }
+  actr:
+    - { type: win, film: fatherland, person: Sandra Hüller }
+  scr:
+    - { type: win, film: whn }
+  doc:
+    - { type: win, film: ycse }
